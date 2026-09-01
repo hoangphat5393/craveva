@@ -2,10 +2,10 @@
 
 **Cập nhật:** 2026-06-16 (doc-to-code reconciliation — current schema đã cutover; Phase 5 chỉ còn cleanup grace-period có điều kiện access-log/sign-off; lịch sử đầy đủ: `git log -- FUNC_IMPROVE/05_SO_DO_PO_GRN_REFACTOR.md`)
 
-**Schema / DROP legacy / ma trận bảng:** [`../FUNC_LOGIC/SALES_FULFILLMENT_SCHEMA_MATRIX.md`](../FUNC_LOGIC/SALES_FULFILLMENT_SCHEMA_MATRIX.md)  
-**QA vận hành SO/PO/DO/GRN:** [`../FUNC_LOGIC/SALES_FULFILLMENT_QA_CHECKLIST.md`](../FUNC_LOGIC/SALES_FULFILLMENT_QA_CHECKLIST.md)  
+**Schema / DROP legacy / ma trận bảng:** [`../FUNC_LOGIC/MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md`](../FUNC_LOGIC/MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md)  
+**QA vận hành SO/PO/DO/GRN:** [`../FUNC_LOGIC/MODULE_PURCHASE_SALES_FULFILLMENT_QA.md`](../FUNC_LOGIC/MODULE_PURCHASE_SALES_FULFILLMENT_QA.md)  
 **Staging ops (migrate/rehearsal):** [`../docs/STAGING_OPERATIONS.md`](../docs/STAGING_OPERATIONS.md) §5  
-**UAT E2E mua-bán-kho:** [`../FUNC_LOGIC/SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md`](../FUNC_LOGIC/SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md)
+**UAT E2E mua-bán-kho:** [`../FUNC_LOGIC/MODULE_PURCHASE_WAREHOUSE_UAT.md`](../FUNC_LOGIC/MODULE_PURCHASE_WAREHOUSE_UAT.md)
 
 ---
 
@@ -81,7 +81,7 @@ Chi tiết thứ tự staging: `docs/STAGING_OPERATIONS.md` §5.1–5.9.
 - [x] Legacy DB tables đã absent trên current DB
 - [x] Dev/staging smoke đã pass; UAT nghiệp vụ người dùng cuối tách thành sign-off vận hành nếu cần ký biên bản
 
-**Tham chiếu test:** `SalesDoServiceLifecycleTest`, `GrnService` lifecycle tests, `SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md`.
+**Tham chiếu test:** `SalesDoServiceLifecycleTest`, `GrnService` lifecycle tests, `MODULE_PURCHASE_WAREHOUSE_UAT.md`.
 
 ---
 

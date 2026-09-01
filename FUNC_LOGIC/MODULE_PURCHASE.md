@@ -177,23 +177,23 @@ Quản lý sản phẩm mua, vendor, purchase order, delivery/GRN, bill, vendor 
 
 ## Related Existing Docs
 
-- FUNC_LOGIC/SALES_BUSINESS.md
-- FUNC_LOGIC/PURCHASE_RETURN_BUSINESS.md
-- FUNC_LOGIC/WAREHOUSE_BUSINESS.md
+- FUNC_LOGIC/MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md
+- FUNC_LOGIC/MODULE_PURCHASE_RETURN.md
+- FUNC_LOGIC/MODULE_WAREHOUSE_DEEP_DIVE.md
 - FUNC_LOGIC/MODULE_WAREHOUSE.md
-- FUNC_LOGIC/SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md
-- FUNC_LOGIC/SALES_FULFILLMENT_SCHEMA_MATRIX.md
+- FUNC_LOGIC/MODULE_PURCHASE_WAREHOUSE_UAT.md
+- FUNC_LOGIC/MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md
 - docs/WAREHOUSE_PURCHASE_ENV_REFERENCE.md
 
 ## Reading Map
 
 | Need | Read |
 | --- | --- |
-| Purchase in the full PO / GRN / SO / Invoice / Warehouse flow | SALES_BUSINESS.md |
-| Purchase return / Vendor Credit stock impact | PURCHASE_RETURN_BUSINESS.md |
-| Purchase and warehouse UAT checklist | SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md |
-| Canonical GRN / Sales DO schema and removed legacy tables | SALES_FULFILLMENT_SCHEMA_MATRIX.md |
-| Warehouse stock rules used by purchase flows | MODULE_WAREHOUSE.md, WAREHOUSE_BUSINESS.md |
+| Purchase in the full PO / GRN / SO / Invoice / Warehouse flow | MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md |
+| Purchase return / Vendor Credit stock impact | MODULE_PURCHASE_RETURN.md |
+| Purchase and warehouse UAT checklist | MODULE_PURCHASE_WAREHOUSE_UAT.md |
+| Canonical GRN / Sales DO schema and removed legacy tables | MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md |
+| Warehouse stock rules used by purchase flows | MODULE_WAREHOUSE.md, MODULE_WAREHOUSE_DEEP_DIVE.md |
 | Environment/config flags for purchase inbound and warehouse | docs/WAREHOUSE_PURCHASE_ENV_REFERENCE.md |
 
 ## Next Audit Checklist

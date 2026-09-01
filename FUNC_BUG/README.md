@@ -1,5 +1,7 @@
 # FUNC_BUG — Sổ lỗi đã gặp
 
+**Điểm vào doc toàn repo:** [`../START_HERE.md`](../START_HERE.md)
+
 Thư mục này lưu lỗi thực tế đã gặp trong dự án theo cấu trúc **Triệu chứng → Nguyên nhân → Cách xử lý → File/code liên quan**. Tài liệu vận hành dài vẫn nằm trong `docs/`; thư mục này chỉ dùng để dev tra lỗi nhanh.
 
 ## Đọc gì trước?

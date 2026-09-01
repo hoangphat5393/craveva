@@ -1,6 +1,6 @@
-# Trả hàng mua (Vendor Credit) và tồn kho
+﻿# Trả hàng mua (Vendor Credit) và tồn kho
 
-**Vị trí trong quy trình tổng:** [`SALES_BUSINESS.md`](SALES_BUSINESS.md) §2.4.
+**Vị trí trong quy trình tổng:** [`MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md`](MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md) §2.4.
 
 ## Luồng
 

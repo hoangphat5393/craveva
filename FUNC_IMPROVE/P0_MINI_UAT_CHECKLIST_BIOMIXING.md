@@ -1,4 +1,4 @@
-# P0 — Mini UAT 3 luồng gốc (template biên bản)
+﻿# P0 — Mini UAT 3 luồng gốc (template biên bản)
 
 Ngày: **2026-05-24**  
 Tenant / công ty pilot: **Demo Company**  
@@ -65,7 +65,7 @@ Hướng dẫn: đánh dấu **Pass / Fail / N/A**; ghi **ISS-xxx** nếu lỗi;
 
 ## Luồng D — Production (trừ NL — UOM)
 
-> **Đã vá code 2026-05-20** — UAT Luồng D: BOM line **g** trên SP **kg** → sau Post RM, tồn giảm **0,1** (không **100**). Ref: `PRODUCTION_BUSINESS.md` §3.
+> **Đã vá code 2026-05-20** — UAT Luồng D: BOM line **g** trên SP **kg** → sau Post RM, tồn giảm **0,1** (không **100**). Ref: `MODULE_PRODUCTION_DEEP_DIVE.md` §3.
 
 | Bước | Mô tả ngắn                                   | Kết quả        | Ghi chú                                                                                                                                                                                                                  |
 | ---- | -------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -79,7 +79,7 @@ Hướng dẫn: đánh dấu **Pass / Fail / N/A**; ghi **ISS-xxx** nếu lỗi;
 
 ## Luồng E — Production post FG → Inventory (P1c)
 
-> **Đã vá code 2026-05-23** — Sau Post FG receipt, SP FG phải có dòng trên **Purchase → Inventory** (tìm theo tên/SKU, không mã lô). Ref: `PRODUCTION_BUSINESS.md` §3.
+> **Đã vá code 2026-05-23** — Sau Post FG receipt, SP FG phải có dòng trên **Purchase → Inventory** (tìm theo tên/SKU, không mã lô). Ref: `MODULE_PRODUCTION_DEEP_DIVE.md` §3.
 
 | Bước | Mô tả ngắn                                          | Kết quả | Ghi chú                                                                                                                                               |
 | ---- | --------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |

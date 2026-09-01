@@ -5,9 +5,9 @@
 
 **Trạng thái triển khai (đã xác nhận):** Bốn bảng `sales_shipment_items`, `sales_shipments`, `delivery_order_items`, `delivery_orders` **không còn tồn tại** trên **cả ba** môi trường đã rà (local / staging / hub). Schema nghiệp vụ mua·bán dùng **`grns` / `grn_items`** và **`sales_dos` / `sales_do_items`**. Phần dưới vẫn mô tả migration DROP và cột “treo” để audit / UX / restore DB dump cũ.
 
-**Quy trình vận hành (PO/SO/invoice):** [`SALES_BUSINESS.md`](SALES_BUSINESS.md)  
+**Quy trình vận hành (PO/SO/invoice):** [`MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md`](MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md)  
 **Biến `.env`:** [`../docs/WAREHOUSE_PURCHASE_ENV_REFERENCE.md`](../docs/WAREHOUSE_PURCHASE_ENV_REFERENCE.md)  
-**Danh sách issue QA chi tiết (bảng A–O):** [`SALES_FULFILLMENT_QA_CHECKLIST.md`](SALES_FULFILLMENT_QA_CHECKLIST.md)  
+**Danh sách issue QA chi tiết (bảng A–O):** [`MODULE_PURCHASE_SALES_FULFILLMENT_QA.md`](MODULE_PURCHASE_SALES_FULFILLMENT_QA.md)  
 **Lịch sử refactor / tracker:** [`SO_DO_PO_GRN_REFACTOR.md`](../FUNC_IMPROVE/05_SO_DO_PO_GRN_REFACTOR.md)
 
 ---
@@ -229,7 +229,7 @@ WUP-01…07: `warehouse_type`, availability, reserve/outbound, canonical inbound
 
 ### 7.7 Rủi ro mở rộng
 
-Nhiều invoice trên một SO; `default_warehouse_id` khách; job không có `user()` — xem [`SALES_FULFILLMENT_QA_CHECKLIST.md`](SALES_FULFILLMENT_QA_CHECKLIST.md).
+Nhiều invoice trên một SO; `default_warehouse_id` khách; job không có `user()` — xem [`MODULE_PURCHASE_SALES_FULFILLMENT_QA.md`](MODULE_PURCHASE_SALES_FULFILLMENT_QA.md).
 
 ### 7.8 Kết luận audit
 
@@ -243,10 +243,10 @@ Nhiều invoice trên một SO; `default_warehouse_id` khách; job không có `u
 | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | **File này**                                                                                                                  | Master: luồng bán, schema, legacy đã gỡ (3 env), audit gộp |
 | [`MODULE_WAREHOUSE.md`](MODULE_WAREHOUSE.md)                                                                                    | Module hub — trỏ file này                                     |
-| [`SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md`](SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md)                                                  | Checklist UAT E2E canonical                                |
-| [`SALES_FULFILLMENT_QA_CHECKLIST.md`](SALES_FULFILLMENT_QA_CHECKLIST.md)                                                                | Bảng issue QA chi tiết                                     |
-| [`SALES_BUSINESS.md`](SALES_BUSINESS.md)                                    | Hướng dẫn vận hành                                         |
-| [`SALES_BUSINESS.md`](SALES_BUSINESS.md)                                                                            | Quy trình nghiệp vụ + mental model kỹ thuật                |
+| [`MODULE_PURCHASE_WAREHOUSE_UAT.md`](MODULE_PURCHASE_WAREHOUSE_UAT.md)                                                  | Checklist UAT E2E canonical                                |
+| [`MODULE_PURCHASE_SALES_FULFILLMENT_QA.md`](MODULE_PURCHASE_SALES_FULFILLMENT_QA.md)                                                                | Bảng issue QA chi tiết                                     |
+| [`MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md`](MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md)                                    | Hướng dẫn vận hành                                         |
+| [`MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md`](MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md)                                                                            | Quy trình nghiệp vụ + mental model kỹ thuật                |
 | [`SO_DO_PO_GRN_REFACTOR.md`](../FUNC_IMPROVE/05_SO_DO_PO_GRN_REFACTOR.md)                                               | Lịch sử quyết định refactor                                |
 
 ---
@@ -261,4 +261,3 @@ Nhiều invoice trên một SO; `default_warehouse_id` khách; job không có `u
 ---
 
 _Nếu `GrnRuntime` / `SalesDoRuntime` bỏ pin cứng và gắn lại `config`, cần sửa lại mục 1, 3, 5._
-

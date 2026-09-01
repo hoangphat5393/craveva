@@ -1,4 +1,4 @@
-# Biomixing ERP Demo Script: "From Order to Delivery" (ERP + AI Split View)
+﻿# Biomixing ERP Demo Script: "From Order to Delivery" (ERP + AI Split View)
 
 **Client:** Biomixing (Agri-tech/Biotech)
 **Focus:** Sustainable Farming Solutions (EHPurge, Probiotics, Feed Additives)
@@ -6,7 +6,7 @@
 
 **Rehearsal note (2026 Hub):** When demoing **Delivery Order → Ship**, align with live behaviour: **confirm** reserves stock; **ship** consumes by **warehouse + product line + batch + expiry** where applicable. See `FUNC_LOGIC/SALES_FULFILLMENT_QA_CHECKLIST.md` and `FUNC_IMPROVE/BIOMIXING_PREP_INDEX_EN.md`.
 
-**Documentation sync note (2026-06):** This file is a stakeholder storytelling script for ERP + AI. The live Biomixing system flow starts at **Estimate / Quotation**, converts to **Sales Order** after approval, then uses the **Production** module for BOM/order/batch. Use `FUNC_IMPROVE/BIOMIXING_BUSINESS_FLOW_LIVE.md` and `FUNC_LOGIC/PRODUCTION_BUSINESS.md` as the operational source of truth.
+**Documentation sync note (2026-06):** This file is a stakeholder storytelling script for ERP + AI. The live Biomixing system flow starts at **Estimate / Quotation**, converts to **Sales Order** after approval, then uses the **Production** module for BOM/order/batch. Use `FUNC_IMPROVE/BIOMIXING_BUSINESS_FLOW_LIVE.md` and `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md` as the operational source of truth.
 
 ---
 

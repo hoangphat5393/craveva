@@ -1,4 +1,4 @@
-# Biomixing / Production rollout — documentation index (English)
+﻿# Biomixing / Production rollout — documentation index (English)
 
 **Purpose:** Single entry to find **implementation / rollout** docs. Non-markdown assets (diagrams, PDF proposal, images) and **PM / demo / business narrative** Markdown files stay in **`PROJECT BIOMIXING/`**.
 
@@ -22,8 +22,8 @@
 | Topic                                             | Document                                                |
 | ------------------------------------------------- | ------------------------------------------------------- |
 | **SO / Sales DO / Invoice / Warehouse QA state**  | `FUNC_LOGIC/SALES_FULFILLMENT_QA_CHECKLIST.md`               |
-| **End-to-end PO · DO · SO · Invoice · Warehouse** | `FUNC_LOGIC/SALES_BUSINESS.md` |
-| **Warehouse doc hub**                             | `FUNC_LOGIC/WAREHOUSE_INDEX.md`                         |
+| **End-to-end PO · DO · SO · Invoice · Warehouse** | `FUNC_LOGIC/MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md` |
+| **Warehouse doc hub**                             | `FUNC_LOGIC/MODULE_WAREHOUSE.md`                         |
 | **E2E UAT checklist (buy / sell / stock)**        | `FUNC_LOGIC/SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md`        |
 
 ---
@@ -38,11 +38,11 @@ Paths below are relative to repo root.
 | **`FUNC_IMPROVE/BIOMIXING_BUSINESS_FLOW_LIVE.md`**    | **LIVE SSOT** — standard business flows; update on every business-logic change.                                                 |
 | **`FUNC_IMPROVE/BIOMIXING_DOC_HUB.md`**               | **Doc hub** — living doc map, matrix, maintainer rules.                                                                         |
 | **`FUNC_IMPROVE/BIOMIXING_UAT_AND_TEST_GUIDE.md`**    | **Vietnamese hub** — where to run UAT / which runbooks + `php artisan test` bundles (Biomixing pilot).                          |
-| **`FUNC_LOGIC/PRODUCTION_BUSINESS.md`**        | **Production operations SSOT** — lifecycle, reserve, UOM post RM, FG ledger (§3).                                               |
+| **`FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`**        | **Production operations SSOT** — lifecycle, reserve, UOM post RM, FG ledger (§3).                                               |
 | **`FUNC_IMPROVE/BIOMIXING_LOCAL_DEV_SETUP.md`**       | **Local dev** — migrate, Mix build, module notes; do server deploy only after local UAT.                                        |
 | **`FUNC_IMPROVE/P0_BIOMIXING_NEXT_STEPS.md`**         | **Ordered P0 queue** (next QA/BA/PM steps after P0-01 Done).                                                                    |
 | **`FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md`**            | **Status vs code** — Phase 1 & 2, P0 items, what is done vs backlog.                                                            |
-| **`FUNC_LOGIC/PRODUCTION_BUSINESS.md`**        | **Production operations SSOT** — lifecycle, reserve at release, shortage scope.                                                 |
+| **`FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`**        | **Production operations SSOT** — lifecycle, reserve at release, shortage scope.                                                 |
 | **`FUNC_IMPROVE/BIOMIXING_FLOW_CONCEPTS.md`**         | **Concepts & stock flow** — RM/FG, consume vs receive FG, shared PO & DO, reserve/ship.                                         |
 | **`FUNC_IMPROVE/LEGACY_ARCHIVE.md`**                     | Retired plans/audits (pass 1–2 cleanup) and where to read instead.                                                              |
 
@@ -63,7 +63,7 @@ See also root **`PROJECT BIOMIXING/README.md`**.
 
 ## Production module — scope note
 
-**Implemented in repo (MVP / pilot track):** BOM CRUD, production orders, batches, BOM snapshot on release, RM reserve at release, RM consumption / FG output posting, FG quantity policy + variance approval path, rework workflow, warehouse batch list + trace links, reconciliation widget — see `BIOMIXING_GAP_STATUS.md`, `FUNC_LOGIC/PRODUCTION_BUSINESS.md`, and `BIOMIXING_FULL_DEMO_RUNBOOK.md`.
+**Implemented in repo (MVP / pilot track):** BOM CRUD, production orders, batches, BOM snapshot on release, RM reserve at release, RM consumption / FG output posting, FG quantity policy + variance approval path, rework workflow, warehouse batch list + trace links, reconciliation widget — see `BIOMIXING_GAP_STATUS.md`, `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`, and `BIOMIXING_FULL_DEMO_RUNBOOK.md`.
 
 **Still roadmap / not full product (examples):** deeper CCP/HACCP automation, extended QC lab workflows, proposal-only AI overlays — see `BIOMIXING_GAP_STATUS.md`.
 

@@ -1,4 +1,4 @@
-# Purchase Products
+﻿# Purchase Products
 
 
 
@@ -99,4 +99,4 @@ Operations → Products
 
 
 
-[30-product-and-uom.md](../../flows/30-product-and-uom.md), [PRODUCT_BUSINESS.md](../../REFERENCE/BUSINESS-FLOWS-SUMMARY.md)
+[30-product-and-uom.md](../../flows/30-product-and-uom.md), [MODULE_CORE_PRODUCT.md](../../../../FUNC_LOGIC/MODULE_CORE_PRODUCT.md)

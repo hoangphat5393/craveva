@@ -1,4 +1,4 @@
-# Clients
+﻿# Clients
 
 
 
@@ -96,4 +96,4 @@ Sales → Clients
 
 
 
-[CLIENT_BUSINESS.md](../../REFERENCE/BUSINESS-FLOWS-SUMMARY.md)
+[MODULE_CORE_CLIENT.md](../../../../FUNC_LOGIC/MODULE_CORE_CLIENT.md)

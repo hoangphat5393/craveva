@@ -1,4 +1,4 @@
-# Client Listing Table UX — Decision Log & Backlog
+﻿# Client Listing Table UX — Decision Log & Backlog
 
 **Cập nhật:** 2026-06-21  
 **Trạng thái:** Core UX-006 **Done**; file đã compact từ bản kế hoạch dài ngày 2026-06-17.  
@@ -43,8 +43,8 @@ Regression mới nhất: `php artisan test --compact tests\Feature\ClientImportA
 
 Doc liên quan:
 
-- `FUNC_LOGIC/CLIENT_BUSINESS.md`
-- `FUNC_LOGIC/PRICING_BUSINESS.md`
+- `FUNC_LOGIC/MODULE_CORE_CLIENT.md`
+- `FUNC_LOGIC/MODULE_PRICING_DEEP_DIVE.md`
 - `FUNC_IMPROVE/07_PRICING_MODULE_DEV_TASKS.md`
 - `FUNC_IMPROVE/UX_MENU_AND_SETTINGS.md` phần D / UX-006
 
@@ -116,5 +116,5 @@ Không nên làm:
 File này có thể retire khi:
 
 1. CL-01..CL-04 được chốt **bỏ scope** hoặc chuyển sang `UX_MENU_AND_SETTINGS.md` / Pricing backlog.
-2. `FUNC_LOGIC/CLIENT_BUSINESS.md` đã có đầy đủ mapping DB vs CF và import rules.
+2. `FUNC_LOGIC/MODULE_CORE_CLIENT.md` đã có đầy đủ mapping DB vs CF và import rules.
 3. `LEGACY_ARCHIVE.md` ghi lại ngày retire + doc thay thế.

@@ -1,7 +1,7 @@
 ﻿# Checklist nghiệm thu (UAT) — Mua · Bán · Kho (End-to-End)
 
 **Mục đích:** Một chỗ cho QA/PM nghiệm thu luồng ERP (procurement, sales, đa kho, trả hàng) và module Warehouse.  
-**Đồng bộ code/tài liệu:** [`SALES_BUSINESS.md`](SALES_BUSINESS.md) · [`WAREHOUSE_BUSINESS.md`](WAREHOUSE_BUSINESS.md) · trả hàng bán [`SALES_RETURN_BUSINESS.md`](SALES_RETURN_BUSINESS.md) · trả hàng mua [`PURCHASE_RETURN_BUSINESS.md`](PURCHASE_RETURN_BUSINESS.md).
+**Đồng bộ code/tài liệu:** [`MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md`](MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md) · [`MODULE_WAREHOUSE_DEEP_DIVE.md`](MODULE_WAREHOUSE_DEEP_DIVE.md) · trả hàng bán [`MODULE_WAREHOUSE_SALES_RETURN.md`](MODULE_WAREHOUSE_SALES_RETURN.md) · trả hàng mua [`MODULE_PURCHASE_RETURN.md`](MODULE_PURCHASE_RETURN.md).
 
 **Cập nhật:** 2026-04-23 — bản UAT canonical, da loai bo hoan toan file checklist legacy.
 
@@ -285,4 +285,3 @@ Kỳ vọng:
 | Index Sales/Fulfillment | [`INDEX.md`](INDEX.md) |
 | Sơ đồ E2E               | `DIAGRAM/pis_e2e_current.mmd`                                        |
 | Legacy checklist        | Da loai bo; su dung duy nhat file UAT nay                            |
-

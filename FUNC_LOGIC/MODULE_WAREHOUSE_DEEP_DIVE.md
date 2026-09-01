@@ -2,10 +2,10 @@
 
 **Cập nhật:** 2026-03-28  
 **Đối tượng:** Người cần hiểu **business logic** (không cần đọc code).  
-**Quy trình tổng PO/DO/SO/Invoice/kho (đọc trước):** [`SALES_BUSINESS.md`](SALES_BUSINESS.md)  
+**Quy trình tổng PO/DO/SO/Invoice/kho (đọc trước):** [`MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md`](MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md)  
 **Runbook + kế hoạch nâng cấp (WUP):** [`WAREHOUSE_RUNBOOK_AND_UPGRADE_PLAN.md`](../FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md)  
-**Checklist UAT E2E (Mua · Bán · Kho):** [`SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md`](SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md)  
-**Kỹ thuật sâu (DB, URL, permission):** [`WAREHOUSE_MASTER_GUIDE.md`](WAREHOUSE_MASTER_GUIDE.md)
+**Checklist UAT E2E (Mua · Bán · Kho):** [`MODULE_PURCHASE_WAREHOUSE_UAT.md`](MODULE_PURCHASE_WAREHOUSE_UAT.md)  
+**Kỹ thuật sâu (DB, URL, permission):** [`MODULE_WAREHOUSE_MASTER_GUIDE.md`](MODULE_WAREHOUSE_MASTER_GUIDE.md)
 
 ---
 
@@ -183,9 +183,8 @@ Một số doanh nghiệp mô tả quy trình kiểu:
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Tạo Product có phải chọn kho không? | **Thường không.** Tồn theo kho phát sinh khi giao dịch.                                                         |
 | Client có liên quan không?          | Có thể có **kho mặc định** — dùng cho resolve kho khi bán (Scope B).                                            |
-| “Đã chuẩn UAT report chưa?”         | **Chưa** cho đến khi QA chạy checklist và ký; xem [`WAREHOUSE_RUNBOOK_AND_UPGRADE_PLAN.md`](../FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md) và [`SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md`](SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md). |
+| “Đã chuẩn UAT report chưa?”         | **Chưa** cho đến khi QA chạy checklist và ký; xem [`WAREHOUSE_RUNBOOK_AND_UPGRADE_PLAN.md`](../FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md) và [`MODULE_PURCHASE_WAREHOUSE_UAT.md`](MODULE_PURCHASE_WAREHOUSE_UAT.md). |
 
 ---
 
 _Tài liệu này thay thế các bản “giải thích checklist + Dingxin” đã gộp. Chi tiết độ dài checklist xem file checklist riêng._
-

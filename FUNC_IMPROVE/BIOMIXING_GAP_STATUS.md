@@ -1,8 +1,8 @@
-# Biomixing — trạng thái Phase 1 & 2 (đối chiếu code)
+﻿# Biomixing — trạng thái Phase 1 & 2 (đối chiếu code)
 
 **Cập nhật:** 2026-06-16
 **Doc hub:** [`BIOMIXING_DOC_HUB.md`](./BIOMIXING_DOC_HUB.md)  
-**UOM post lô:** `PRODUCTION_BUSINESS.md` §3 — **Fixed 2026-05-20**
+**UOM post lô:** `MODULE_PRODUCTION_DEEP_DIVE.md` §3 — **Fixed 2026-05-20**
 **Nguồn yêu cầu gốc:** `PROJECT BIOMIXING/PM_YEU_CAU_TONG_HOP.md`
 **Multi-tenant / rủi ro B2B vs Production:** [`BIOMIXING_MULTITENANT_RISKS.md`](./BIOMIXING_MULTITENANT_RISKS.md)
 
@@ -111,7 +111,7 @@ Estimate / Quotation
 
 | ID  | Hạng mục                                                                                                                            |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| P1c | **Post FG → Purchase Inventory ledger** — `PRODUCTION_BUSINESS.md` §3; backfill `production:backfill-fg-inventory-ledger` |
+| P1c | **Post FG → Purchase Inventory ledger** — `MODULE_PRODUCTION_DEEP_DIVE.md` §3; backfill `production:backfill-fg-inventory-ledger` |
 
 ### Bổ sung P1d (2026-06-14)
 
@@ -130,7 +130,7 @@ Estimate / Quotation
 | ID              | Hạng mục                                                                                                                                                             |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | P2-1 / P2-UOM   | **✅ Code** — A/B/C + post lô `convertToBase` (2026-05-20). **UAT:** Oldtown + Luồng D. [`P2_PRODUCT_UOM_KIOTVIET_PLAN.md`](./P2_PRODUCT_UOM_KIOTVIET_PLAN.md) |
-| P2-UOM-OUTBOUND | **✅ Fixed 2026-05-20** — `PRODUCTION_BUSINESS.md` §3 · `FUNC_BUG/BUG_PRODUCTION_UOM.md`                                                        |
+| P2-UOM-OUTBOUND | **✅ Fixed 2026-05-20** — `MODULE_PRODUCTION_DEEP_DIVE.md` §3 · `FUNC_BUG/BUG_PRODUCTION_UOM.md`                                                        |
 | P2-SKU          | **✅ 2026-05-21** — SKU tự động khi tạo SP (Purchase)                                                                                                                |
 | P0-02           | Variance approval UAT — badge UX **Done** (UX-008); xem `BIOMIXING_BUSINESS_FLOW_LIVE.md` §3.2                                                                    |
 | P0-05 / P0-08   | UAT trace + mini UAT A–E — **Pass dev/QA; chưa ký BA/PM** (P0 bundle 43 passed ngày 2026-06-16; Products stock focused regression 5 passed ngày 2026-06-14; xem `P0_QA_BA_MASTER_TEST_CASE_TABLE.md`, `P0_BIOMIXING_NEXT_STEPS.md`, `P0_MINI_UAT_CHECKLIST_BIOMIXING.md`) |
@@ -139,7 +139,7 @@ Estimate / Quotation
 
 ### Guardrails kỹ thuật đã gộp từ playbook P0/P1
 
-**Nguồn sự thật hiện tại:** `BIOMIXING_BUSINESS_FLOW_LIVE.md` cho luồng nghiệp vụ, `FUNC_LOGIC/PRODUCTION_BUSINESS.md` cho vận hành Production, file này cho trạng thái phase/gap.
+**Nguồn sự thật hiện tại:** `BIOMIXING_BUSINESS_FLOW_LIVE.md` cho luồng nghiệp vụ, `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md` cho vận hành Production, file này cho trạng thái phase/gap.
 
 | Mảng | Quyết định hiện tại |
 | ---- | ------------------- |
@@ -147,7 +147,7 @@ Estimate / Quotation
 | Lifecycle | `draft -> released -> in_progress -> completed`; `cancelled` chỉ khi chưa có movement chặn. |
 | Reserve RM | Done tại Release, không reserve ở Draft; reserve tiêu khi post RM. |
 | Multi-batch planned RM | Done MVP theo equal-split theo số batch; per-batch planned qty riêng là P2+. |
-| Post RM / FG | Dùng `StockMovementService`; UOM convert nằm ở `PRODUCTION_BUSINESS.md` §3. |
+| Post RM / FG | Dùng `StockMovementService`; UOM convert nằm ở `MODULE_PRODUCTION_DEEP_DIVE.md` §3. |
 | Trace | Production ↔ Warehouse dùng reference riêng; không dùng reference PO/GRN/DO để tránh nhập/xuất đôi. |
 | FG variance | Dùng quyền `edit_production_orders`; quyền approve riêng chỉ mở nếu BA/PM sign-off. |
 | SO/DO/Invoice | Phase 1 chỉ gate Estimate -> SO; không đổi state machine DO/Invoice B2B nền. |
@@ -157,7 +157,7 @@ Estimate / Quotation
 
 **P2+ không nằm trong scope hiện tại:** reverse movement sau post, planned qty riêng từng batch, quyền riêng chỉ approve variance, BOM V2/version nâng cao, CCP/HACCP/QA lab sâu.
 
-Chi tiết kỹ thuật: `FUNC_LOGIC/PRODUCTION_BUSINESS.md`, `PROJECT BIOMIXING/UI_RUNBOOK_PHASE2_*`.
+Chi tiết kỹ thuật: `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`, `PROJECT BIOMIXING/UI_RUNBOOK_PHASE2_*`.
 
 ---
 

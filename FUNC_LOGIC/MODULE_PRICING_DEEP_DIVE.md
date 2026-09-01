@@ -1,4 +1,4 @@
-# Module Pricing — Phân tích (ghi chú tiếng Việt)
+﻿# Module Pricing — Phân tích (ghi chú tiếng Việt)
 
 **Dự án:** Craveva (Laravel, kiến trúc module)  
 **Thư mục module:** `Modules/Pricing`  

@@ -1,4 +1,4 @@
-# Biomixing — Hướng dẫn test & UAT (một cửa)
+﻿# Biomixing — Hướng dẫn test & UAT (một cửa)
 
 **Mục đích:** Tập hợp **đường dẫn tài liệu** và **lệnh kiểm thử tự động** để QA/BA/Dev chạy pilot Biomixing mà không phải mò từng thư mục.
 
@@ -39,7 +39,7 @@ Luồng tenant Production (HTTP + DB thật, có thể skip nếu DB thiếu d�
 php artisan test --compact tests/Feature/ProductionBomAndOrderTenantFlowTest.php
 ```
 
-Trạng thái module Production: `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md` · vận hành: `FUNC_LOGIC/PRODUCTION_BUSINESS.md`
+Trạng thái module Production: `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md` · vận hành: `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`
 
 ---
 
@@ -92,8 +92,8 @@ Trạng thái module Production: `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md` · vận
 | Chủ đề                                       | File                                                    |
 | -------------------------------------------- | ------------------------------------------------------- |
 | Trạng thái QA nền tảng                       | `FUNC_LOGIC/SALES_FULFILLMENT_QA_CHECKLIST.md`               |
-| Quy trình PO · DO · SO · Invoice · Warehouse | `FUNC_LOGIC/SALES_BUSINESS.md` |
-| Hub kho (mục lục)                            | `FUNC_LOGIC/WAREHOUSE_INDEX.md`                         |
+| Quy trình PO · DO · SO · Invoice · Warehouse | `FUNC_LOGIC/MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md` |
+| Hub kho (mục lục)                            | `FUNC_LOGIC/MODULE_WAREHOUSE.md`                         |
 | **UAT E2E mua / bán / kho**                  | `FUNC_LOGIC/SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md`        |
 
 ---
@@ -113,7 +113,7 @@ Trạng thái module Production: `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md` · vận
 | File                                          | Dùng khi                                 |
 | --------------------------------------------- | ---------------------------------------- |
 | `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md`     | Trạng thái phase vs code                 |
-| `FUNC_LOGIC/PRODUCTION_BUSINESS.md` | Production vận hành (reserve, lifecycle) |
+| `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md` | Production vận hành (reserve, lifecycle) |
 | `FUNC_IMPROVE/BIOMIXING_PREP_INDEX_EN.md`     | Chỉ mục tài liệu triển khai              |
 
 ---
@@ -122,8 +122,8 @@ Trạng thái module Production: `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md` · vận
 
 | Chủ đề               | File                                                                                           |
 | -------------------- | ---------------------------------------------------------------------------------------------- |
-| Post RM UOM          | `FUNC_LOGIC/PRODUCTION_BUSINESS.md` §3 · `FUNC_BUG/BUG_PRODUCTION_UOM.md` |
-| Post FG → Inventory  | `FUNC_LOGIC/PRODUCTION_BUSINESS.md` §3                                               |
+| Post RM UOM          | `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md` §3 · `FUNC_BUG/BUG_PRODUCTION_UOM.md` |
+| Post FG → Inventory  | `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md` §3                                               |
 | Opening stock vs kho | `FUNC_IMPROVE/13_OPENING_STOCK_VS_WAREHOUSE_STOCK.md`                                       |
 | FG variance          | `P0_QA_BA_MASTER_TEST_CASE_TABLE.md` phụ lục P0-02, `BIOMIXING_BUSINESS_FLOW_LIVE.md` §3.2 |
 

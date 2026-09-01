@@ -1,7 +1,7 @@
-# Import khách hàng — lỗi thường gặp
+﻿# Import khách hàng — lỗi thường gặp
 
 **Sổ lỗi:** [SO_LOI.md](SO_LOI.md) (mã `IMPORT-CLIENT`)  
-**Flow:** `FUNC_LOGIC/CLIENT_BUSINESS.md` · `FUNC_IMPROVE/IMPORT_CHUNK_BULK_QUEUE.md`
+**Flow:** `FUNC_LOGIC/MODULE_CORE_CLIENT.md` · `FUNC_IMPROVE/IMPORT_CHUNK_BULK_QUEUE.md`
 
 ---
 
@@ -12,7 +12,7 @@
 
 **Source of truth (flow):**
 
-- `FUNC_LOGIC/CLIENT_BUSINESS.md`
+- `FUNC_LOGIC/MODULE_CORE_CLIENT.md`
 - `FUNC_IMPROVE/IMPORT_CHUNK_BULK_QUEUE.md`
 
 ---
@@ -75,7 +75,7 @@
 
 ## 5) Gợi ý “canonical” để tránh trùng lặp tài liệu
 
-- Flow: `FUNC_LOGIC/CLIENT_BUSINESS.md` · runbook: `docs/SERVER_RUNBOOK.md`
+- Flow: `FUNC_LOGIC/MODULE_CORE_CLIENT.md` · runbook: `docs/SERVER_RUNBOOK.md`
 
 ---
 

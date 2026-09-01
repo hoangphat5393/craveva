@@ -31,12 +31,12 @@
 
 Các biến này **không** thay đổi logic xuất/nhập kho cốt lõi như bảng trên, nhưng cần cho **vận hành PO / GRN / Inventory** và tên màn hình SO/DO.
 
-| Biến `.env`                                 | Mặc định    | Ý nghĩa                                                                                                                                                                                                                                                                                |
-| ------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PURCHASE_FLOW_NAMING_MODE`                 | `compat_v2` | **`legacy`**: nhãn/route kiểu cũ (Sales Shipments / Delivery Orders). **`compat_v2`**: nhãn nghiệp vụ **Sales DO / GRN** (route kỹ thuật có thể giữ `sales-do`, `grn`).                                                                                                                |
-| `PURCHASE_DO_GRN_CUTOVER_ENABLED`           | `false`     | Ảnh hưởng **`FlowPermission`** (alias quyền legacy vs mới). **`GrnRuntime` / `SalesDoRuntime` đã pin luôn dùng bảng `grns` / `sales_dos`** — biến này **không** tắt lại bảng cũ qua runtime. Chi tiết: [`SALES_FULFILLMENT_SCHEMA_MATRIX.md`](../FUNC_LOGIC/SALES_FULFILLMENT_SCHEMA_MATRIX.md). |
-| `PURCHASE_INVENTORY_MAX_CUSTOM_FIELD_JOINS` | `0`         | Giới hạn JOIN custom field trên DataTable Inventory (0 = tắt, tránh chậm).                                                                                                                                                                                                             |
-| `PURCHASE_INVENTORY_NEAR_EXPIRY_DAYS`       | `30`        | Ngưỡng “gần hết HSD” (ngày) cho lọc / trạng thái near expiry.                                                                                                                                                                                                                          |
+| Biến `.env`                                 | Mặc định    | Ý nghĩa                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PURCHASE_FLOW_NAMING_MODE`                 | `compat_v2` | **`legacy`**: nhãn/route kiểu cũ (Sales Shipments / Delivery Orders). **`compat_v2`**: nhãn nghiệp vụ **Sales DO / GRN** (route kỹ thuật có thể giữ `sales-do`, `grn`).                                                                                                                          |
+| `PURCHASE_DO_GRN_CUTOVER_ENABLED`           | `false`     | Ảnh hưởng **`FlowPermission`** (alias quyền legacy vs mới). **`GrnRuntime` / `SalesDoRuntime` đã pin luôn dùng bảng `grns` / `sales_dos`** — biến này **không** tắt lại bảng cũ qua runtime. Chi tiết: [`MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md`](../FUNC_LOGIC/MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md). |
+| `PURCHASE_INVENTORY_MAX_CUSTOM_FIELD_JOINS` | `0`         | Giới hạn JOIN custom field trên DataTable Inventory (0 = tắt, tránh chậm).                                                                                                                                                                                                                       |
+| `PURCHASE_INVENTORY_NEAR_EXPIRY_DAYS`       | `30`        | Ngưỡng “gần hết HSD” (ngày) cho lọc / trạng thái near expiry.                                                                                                                                                                                                                                    |
 
 ---
 
@@ -67,5 +67,5 @@ Không nằm trong `config/warehouse.php` nhưng **dùng chung** với kiểm t�
 ## 5) Tài liệu liên quan
 
 - Runbook & trạng thái WUP: [`WAREHOUSE_RUNBOOK_AND_UPGRADE_PLAN.md`](../FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md)
-- Quy trình PO / DO / SO / Invoice / Kho: [`SALES_BUSINESS.md`](../FUNC_LOGIC/SALES_BUSINESS.md)
-- QA đối chiếu code: [`SALES_FULFILLMENT_QA_CHECKLIST.md`](../FUNC_LOGIC/SALES_FULFILLMENT_QA_CHECKLIST.md)
+- Quy trình PO / DO / SO / Invoice / Kho: [`MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md`](../FUNC_LOGIC/MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md)
+- QA đối chiếu code: [`MODULE_PURCHASE_SALES_FULFILLMENT_QA.md`](../FUNC_LOGIC/MODULE_PURCHASE_SALES_FULFILLMENT_QA.md)

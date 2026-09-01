@@ -1,5 +1,7 @@
 # FUNC Documentation Index
 
+**Điểm vào doc toàn repo:** [`START_HERE.md`](START_HERE.md)
+
 Central index for function-level documentation groups:
 
 - `FUNC_BUG`
@@ -22,15 +24,15 @@ This file is the root navigation layer only. Detailed business flow and module l
 
 Use one master guide per module/domain, then link detailed files under that master:
 
-- Warehouse: `FUNC_LOGIC/WAREHOUSE_MASTER_GUIDE.md`
-- Maolin Import domain: `FUNC_LOGIC/MAOLIN_BUSINESS.md`
+- Warehouse: `FUNC_LOGIC/MODULE_WAREHOUSE_MASTER_GUIDE.md`
+- Maolin Import domain: `FUNC_LOGIC/MODULE_MAOLIN.md`
 - Sales/Fulfillment docs index: `FUNC_LOGIC/INDEX.md`
 
 When a module needs deep details (product/client/production integrations), keep those in focused files and reference them from the module master guide.
 
 ## 3) Group Index Files (Level 2 navigation)
 
-- `FUNC_BUG/INDEX.md` — mục lục; `FUNC_BUG/SO_LOI.md` — bảng tra cứu bug; `FUNC_BUG/README.md` — hướng dẫn thư mục
+- `FUNC_BUG/SO_LOI.md` — bảng tra cứu bug; `FUNC_BUG/README.md` — hướng dẫn thư mục
 - `FUNC_IMPROVE/INDEX.md` — cải tiến & backlog; **retired:** `FUNC_IMPROVE/LEGACY_ARCHIVE.md`
 - `FUNC_LOGIC/INDEX.md` — **retired snapshots:** `FUNC_LOGIC/LEGACY_ARCHIVE.md`
 - `FUNC_TEST/INDEX.md`

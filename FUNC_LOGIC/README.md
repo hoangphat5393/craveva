@@ -1,4 +1,6 @@
-# FUNC_LOGIC — logic nghiệp vụ & lưu ý vận hành
+﻿# FUNC_LOGIC — logic nghiệp vụ & lưu ý vận hành
+
+**Điểm vào doc toàn repo:** [`../START_HERE.md`](../START_HERE.md)
 
 Thư mục này chỉ giữ tài liệu giúp hiểu **nghiệp vụ**, **luồng sử dụng chức năng**, và **lưu ý khi vận hành/UAT**.
 
@@ -13,17 +15,17 @@ Không để trong thư mục này:
 
 | Nhu cầu | Mở file |
 | --- | --- |
-| Mua / bán / kho tổng thể | `SALES_BUSINESS.md` |
-| SO / PO / Invoice / Stock theo code | `SALES_BUSINESS.md` §5.1 |
-| Schema và cutover Sales DO / GRN | `SALES_FULFILLMENT_SCHEMA_MATRIX.md` |
-| UAT mua · bán · kho | `SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md` |
-| QA hiện trạng SO / PO / DO / Invoice / Warehouse | `SALES_FULFILLMENT_QA_CHECKLIST.md` |
+| Mua / bán / kho tổng thể | `MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md` |
+| SO / PO / Invoice / Stock theo code | `MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md` §5.1 |
+| Schema và cutover Sales DO / GRN | `MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md` |
+| UAT mua · bán · kho | `MODULE_PURCHASE_WAREHOUSE_UAT.md` |
+| QA hiện trạng SO / PO / DO / Invoice / Warehouse | `MODULE_PURCHASE_SALES_FULFILLMENT_QA.md` |
 | Module logic theo từng module | `MODULE_INDEX.md`, rồi mở `MODULE_*.md` |
-| Warehouse | `MODULE_WAREHOUSE.md`, rồi `WAREHOUSE_BUSINESS.md` |
-| Client / Product / Inventory / Pricing | `CLIENT_BUSINESS.md`, `PRODUCT_BUSINESS.md`, `INVENTORY_BUSINESS.md`, `PRICING_BUSINESS.md`; auth/schema kỹ thuật ở `../docs/AUTH_USERS_CLIENT_FLOW.md` |
-| Production / BOM | `PRODUCTION_BUSINESS.md` |
-| Maolin / Miaolin | `MAOLIN_BUSINESS.md`, chi tiết mapping ở `MAOLIN_IMPORT_MAPPING.md` |
-| AI order REST | `AI_ORDER_REST_RUNBOOK.md` |
+| Warehouse | `MODULE_WAREHOUSE.md`, rồi `MODULE_WAREHOUSE_DEEP_DIVE.md` |
+| Client / Product / Inventory / Pricing | `MODULE_CORE_CLIENT.md`, `MODULE_CORE_PRODUCT.md`, `MODULE_PURCHASE_INVENTORY_ADJUSTMENT.md`, `MODULE_PRICING_DEEP_DIVE.md`; auth/schema kỹ thuật ở `../docs/AUTH_USERS_CLIENT_FLOW.md` |
+| Production / BOM | `MODULE_PRODUCTION_DEEP_DIVE.md` |
+| Maolin / Miaolin | `MODULE_MAOLIN.md`, chi tiết mapping ở `MODULE_MAOLIN_IMPORT_MAPPING.md` |
+| AI order REST | `MODULE_WEBHOOKS_AI_ORDER_REST.md` |
 
 ## Tài liệu đã chuyển ra ngoài
 

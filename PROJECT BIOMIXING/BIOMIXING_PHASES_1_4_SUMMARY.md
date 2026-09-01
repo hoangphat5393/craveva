@@ -1,4 +1,4 @@
-# Biomixing — Tóm tắt Phase 1 → 4 (quy trình ngắn)
+﻿# Biomixing — Tóm tắt Phase 1 → 4 (quy trình ngắn)
 
 **Mục đích:** một trang nhớ “bản đồ” nghiệp vụ — không đi sâu kỹ thuật hay từng màn hình Hub.
 
@@ -44,7 +44,7 @@
 ## Ghi chú
 
 - Các diagram `.mmd` và proposal PDF mô tả **mục tiêu / positioning** (có thể có thêm AI, task Project, v.v.); **triển khai trong Hub** có thể dùng **tên màn hình khác** nhưng vẫn nằm trong bốn “ô” trên.
-- Chi tiết pilot / P0: `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md`, `FUNC_LOGIC/PRODUCTION_BUSINESS.md`.
+- Chi tiết pilot / P0: `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md`, `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`.
 
 ---
 

@@ -1,4 +1,4 @@
-# Import: Chunk 10 vs Bulk insert – Có cải thiện không?
+﻿# Import: Chunk 10 vs Bulk insert – Có cải thiện không?
 
 **Ngữ cảnh:** Client import chậm do mỗi dòng gọi `updateCustomFieldData` → nhiều query (findOrFail, select, insert/update) **cho từng custom field**. Product import không ghi custom field nên không bị phần này.
 
@@ -135,7 +135,7 @@ Như vậy vừa giữ đúng hành vi (custom field vẫn gắn đúng client),
 
 ## 6. Product import – đối chiếu kế hoạch đề xuất vs đã triển khai
 
-**Tài liệu tham chiếu:** FUNC_LOGIC/PRODUCT_BUSINESS.md, FUNC_IMPROVE/IMPORT_POLL_TRACKERS.md
+**Tài liệu tham chiếu:** FUNC_LOGIC/MODULE_CORE_PRODUCT.md, FUNC_IMPROVE/IMPORT_POLL_TRACKERS.md
 
 ### 6.1. Các phương án trong ../FUNC_IMPROVE/IMPORT_CHUNK_BULK_QUEUE.md (mục 1–5)
 

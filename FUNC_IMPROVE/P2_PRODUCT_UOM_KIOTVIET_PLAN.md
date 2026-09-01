@@ -1,8 +1,8 @@
-# P2-UOM — đa đơn vị + UOM price
+﻿# P2-UOM — đa đơn vị + UOM price
 
 **Cập nhật:** 2026-06-17
 **Trạng thái:** Code A/B/C **Done**; file đã compact từ plan triển khai dài. Còn UAT Oldtown/Luồng D và governance shadow UOM.
-**Đọc cùng:** `BIOMIXING_GAP_STATUS.md`, `11_SHADOW_YIELD_UOM_PLANNED_ANALYSIS.md`, `FUNC_LOGIC/PRODUCTION_BUSINESS.md` §3.
+**Đọc cùng:** `BIOMIXING_GAP_STATUS.md`, `11_SHADOW_YIELD_UOM_PLANNED_ANALYSIS.md`, `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md` §3.
 
 ---
 
@@ -88,10 +88,10 @@ File có thể retire khi:
 
 1. UAT Oldtown/gói/kg và Luồng D được ký.
 2. Shadow UOM được quyết định rõ: bỏ scope hoặc chuyển sang `11_SHADOW_YIELD_UOM_PLANNED_ANALYSIS.md`.
-3. `PRODUCT_BUSINESS.md` và `PRODUCTION_BUSINESS.md` đã đủ phần vận hành đa đơn vị.
+3. `MODULE_CORE_PRODUCT.md` và `MODULE_PRODUCTION_DEEP_DIVE.md` đã đủ phần vận hành đa đơn vị.
 
 Doc đọc thay sau retire:
 
-- `FUNC_LOGIC/PRODUCT_BUSINESS.md`
-- `FUNC_LOGIC/PRODUCTION_BUSINESS.md` §3
+- `FUNC_LOGIC/MODULE_CORE_PRODUCT.md`
+- `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md` §3
 - `FUNC_IMPROVE/11_SHADOW_YIELD_UOM_PLANNED_ANALYSIS.md`

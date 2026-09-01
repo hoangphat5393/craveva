@@ -1,4 +1,4 @@
-# Warehouse
+﻿# Warehouse
 
 URL: /account/warehouse
 Route name: warehouse.index
@@ -50,5 +50,5 @@ Operations → Warehouses
 
 ## Related
 
-[WAREHOUSE_MASTER_GUIDE.md](../../REFERENCE/BUSINESS-FLOWS-SUMMARY.md)
+[MODULE_WAREHOUSE_MASTER_GUIDE.md](../../REFERENCE/BUSINESS-FLOWS-SUMMARY.md)
 

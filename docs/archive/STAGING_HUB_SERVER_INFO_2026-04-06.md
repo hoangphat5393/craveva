@@ -42,7 +42,7 @@ Sau khi đổi RAM / FPM (staging/hub), chạy lại các lệnh ở **mục 7**
 
 - **2026-04-04:** Hub / staging **`pm.max_spare_servers = 2`** cùng **`pm.max_children = 2`** (sửa 502). **2026-04-08:** staging **4/4**, hub **8/8** — vẫn **`max_spare` ≤ `max_children`**.
 
-**Supervisor (staging):** đã cài **`supervisor`**, program **`craveva-queue-all`** chạy `queue:work` nền (**2026-04-04**). `.env` staging: **`IMPORT_PROGRESS_RUN_QUEUE_WORKER=false`**. Chi tiết: `docs/SERVER_RUNBOOK.md` §4.2 và [phụ lục mẫu Supervisor](../docs/SERVER_RUNBOOK.md#deploy-supervisor-conf).
+**Supervisor (staging):** đã cài **`supervisor`**, program **`craveva-queue-all`** chạy `queue:work` nền (**2026-04-04**). `.env` staging: **`IMPORT_PROGRESS_RUN_QUEUE_WORKER=false`**. Chi tiết: `docs/SERVER_RUNBOOK.md` §4.2 và [phụ lục mẫu Supervisor](../SERVER_RUNBOOK.md#deploy-supervisor-conf).
 
 **Mục đích:** giải thích vì sao sau import / tăng `max_execution_time` / upload limit, máy có thể **load cao hoặc “đơ”**: RAM nhỏ (cũ), swap, và **oversubscription** `memory_limit` PHP-FPM.
 
@@ -421,7 +421,7 @@ sudo php-fpm8.3 -t && sudo systemctl restart php8.3-fpm
 - Scale FPM pool (staging 4 / hub 8): `scripts/fpm_scale_pool_apply.sh`
 - PHP ini tuning script: `scripts/tune_php83_import_limits.sh`
 - Staging vận hành (Supervisor, deploy): `docs/SERVER_RUNBOOK.md`; rehearsal/zip: `docs/STAGING_OPERATIONS.md`
-- Supervisor mẫu cấu hình queue: `docs/SERVER_RUNBOOK.md` ([mục 10.4](../docs/SERVER_RUNBOOK.md#deploy-supervisor-conf))
+- Supervisor mẫu cấu hình queue: `docs/SERVER_RUNBOOK.md` ([mục 10.4](../SERVER_RUNBOOK.md#deploy-supervisor-conf))
 - Import & poll: `FUNC_IMPROVE/IMPORT_POLL_TRACKERS.md`
 
 ---

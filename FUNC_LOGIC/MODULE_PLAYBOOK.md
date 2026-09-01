@@ -39,5 +39,3 @@ Tạo một bộ tài liệu logic nghiệp vụ theo từng Laravel module. M�
 2. Payroll, Recruit, Performance: ảnh hưởng HR/payroll.
 3. LanguagePack, EInvoice, Sms, Webhooks, Zoom: ảnh hưởng integration/notification.
 4. Các module còn lại audit theo nhu cầu sử dụng thực tế.
-
-

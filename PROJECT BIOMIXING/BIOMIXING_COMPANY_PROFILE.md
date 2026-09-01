@@ -1,4 +1,4 @@
-# Biomixing / 神農生技 — Hồ sơ công ty (tóm tắt nội bộ)
+﻿# Biomixing / 神農生技 — Hồ sơ công ty (tóm tắt nội bộ)
 
 _Tài liệu gộp thông tin từ deck marketing, báo giá NetSuite và ngữ cảnh pilot Craveva ERP. Dùng khi onboard dev/BA/PM — **không** thay hợp đồng hay proposal pháp lý._
 
@@ -176,7 +176,7 @@ Chi tiết từng bước + duyệt 2 cấp + COA/nhãn lô: [`BIOMIXING_QUOTATI
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PM / BA        | [`PM_YEU_CAU_TONG_HOP.md`](./PM_YEU_CAU_TONG_HOP.md), [`PHASE_BUSINESS_CONTEXT_EXAMPLE.md`](./PHASE_BUSINESS_CONTEXT_EXAMPLE.md)                                          |
 | Dev / QA       | [`UI_RUNBOOK_PHASE1_QUOTATION_TO_SO.md`](./UI_RUNBOOK_PHASE1_QUOTATION_TO_SO.md), [`FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md`](../FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md) |
-| Vận hành xưởng | [`PRODUCTION_MODULE_SOP.md`](./PRODUCTION_MODULE_SOP.md), [`FUNC_LOGIC/PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md)                 |
+| Vận hành xưởng | [`PRODUCTION_MODULE_SOP.md`](./PRODUCTION_MODULE_SOP.md), [`FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md)                 |
 
 ---
 

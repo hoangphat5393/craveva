@@ -1,4 +1,4 @@
-# BOM -> FG cost sync — decision log & rollout
+﻿# BOM -> FG cost sync — decision log & rollout
 
 **Cập nhật:** 2026-06-17
 **Trạng thái:** P1 code/test shipped; file đã compact từ implementation plan dài. Còn UAT business sign-off và bật tenant flag.
@@ -134,7 +134,7 @@ File có thể retire khi:
 
 Doc đọc thay sau retire:
 
-- `FUNC_LOGIC/PRODUCTION_BUSINESS.md`
-- `FUNC_LOGIC/PRODUCT_BUSINESS.md`
-- `FUNC_LOGIC/PRODUCTION_BUSINESS.md`
+- `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`
+- `FUNC_LOGIC/MODULE_CORE_PRODUCT.md`
+- `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`
 - `BIOMIXING_GAP_STATUS.md`

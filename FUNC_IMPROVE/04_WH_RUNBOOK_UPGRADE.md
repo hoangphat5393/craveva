@@ -1,4 +1,4 @@
-# Warehouse — Runbook vận hành & kế hoạch nâng cấp (WUP)
+﻿# Warehouse — Runbook vận hành & kế hoạch nâng cấp (WUP)
 
 ## Trạng thái rà soát (2026-04-30)
 
@@ -156,7 +156,7 @@ Kết quả:
 
 # 2) Kế hoạch nâng cấp Warehouse (WUP) & trạng thái
 
-**Nguồn đầu vào (đã retire):** PM warehouse specs — thay bằng `FUNC_LOGIC/WAREHOUSE_MASTER_GUIDE.md`, `PROJECT MAOLIN/MAOLIN_BUSINESS.md` (xem `FUNC_IMPROVE/LEGACY_ARCHIVE.md`).
+**Nguồn đầu vào (đã retire):** PM warehouse specs — thay bằng `FUNC_LOGIC/MODULE_WAREHOUSE_MASTER_GUIDE.md`, `PROJECT MAOLIN/MAOLIN_BUSINESS.md` (xem `FUNC_IMPROVE/LEGACY_ARCHIVE.md`).
 **Đã loại bỏ:** các nhận định lỗi thời (ví dụ “không có transfer”, “không có batch/HSD”, …)
 **Mục tiêu:** chỉ giữ các hạng mục cần nâng cấp thực sự.
 

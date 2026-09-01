@@ -1,4 +1,4 @@
-# Sales / Purchase / Warehouse QA Checklist
+﻿# Sales / Purchase / Warehouse QA Checklist
 
 **Phạm vi:** SO -> Sales DO -> Invoice, PO/GRN -> Bill, tồn kho batch/expiry, đối chiếu movement.
 
@@ -64,7 +64,7 @@
 
 ## 6. Demo PM/UAT Nhanh
 
-Chi tiết đã gộp vào `SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md` phụ lục D.
+Chi tiết đã gộp vào `MODULE_PURCHASE_WAREHOUSE_UAT.md` phụ lục D.
 
 Luồng tối thiểu:
 
@@ -80,15 +80,15 @@ Luồng tối thiểu:
 
 | Mục đích | File |
 | -------- | ---- |
-| Quy trình nghiệp vụ | `SALES_BUSINESS.md` |
-| Schema/cutover | `SALES_FULFILLMENT_SCHEMA_MATRIX.md` |
-| UAT E2E | `SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md` |
-| Luồng code SO/PO/Invoice/Stock | `SALES_BUSINESS.md` §5.1 |
+| Quy trình nghiệp vụ | `MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md` |
+| Schema/cutover | `MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md` |
+| UAT E2E | `MODULE_PURCHASE_WAREHOUSE_UAT.md` |
+| Luồng code SO/PO/Invoice/Stock | `MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md` §5.1 |
 
 ## 8. Lịch Sử Rút Gọn
 
 | Ngày | Ghi chú |
 | ---- | ------- |
-| 2026-04-23 | Gộp checklist UAT cũ vào `SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md`. |
+| 2026-04-23 | Gộp checklist UAT cũ vào `MODULE_PURCHASE_WAREHOUSE_UAT.md`. |
 | 2026-06-20 | Rút gọn file QA, bỏ audit dài trùng lặp; giữ trạng thái, test coverage và checklist UAT cần chạy. |
 | 2026-06-21 | Chuẩn hóa tiếng Việt có dấu, bỏ mojibake. |

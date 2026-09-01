@@ -4,13 +4,13 @@
 **Đối tượng:** PM, BA, vận hành, dev mới.  
 **Cập nhật:** 2026-04-12
 
-**Bảng thật trên DB (GRN / Sales DO) vs legacy:** [`SALES_FULFILLMENT_SCHEMA_MATRIX.md`](SALES_FULFILLMENT_SCHEMA_MATRIX.md) — trong file này vẫn dùng từ nghiệp vụ “DO nhận hàng”, “phiếu giao bán”; **bảng ghi hiện tại** lần lượt là `grns` và `sales_dos`, không còn `delivery_orders` / `sales_shipments` cho CRUD chính.
+**Bảng thật trên DB (GRN / Sales DO) vs legacy:** [`MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md`](MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md) — trong file này vẫn dùng từ nghiệp vụ “DO nhận hàng”, “phiếu giao bán”; **bảng ghi hiện tại** lần lượt là `grns` và `sales_dos`, không còn `delivery_orders` / `sales_shipments` cho CRUD chính.
 
-**Trả hàng bán (Credit Note → nhập kho):** [`SALES_RETURN_BUSINESS.md`](SALES_RETURN_BUSINESS.md)  
-**Chỉ riêng module kho (điều chỉnh, chuyển, ledger):** [`WAREHOUSE_BUSINESS.md`](WAREHOUSE_BUSINESS.md)  
-**URL, quyền, DB:** [`WAREHOUSE_MASTER_GUIDE.md`](WAREHOUSE_MASTER_GUIDE.md)  
+**Trả hàng bán (Credit Note → nhập kho):** [`MODULE_WAREHOUSE_SALES_RETURN.md`](MODULE_WAREHOUSE_SALES_RETURN.md)  
+**Chỉ riêng module kho (điều chỉnh, chuyển, ledger):** [`MODULE_WAREHOUSE_DEEP_DIVE.md`](MODULE_WAREHOUSE_DEEP_DIVE.md)  
+**URL, quyền, DB:** [`MODULE_WAREHOUSE_MASTER_GUIDE.md`](MODULE_WAREHOUSE_MASTER_GUIDE.md)  
 **Trạng thái triển khai, audit, prompt Cursor:** [`MODULE_WAREHOUSE.md`](MODULE_WAREHOUSE.md) · [`WAREHOUSE_RUNBOOK_AND_UPGRADE_PLAN.md`](../FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md)
-**Test tay / UAT E2E:** [`SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md`](SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md)
+**Test tay / UAT E2E:** [`MODULE_PURCHASE_WAREHOUSE_UAT.md`](MODULE_PURCHASE_WAREHOUSE_UAT.md)
 
 ---
 
@@ -20,8 +20,8 @@
 | ------ | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | 1      | **Công ty / tenant** đúng                                                                                  | Mọi chứng từ gắn `company_id`.                                                                      |
 | 2      | **Kho** (Warehouse): ít nhất 1 kho active, 1 kho mặc định công ty (nếu dùng)                               | Module Warehouse bật.                                                                               |
-| 3      | **Sản phẩm** (Product): SKU, loại **hàng hóa** (không phải service) nếu cần trừ tồn                        | Chi tiết form/import: [`PRODUCT_BUSINESS.md`](PRODUCT_BUSINESS.md).                                 |
-| 4      | **Khách** (Client): có **kho mặc định giao** (`default_warehouse_id`) khi dùng **Scope B** xuất theo khách | Import/map: `WAREHOUSE_MASTER_GUIDE`, `CLIENT_BUSINESS.md`. |
+| 3      | **Sản phẩm** (Product): SKU, loại **hàng hóa** (không phải service) nếu cần trừ tồn                        | Chi tiết form/import: [`MODULE_CORE_PRODUCT.md`](MODULE_CORE_PRODUCT.md).                                 |
+| 4      | **Khách** (Client): có **kho mặc định giao** (`default_warehouse_id`) khi dùng **Scope B** xuất theo khách | Import/map: `WAREHOUSE_MASTER_GUIDE`, `MODULE_CORE_CLIENT.md`. |
 
 ---
 
@@ -43,12 +43,12 @@
 
 - Điều chỉnh tồn theo **số đích** từng kho + sản phẩm → delta → movement.
 - Màn Inventory datatable hiển thị KPI tồn theo dữ liệu batch kho thời gian thực (tránh nhầm với snapshot legacy).
-- Chi tiết bảng ghi: [`INVENTORY_BUSINESS.md`](INVENTORY_BUSINESS.md).
+- Chi tiết bảng ghi: [`MODULE_PURCHASE_INVENTORY_ADJUSTMENT.md`](MODULE_PURCHASE_INVENTORY_ADJUSTMENT.md).
 
 ### 2.4 Trả hàng mua / Vendor Credit / công nợ NCC
 
 - **PurchaseBill** = hóa đơn/công nợ phải trả gắn PO; **không** ghi `stock_movements` trong observer bill.
-- **Vendor Credit** (`PurchaseVendorCredit`) = chứng từ **giảm phải trả** (thường gắn bill → gián tiếp PO). **Xuất kho trả NCC:** dòng `purchase_vendor_items` loại `item` có `product_id` → `VendorCreditWarehouseStockService` / `StockMovementService::recordOutbound`; xóa chứng từ hoặc sửa/xóa dòng → hoàn tác / đồng bộ lại (idempotent theo khóa movement). Chi tiết: [`PURCHASE_RETURN_BUSINESS.md`](PURCHASE_RETURN_BUSINESS.md).
+- **Vendor Credit** (`PurchaseVendorCredit`) = chứng từ **giảm phải trả** (thường gắn bill → gián tiếp PO). **Xuất kho trả NCC:** dòng `purchase_vendor_items` loại `item` có `product_id` → `VendorCreditWarehouseStockService` / `StockMovementService::recordOutbound`; xóa chứng từ hoặc sửa/xóa dòng → hoàn tác / đồng bộ lại (idempotent theo khóa movement). Chi tiết: [`MODULE_PURCHASE_RETURN.md`](MODULE_PURCHASE_RETURN.md).
 - **Vendor Payment** = thanh toán / cấn trừ bill (và có thể áp credit).
 - Luồng vận hành nên thống nhất: **ghi Vendor Credit khi đã thống nhất SL trả** và cấu hình inbound/outbound kho để tránh lệch với thực tế vật lý.
 
@@ -57,7 +57,7 @@
 ## 3) Luồng kho thuần (không qua PO)
 
 - **Điều chỉnh tay** (+/−), **chuyển kho** giữa các kho, xem **sổ movement**.
-- Xem [`WAREHOUSE_BUSINESS.md`](WAREHOUSE_BUSINESS.md).
+- Xem [`MODULE_WAREHOUSE_DEEP_DIVE.md`](MODULE_WAREHOUSE_DEEP_DIVE.md).
 
 ---
 
@@ -100,7 +100,7 @@ Quy tắc tránh double deduction:
 
 ### 4.5 Trả hàng bán (Credit Note)
 
-- Khi phát hành dòng **Credit Note** có `product_id` (hàng): **nhập kho** qua `CreditNoteWarehouseStockService` (idempotent; xóa CN hoàn tác). Chi tiết: [`SALES_RETURN_BUSINESS.md`](SALES_RETURN_BUSINESS.md).
+- Khi phát hành dòng **Credit Note** có `product_id` (hàng): **nhập kho** qua `CreditNoteWarehouseStockService` (idempotent; xóa CN hoàn tác). Chi tiết: [`MODULE_WAREHOUSE_SALES_RETURN.md`](MODULE_WAREHOUSE_SALES_RETURN.md).
 - Mode `shipment`: kho nhận trả có thể suy từ **Sales DO** đã ship cùng order + sản phẩm; có thể ghi đè bằng `credit_note_items.warehouse_id` (migration Warehouse).
 
 ---
@@ -170,4 +170,3 @@ Code/service chính:
 ---
 
 _File nay la ban canonical cho quy trinh PO/DO/SO/Invoice/Warehouse._
-

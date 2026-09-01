@@ -127,16 +127,16 @@ Quản lý bảng giá khách hàng/sản phẩm, tier pricing và volume discou
 
 ## Related Existing Docs
 
-- FUNC_LOGIC/PRICING_BUSINESS.md
+- FUNC_LOGIC/MODULE_PRICING_DEEP_DIVE.md
 - FUNC_IMPROVE/07_PRICING_MODULE_DEV_TASKS.md
 
 ## Reading Map
 
 | Need | Read |
 | --- | --- |
-| Pricing priority, tier pricing, request flow, and business analysis | PRICING_BUSINESS.md |
+| Pricing priority, tier pricing, request flow, and business analysis | MODULE_PRICING_DEEP_DIVE.md |
 | Pricing module implementation/dev tasks | FUNC_IMPROVE/07_PRICING_MODULE_DEV_TASKS.md |
-| Client/product import context that feeds pricing | CLIENT_BUSINESS.md, PRODUCT_BUSINESS.md, MAOLIN_IMPORT_MAPPING.md |
+| Client/product import context that feeds pricing | MODULE_CORE_CLIENT.md, MODULE_CORE_PRODUCT.md, MODULE_MAOLIN_IMPORT_MAPPING.md |
 
 ## Next Audit Checklist
 

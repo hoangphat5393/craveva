@@ -1,8 +1,8 @@
-# Opening stock vs tồn kho Warehouse — backlog cải tiến
+﻿# Opening stock vs tồn kho Warehouse — backlog cải tiến
 
 **Ngày ghi:** 2026-05-20 (cập nhật 2026-06-14)  
 **Nguồn:** Phân tích case Test RM (product `4051`, SKU `SP-RM-000001`) — Opening stock 100 trên form sản phẩm nhưng Inventory list = 0 (warehouse `--`), Production order báo shortfall Available = 0; case FG **Bánh kem** post lô GAGA có trên Trace/Stock batches nhưng không trên Inventory.  
-**Liên quan:** `PRODUCTION_BUSINESS.md` §3, [`WAREHOUSE_MASTER_GUIDE.md`](../FUNC_LOGIC/WAREHOUSE_MASTER_GUIDE.md).
+**Liên quan:** `MODULE_PRODUCTION_DEEP_DIVE.md` §3, [`MODULE_WAREHOUSE_MASTER_GUIDE.md`](../FUNC_LOGIC/MODULE_WAREHOUSE_MASTER_GUIDE.md).
 
 ---
 
@@ -103,7 +103,7 @@ Chỉ khi `warehouse` active **và** công ty có **kho mặc định** (một k
 **Không phải** do batch Production vs Inventory khác bảng — cùng `warehouse_product_batches`; gap là **thiếu phiếu ledger**.
 
 **Code:** `ProductionFgInventoryLedgerSync` + hook trong `ProductionPostingService::postFinishedGoodsReceipt`.  
-**Chi tiết / FAQ kho & batch:** `PRODUCTION_BUSINESS.md` §3.
+**Chi tiết / FAQ kho & batch:** `MODULE_PRODUCTION_DEEP_DIVE.md` §3.
 
 **Backfill:** `php artisan production:backfill-fg-inventory-ledger` (`--dry-run`, `--company=`).
 
@@ -168,7 +168,7 @@ Select kho trên form Product chỉ xem xét ở **P1b** nếu product team mu�
 | ------------------------- | ------------ | ---------------------------------------------------------------------------------- |
 | P0 UX / doc               | **Done**     | Key `openingStockPopoverHelp`, `openingStockFieldHelp*`, alert 0 kho; UX-005 Done  |
 | P1 sync default warehouse | **Done**     | `EnsureDefaultWarehouseService`, sync on product save, backfill command; xem mục 8 |
-| P1c FG → Inventory ledger | **Done**     | `ProductionFgInventoryLedgerSync`; `PRODUCTION_BUSINESS.md` §3           |
+| P1c FG → Inventory ledger | **Done**     | `ProductionFgInventoryLedgerSync`; `MODULE_PRODUCTION_DEEP_DIVE.md` §3           |
 | P1d Products stock display | **Done**     | Products listing hiển thị ledger qty cho tracked/non-tracked; focused unit pass 2026-06-14 |
 | P2 inventory_mode         | **Deferred** |                                                                                    |
 

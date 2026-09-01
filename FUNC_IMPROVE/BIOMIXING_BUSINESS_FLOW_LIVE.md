@@ -1,10 +1,10 @@
-# Biomixing — Luồng nghiệp vụ chuẩn (LIVE DOC)
+﻿# Biomixing — Luồng nghiệp vụ chuẩn (LIVE DOC)
 
 | Thuộc tính                | Giá trị                                                                                                                                   |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | **Vai trò**               | **Nguồn sự thật nghiệp vụ (SSOT)** cho toàn bộ pilot Biomixing — đọc trước khi code, vá lỗi, UAT, demo                                    |
 | **Cập nhật**              | 2026-05-24                                                                                                                                |
-| **Không thay thế**        | Vận hành kỹ thuật (`FUNC_LOGIC/PRODUCTION_BUSINESS.md`), khái niệm (`BIOMIXING_FLOW_CONCEPTS.md`) — file này là **luồng bước–cửa–tồn kho** |
+| **Không thay thế**        | Vận hành kỹ thuật (`FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`), khái niệm (`BIOMIXING_FLOW_CONCEPTS.md`) — file này là **luồng bước–cửa–tồn kho** |
 | **Bắt buộc khi đổi code** | Mỗi PR/sprint chạm nghiệp vụ Production / Estimate / Warehouse pilot → **cập nhật mục tương ứng + § Changelog** dưới đây                  |
 
 **Quy tắc maintainer (tránh lặp lỗi):**
@@ -83,13 +83,13 @@ flowchart LR
 
 | #    | Bước                      | Điều kiện              | Hành động hệ thống                                                                       | Ghi chú                                                                                                       |
 | ---- | ------------------------- | ---------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| 2.1  | Tạo SP FG + RM (Products) | SKU tồn tại            | FG = `goods` (Manufactured product); NL = `raw_material` / `packaging` / `semi_finished` | Xem [`FUNC_LOGIC/PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md) · SOP mục 0–2 |
+| 2.1  | Tạo SP FG + RM (Products) | SKU tồn tại            | FG = `goods` (Manufactured product); NL = `raw_material` / `packaging` / `semi_finished` | Xem [`FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md) · SOP mục 0–2 |
 | 2.2  | Tạo BOM master            | FG đã có               | `/account/production/boms`                                                               | Dropdown tách FG vs component                                                                                 |
 | 2.3  | Tạo lệnh SX               | BOM (tuỳ)              | `/account/production/orders/create`                                                      | Chọn `rm_warehouse_id`, `fg_warehouse_id`, `planned_quantity`                                                 |
 | 2.3b | (Tuỳ) Từ SO               | SO đã chốt             | Nút từ SO → prefill `sales_order_id`, SL, BOM                                            | P1-1 / P1-4                                                                                                   |
 | 2.4  | Xem tổng NL               | Lệnh có BOM / snapshot | Bảng `ProductionOrderMaterialRequirementsSummary`                                        | SL kế hoạch × BOM (+ % hao hụt)                                                                               |
 | 2.5  | Shortfall                 | Thiếu tồn RM           | Link tạo PO (nếu có quyền Purchase)                                                      | P1-2                                                                                                          |
-| 2.6  | **Release**               | Draft, có BOM + dòng   | Snapshot → `production_order_bom_snapshot_items` + **reserve RM** (FEFO)                 | Chặn nếu thiếu `available`; xem `PRODUCTION_BUSINESS.md` §3                                         |
+| 2.6  | **Release**               | Draft, có BOM + dòng   | Snapshot → `production_order_bom_snapshot_items` + **reserve RM** (FEFO)                 | Chặn nếu thiếu `available`; xem `MODULE_PRODUCTION_DEEP_DIVE.md` §3                                         |
 | 2.6b | Cancel Released           | Chưa post RM/FG        | **Release** reservation Production                                                       | Draft cancel: không có reserve để trả                                                                         |
 
 **Trạng thái lệnh:** `draft` → `released` → `in_progress` → `completed`.
@@ -121,7 +121,7 @@ stateDiagram-v2
 
 | #    | Bước UI (checklist 4 bước trên batch) | Route / action                  | Tiên quyết                      | Tồn kho (SSOT)                                                                        | Inventory list                        |
 | ---- | ------------------------------------- | ------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------- |
-| 3.1  | Tạo / mở batch                        | Release → batch; `batches.show` | Released; snapshot trên lệnh    | **Tự** insert `production_batch_consumptions` (`PRODUCTION_BUSINESS.md` §7) | —                                     |
+| 3.1  | Tạo / mở batch                        | Release → batch; `batches.show` | Released; snapshot trên lệnh    | **Tự** insert `production_batch_consumptions` (`MODULE_PRODUCTION_DEEP_DIVE.md` §7) | —                                     |
 | 3.2  | **Gán lô RM**                         | Assign batch per consumption    | Đã có dòng planned RM           | **Không** tăng reserve (reserve đã ở Release)                                         | —                                     |
 | 3.3  | **Post RM**                           | `post-consumptions`             | Đã gán lô                       | **Trừ** `warehouse_product_batches` + movement                                        | Không bắt buộc                        |
 | 3.4  | Thêm **FG output**                    | `outputs.store`                 | Đã post RM                      | —                                                                                     | —                                     |
@@ -159,13 +159,13 @@ stateDiagram-v2
 
 **Backfill dữ liệu cũ:** `php artisan production:backfill-fg-inventory-ledger`
 
-**Epic:** `PRODUCTION_BUSINESS.md` §3 (P1c)
+**Epic:** `MODULE_PRODUCTION_DEEP_DIVE.md` §3 (P1c)
 
 ### 3.4 Post RM — quy đổi UOM
 
 BOM có thể nhập **g** trên SP base **kg** → post phải trừ **0,1 kg**, không **100 kg**.
 
-**Epic:** `PRODUCTION_BUSINESS.md` §3 + `FUNC_BUG/BUG_PRODUCTION_UOM.md` — Fixed 2026-05-20.
+**Epic:** `MODULE_PRODUCTION_DEEP_DIVE.md` §3 + `FUNC_BUG/BUG_PRODUCTION_UOM.md` — Fixed 2026-05-20.
 
 **UAT:** Luồng D.
 
@@ -262,7 +262,7 @@ Thêm SP với **Opening stock** trên form Purchase ≠ tự có trên kho cho 
 
 | Ngày       | Thay đổi luồng                                                                                         | File / PR liên quan                                     |
 | ---------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| 2026-05-27 | Ghi **reserve tại Release**, gán lô không reserve, cancel release reservation (đồng bộ plan đã retire) | `PRODUCTION_BUSINESS.md`, `LEGACY_ARCHIVE.md` |
+| 2026-05-27 | Ghi **reserve tại Release**, gán lô không reserve, cancel release reservation (đồng bộ plan đã retire) | `MODULE_PRODUCTION_DEEP_DIVE.md`, `LEGACY_ARCHIVE.md` |
 | 2026-05-25 | Pilot warehouse: `.env` inbound PO-only; kho UAT **LOCK-UAT** / **SCRAP-UAT**; WUP-01/04 Pass mini-UAT | `P0_MINI_UAT_CHECKLIST`, `04_WH_RUNBOOK` §2.1.1         |
 | 2026-05-24 | **Tạo LIVE DOC** — E2E, Phase 1, batch 4 bước hiện tại, P1c, variance UI states                        | File này                                                |
 | 2026-05-24 | UX-008: cột approval hiển thị «Không yêu cầu» thay vì «Chờ» khi không cần approve                      | `ProductionFgQuantityPolicyService`, batch show         |

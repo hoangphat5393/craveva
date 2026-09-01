@@ -4,14 +4,14 @@
 
 **Tài liệu này thay cho việc phải đọc nhiều file.**
 
-Trước đây các nội dung nằm rải rác trong các file MAOLIN/Miaolin khác; hiện đã **gộp** để dễ đọc. Bảng mapping vận hành vẫn nằm ở [`MAOLIN_IMPORT_MAPPING.md`](MAOLIN_IMPORT_MAPPING.md).
+Trước đây các nội dung nằm rải rác trong các file MAOLIN/Miaolin khác; hiện đã **gộp** để dễ đọc. Bảng mapping vận hành vẫn nằm ở [`MODULE_MAOLIN_IMPORT_MAPPING.md`](MODULE_MAOLIN_IMPORT_MAPPING.md).
 
 **Đọc nhanh:**
 
 1. Đọc file này để nắm scope Maolin/Miaolin, Phase 1 DigiWin, daily sync, gap/rủi ro.
-2. Mở [`MAOLIN_IMPORT_MAPPING.md`](MAOLIN_IMPORT_MAPPING.md) khi cần map cột CSV/XLSX vào field import/core DB.
-3. Warehouse/multi-warehouse đọc thêm [`MODULE_WAREHOUSE.md`](MODULE_WAREHOUSE.md), [`WAREHOUSE_BUSINESS.md`](WAREHOUSE_BUSINESS.md), [`WAREHOUSE_MASTER_GUIDE.md`](WAREHOUSE_MASTER_GUIDE.md).
-4. UAT E2E Mua · Bán · Kho đọc [`SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md`](SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md).
+2. Mở [`MODULE_MAOLIN_IMPORT_MAPPING.md`](MODULE_MAOLIN_IMPORT_MAPPING.md) khi cần map cột CSV/XLSX vào field import/core DB.
+3. Warehouse/multi-warehouse đọc thêm [`MODULE_WAREHOUSE.md`](MODULE_WAREHOUSE.md), [`MODULE_WAREHOUSE_DEEP_DIVE.md`](MODULE_WAREHOUSE_DEEP_DIVE.md), [`MODULE_WAREHOUSE_MASTER_GUIDE.md`](MODULE_WAREHOUSE_MASTER_GUIDE.md).
+4. UAT E2E Mua · Bán · Kho đọc [`MODULE_PURCHASE_WAREHOUSE_UAT.md`](MODULE_PURCHASE_WAREHOUSE_UAT.md).
 
 ---
 
@@ -226,7 +226,7 @@ Chỉnh tồn có chọn kho:
 - Warehouse stock: `/warehouse-stock` (và `/warehouse-stock/create`)
 - Transfer: `/warehouse-transfer`
 
-Chi tiết thao tác: `WAREHOUSE_MASTER_GUIDE.md`.
+Chi tiết thao tác: `MODULE_WAREHOUSE_MASTER_GUIDE.md`.
 
 ---
 
@@ -352,7 +352,6 @@ Rule:
 
 ## 11) Phụ lục — tài liệu chi tiết (khi cần đào sâu)
 
-- Import mapping (ready-to-use): [`MAOLIN_IMPORT_MAPPING.md`](MAOLIN_IMPORT_MAPPING.md)
+- Import mapping (ready-to-use): [`MODULE_MAOLIN_IMPORT_MAPPING.md`](MODULE_MAOLIN_IMPORT_MAPPING.md)
 - File-by-file analysis (retired): `git log -- FUNC_LOGIC/PROJECT_MAOLIN_NEW_FILES_ANALYSIS.md`
-- Warehouse docs (UI + CF + runbook): [`WAREHOUSE_MASTER_GUIDE.md`](WAREHOUSE_MASTER_GUIDE.md)
-
+- Warehouse docs (UI + CF + runbook): [`MODULE_WAREHOUSE_MASTER_GUIDE.md`](MODULE_WAREHOUSE_MASTER_GUIDE.md)

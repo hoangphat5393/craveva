@@ -133,7 +133,7 @@ Quản lý BOM, production order, batch, consumption/output, rework, variance v�
 
 ## Related Existing Docs
 
-- FUNC_LOGIC/PRODUCTION_BUSINESS.md
+- FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md
 - PROJECT BIOMIXING/PRODUCTION_MODULE_SOP.md
 - PROJECT BIOMIXING/UI_RUNBOOK_PHASE1_QUOTATION_TO_SO.md
 - PROJECT BIOMIXING/UI_RUNBOOK_PHASE2_PLANNING_PREPRODUCTION.md
@@ -144,7 +144,7 @@ Quản lý BOM, production order, batch, consumption/output, rework, variance v�
 
 | Need | Read |
 | --- | --- |
-| Production module lifecycle, BOM, reserve, batch, shortage summary | PRODUCTION_BUSINESS.md |
+| Production module lifecycle, BOM, reserve, batch, shortage summary | MODULE_PRODUCTION_DEEP_DIVE.md |
 | Customer-facing Biomixing SOP | PROJECT BIOMIXING/PRODUCTION_MODULE_SOP.md |
 | Quotation to sales order UI runbook | PROJECT BIOMIXING/UI_RUNBOOK_PHASE1_QUOTATION_TO_SO.md |
 | Planning and pre-production UI runbook | PROJECT BIOMIXING/UI_RUNBOOK_PHASE2_PLANNING_PREPRODUCTION.md |

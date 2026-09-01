@@ -1,4 +1,4 @@
-# FUNC_IMPROVE — Legacy archive index (2026-05-27 pass 2)
+﻿# FUNC_IMPROVE — Legacy archive index (2026-05-27 pass 2)
 
 Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/audit/prototype đã xong hoặc bị thay bằng living doc). **Không** khôi phục từ git trừ khi cần tra cứu lịch sử — dùng `git log -- <path>`.
 
@@ -6,13 +6,13 @@ Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/a
 
 | Nội dung trong file đã xóa                                                    | Đã ghi ở đâu?                                                                                                                     | Mức độ                                                          |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Reserve RM tại **Release** (không Draft), Cancel release, consume sau post RM | `FUNC_LOGIC/PRODUCTION_BUSINESS.md`, `19_*_TEST_CASES`, flow `.mmd`                                                     | **Đủ** cho vận hành                                             |
-| PM quyết định reserve / lý do không reserve Draft                             | Plan `19_*` (git) — **tóm tắt** trong `PRODUCTION_BUSINESS` §3                                                             | Đủ ngắn                                                         |
-| FEFO phân bổ lô khi reserve                                                   | `PRODUCTION_BUSINESS.md` §3                                                                                             | **Đủ** (ngắn)                                                   |
-| Gán lô trên batch **không** tăng `reserved_quantity`                          | `PRODUCTION_BUSINESS` §3 + `BIOMIXING_BUSINESS_FLOW_LIVE` §3.6 / §3.3                                                      | **Đủ**                                                          |
-| Material shortage (cross-order, công thức available)                          | `PRODUCTION_BUSINESS` §3 + filter UI (mặc định `active`)                                                                   | **Đủ** (2026-05-27)                                             |
-| Vá UOM post RM (`convertToBase`)                                              | `PRODUCTION_BUSINESS.md` §3 + `FUNC_BUG/BUG_PRODUCTION_UOM.md`                                               | **Đủ**                                                          |
-| Post FG → Inventory ledger P1c                                                | `PRODUCTION_BUSINESS.md` §3                                                                                             | **Đủ**                                                          |
+| Reserve RM tại **Release** (không Draft), Cancel release, consume sau post RM | `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`, `19_*_TEST_CASES`, flow `.mmd`                                                     | **Đủ** cho vận hành                                             |
+| PM quyết định reserve / lý do không reserve Draft                             | Plan `19_*` (git) — **tóm tắt** trong `MODULE_PRODUCTION_DEEP_DIVE` §3                                                    | Đủ ngắn                                                         |
+| FEFO phân bổ lô khi reserve                                                   | `MODULE_PRODUCTION_DEEP_DIVE.md` §3                                                                                             | **Đủ** (ngắn)                                                   |
+| Gán lô trên batch **không** tăng `reserved_quantity`                          | `MODULE_PRODUCTION_DEEP_DIVE` §3 + `BIOMIXING_BUSINESS_FLOW_LIVE` §3.6 / §3.3                                             | **Đủ**                                                          |
+| Material shortage (cross-order, công thức available)                          | `MODULE_PRODUCTION_DEEP_DIVE` §3 + filter UI (mặc định `active`)                                                             | **Đủ** (2026-05-27)                                             |
+| Vá UOM post RM (`convertToBase`)                                              | `MODULE_PRODUCTION_DEEP_DIVE.md` §3 + `FUNC_BUG/BUG_PRODUCTION_UOM.md`                                               | **Đủ**                                                          |
+| Post FG → Inventory ledger P1c                                                | `MODULE_PRODUCTION_DEEP_DIVE.md` §3                                                                                             | **Đủ**                                                          |
 | Checklist batch hiện tại 4 bước, variance, trace                              | `BIOMIXING_BUSINESS_FLOW_LIVE.md` §3                                                                                           | **Đủ**                                                          |
 | P0–P2 backlog Gary (P0-3, P1-2, waste %, …)                                   | `BIOMIXING_GAP_STATUS.md` (bảng ID)                                                                                            | **Đủ** (không cần `PHASE2_PM_PLAN`)                             |
 | Phase 1 báo giá gap chi tiết                                                  | `BIOMIXING_GAP_STATUS.md`, `PHASE1_QUOTATION_PM_HUMAN.md`                                                                   | Đủ cho go-live P1                                               |
@@ -28,15 +28,15 @@ Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/a
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Trạng thái Phase 1 & 2 vs code | [`BIOMIXING_GAP_STATUS.md`](./BIOMIXING_GAP_STATUS.md)                                                                                                                                   |
 | Luồng nghiệp vụ vận hành       | [`BIOMIXING_BUSINESS_FLOW_LIVE.md`](./BIOMIXING_BUSINESS_FLOW_LIVE.md)                                                                                                                   |
-| Production reserve / lifecycle | [`../FUNC_LOGIC/PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md)                                                                                             |
-| UAT / test                     | [`BIOMIXING_UAT_AND_TEST_GUIDE.md`](./BIOMIXING_UAT_AND_TEST_GUIDE.md), [`../FUNC_LOGIC/PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md) §6 |
+| Production reserve / lifecycle | [`../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md)                                                                                             |
+| UAT / test                     | [`BIOMIXING_UAT_AND_TEST_GUIDE.md`](./BIOMIXING_UAT_AND_TEST_GUIDE.md), [`../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md) §6 |
 | P0 hàng đợi                    | [`P0_BIOMIXING_NEXT_STEPS.md`](./P0_BIOMIXING_NEXT_STEPS.md)                                                                                                                             |
 
 ## Pass 1 (2026-05-27)
 
 | File đã xóa                                          | Lý do                                              |
 | ---------------------------------------------------- | -------------------------------------------------- |
-| `18_PRODUCTION_MATERIAL_SHORTAGE_SUMMARY_PLAN.md` | Đã triển khai → `PRODUCTION_BUSINESS.md` |
+| `18_PRODUCTION_MATERIAL_SHORTAGE_SUMMARY_PLAN.md` | Đã triển khai → `MODULE_PRODUCTION_DEEP_DIVE.md` |
 | `19_PRODUCTION_RM_RESERVE_AT_RELEASE_PLAN.md`     | Đã triển khai → test cases + flow mmd              |
 | `CURSOR_AND_GIT_ACTIVITY_REPORT_*.md`                | Báo cáo lịch sử, không vận hành                    |
 
@@ -55,7 +55,7 @@ Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/a
 | `BIOMIXING_MIGRATION_AUDIT_2026.md`           | Migration xong                                                                 |
 | `BIOMIXING_PROPOSAL_TECH_MAP.md`              | Trùng `PROJECT BIOMIXING/BIOMIXING_PROPOSAL_REVISED_*`                         |
 | `BIOMIXING_DEV_PLAN.md`                          | Roadmap → `BIOMIXING_GAP_STATUS.md` + playbook                              |
-| `PHASE2_PM_PLAN.md`                           | Phase 2 SX → `PRODUCTION_BUSINESS.md` + `UI_RUNBOOK_PHASE2_*`        |
+| `PHASE2_PM_PLAN.md`                           | Phase 2 SX → `MODULE_PRODUCTION_DEEP_DIVE.md` + `UI_RUNBOOK_PHASE2_*`        |
 | `03_PRODUCTION_PREUPLOAD_AUDIT_2026_05_05.md` | Pre-upload audit một lần                                                       |
 | `PHASE1_QUOTATION_PM_GAP_ANALYSIS.md`         | → `BIOMIXING_GAP_STATUS.md`                                                 |
 | `P0_NEXT_ACTION_BIOMIXING.md`                 | Trùng `P0_BIOMIXING_NEXT_STEPS.md`                                          |
@@ -64,7 +64,7 @@ Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/a
 
 | File đã xóa      | Lý do                                                         |
 | ---------------- | ------------------------------------------------------------- |
-| `PM report 1.md` | Spec kho sơ bộ — đã có `FUNC_LOGIC/WAREHOUSE_MASTER_GUIDE.md` |
+| `PM report 1.md` | Spec kho sơ bộ — đã có `FUNC_LOGIC/MODULE_WAREHOUSE_MASTER_GUIDE.md` |
 | `PM report 2.md` | Gap Miaolin — đã có `PROJECT MAOLIN/MAOLIN_BUSINESS.md`   |
 
 ## Pass 4 (2026-05-27) — gộp file (không xóa living doc)
@@ -77,8 +77,8 @@ Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/a
 | `MIAOLIN_SALES_ORDER_API_DATABASE_*` (2)                                 | `../docs/MIAOLIN_SO_API_FIELDS.md`          |
 | `P0_05_*_EN` + `P0_05_*_VI`                                              | Đã gộp tiếp vào `P0_QA_BA_MASTER_TEST_CASE_TABLE.md` phụ lục P0-05 |
 | `CLOUDSQL_ALLOWLIST_*` (2)                                               | Đã gộp tiếp vào `docs/GCP_INVENTORY.md`      |
-| `PRODUCTION_BATCH_STEP1_*`, `PRODUCTION_MODULE_AUDIT_*`                  | `PRODUCTION_BUSINESS.md` §4 và §7     |
-| `PRODUCT_TYPE_BUYER_VS_INVENTORY_*`                                      | `PRODUCTION_BUSINESS.md` §1          |
+| `PRODUCTION_BATCH_STEP1_*`, `PRODUCTION_MODULE_AUDIT_*`                  | `MODULE_PRODUCTION_DEEP_DIVE.md` §4 và §7     |
+| `PRODUCT_TYPE_BUYER_VS_INVENTORY_*`                                      | `MODULE_PRODUCTION_DEEP_DIVE.md` §1          |
 | Stub: `FUNC_BUG/INDEX`, `AUDIT_BUG`, `AUDIT_IMPORT`, `FULL_TEST_SUITE_*` | README / REGISTRY / `FUNC_TEST/INDEX`        |
 
 ## Pass 5 (2026-05-27)
@@ -93,9 +93,9 @@ Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/a
 
 | File đã xóa                                      | Lý do / đọc thay                                                                           |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `15_PRODUCTION_OUTBOUND_UOM_GAP.md`           | Fixed → `PRODUCTION_BUSINESS.md` §3, `FUNC_BUG/BUG_PRODUCTION_UOM.md` |
-| `16_PRODUCTION_FG_INVENTORY_LEDGER_SYNC.md`   | Done P1c → `PRODUCTION_BUSINESS.md` §3                                           |
-| `01_PROD_BOM_FG_POLICY.md`                    | Đã triển khai → `PRODUCTION_BUSINESS.md`, config Production                      |
+| `15_PRODUCTION_OUTBOUND_UOM_GAP.md`           | Fixed → `MODULE_PRODUCTION_DEEP_DIVE.md` §3, `FUNC_BUG/BUG_PRODUCTION_UOM.md` |
+| `16_PRODUCTION_FG_INVENTORY_LEDGER_SYNC.md`   | Done P1c → `MODULE_PRODUCTION_DEEP_DIVE.md` §3                                           |
+| `01_PROD_BOM_FG_POLICY.md`                    | Đã triển khai → `MODULE_PRODUCTION_DEEP_DIVE.md`, config Production                      |
 | `PRODUCTION_MODULE_PROGRESS_REPORT_EN.md`        | Snapshot tiến độ → `BIOMIXING_GAP_STATUS.md`                                            |
 | `P0_EXECUTION_LOG.md`                            | Log lịch sử → `P0_BIOMIXING_NEXT_STEPS.md`                                              |
 | `BIOMIXING_FULL_PROCESS_AUDIT_2026_05.md`     | Audit một lần → `BIOMIXING_GAP_STATUS.md`                                               |
@@ -109,8 +109,8 @@ Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/a
 
 | File đã xóa                                   | Lý do / đọc thay                                                                                |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `08_CLIENT_IMPORT_REVIEW_AND_IMPROVEMENTS.md` | Archived → `FUNC_LOGIC/CLIENT_BUSINESS.md`                                                      |
-| `02_B2B_PROD_BATCH.md`                     | Kết luận B2B vs Production batch → `WAREHOUSE_MASTER_GUIDE.md`, `BIOMIXING_FLOW_CONCEPTS.md` |
+| `08_CLIENT_IMPORT_REVIEW_AND_IMPROVEMENTS.md` | Archived → `FUNC_LOGIC/MODULE_CORE_CLIENT.md`                                                      |
+| `02_B2B_PROD_BATCH.md`                     | Kết luận B2B vs Production batch → `MODULE_WAREHOUSE_MASTER_GUIDE.md`, `BIOMIXING_FLOW_CONCEPTS.md` |
 | `SO_AI_WEBHOOK_PROMPTS.md`                 | Rollout xong → `docs/AI_ORDER_REST.md`, `12_AI_THIRDPARTY_SO_OPTIONS.md`         |
 | `06_INVENTORY_BUSINESS_IMPROVE.md`            | Gộp opening/FG → `13_OPENING_STOCK_VS_WAREHOUSE_STOCK.md`                                    |
 | `10_UX_UI_IMPROVEMENT_BACKLOG.md`             | Gộp → `UX_MENU_AND_SETTINGS.md` Phần D                                                       |
@@ -167,13 +167,13 @@ Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/a
 | File đã xóa | Lý do / đọc thay |
 | ----------- | ---------------- |
 | `SALES_DO_SHIP_ACTION_MODAL_PLAN.md` | Ship modal đã Done core; business rules + evidence gộp vào `05_SO_DO_PO_GRN_REFACTOR.md` §6. |
-| `19_PRODUCTION_RM_RESERVE_AT_RELEASE_TEST_CASES.md` | Reserve RM tại Release đã Done core; test/UAT checklist gộp vào `FUNC_LOGIC/PRODUCTION_BUSINESS.md` §6 và bản EN tương ứng. |
+| `19_PRODUCTION_RM_RESERVE_AT_RELEASE_TEST_CASES.md` | Reserve RM tại Release đã Done core; test/UAT checklist gộp vào `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md` §6 và bản EN tương ứng. |
 
 ## Pass 16 (2026-06-16) — retire Biomixing planning/checklist đã gộp
 
 | File đã xóa | Lý do / đọc thay |
 | ----------- | ---------------- |
-| `BIOMIXING_PLAYBOOK_P0P1.md` | Pre-coding playbook đã hoàn thành; guardrails MVP, lifecycle, migration order, warehouse integration và P2+ backlog đã gộp vào `BIOMIXING_GAP_STATUS.md`; vận hành chi tiết đọc `FUNC_LOGIC/PRODUCTION_BUSINESS.md`. |
+| `BIOMIXING_PLAYBOOK_P0P1.md` | Pre-coding playbook đã hoàn thành; guardrails MVP, lifecycle, migration order, warehouse integration và P2+ backlog đã gộp vào `BIOMIXING_GAP_STATUS.md`; vận hành chi tiết đọc `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`. |
 | `P0_05_TRACE_BIDIRECTIONAL_UAT_CHECKLIST.md` | Trace Warehouse ↔ Production đã pass dev/QA; checklist + evidence batch #14/#17 đã gộp vào `P0_QA_BA_MASTER_TEST_CASE_TABLE.md` phụ lục P0-05. |
 | `P0_VARIANCE_APPROVAL_ROLE_MATRIX.md` | Ma trận quyền duyệt variance đã gộp vào `P0_QA_BA_MASTER_TEST_CASE_TABLE.md` phụ lục P0-02; regression `ProductionVarianceApprovalPermissionTest` vẫn là evidence chính. |
 
@@ -182,7 +182,7 @@ Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/a
 | File đã xóa | Lý do / đọc thay |
 | ----------- | ---------------- |
 | `FUNC_LOGIC/PRODUCT_IMPORT_SLOWNESS_ANALYSIS.md` | Pointer/rút gọn cũ, không còn nội dung riêng; đọc `FUNC_IMPROVE/IMPORT_CHUNK_BULK_QUEUE.md` và `FUNC_IMPROVE/IMPORT_POLL_TRACKERS.md`. |
-| `FUNC_LOGIC/WAREHOUSE_TOM_TAT_NOI_BO.md` | Pointer nội bộ cũ; trạng thái/audit/PM đã chuyển sang `FUNC_LOGIC/WAREHOUSE_INDEX.md`, `FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md`, `FUNC_LOGIC/SALES_FULFILLMENT_QA_CHECKLIST.md`. |
+| `FUNC_LOGIC/WAREHOUSE_TOM_TAT_NOI_BO.md` | Pointer nội bộ cũ; trạng thái/audit/PM đã chuyển sang `FUNC_LOGIC/MODULE_WAREHOUSE.md`, `FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md`, `FUNC_LOGIC/SALES_FULFILLMENT_QA_CHECKLIST.md`. |
 | `LEGACY_PRE_DELETE_AUDIT_2026_05_27.md` | Snapshot pre-delete cũ; đã xóa cùng old report folder. |
 
 ## Pass 18 (2026-06-17) — gộp tracker axios migration đã hoàn tất
@@ -197,4 +197,4 @@ Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/a
 | File đã xóa | Lý do / đọc thay |
 | ----------- | ---------------- |
 | `CLOUDSQL_ALLOWLIST_ARCHIVE.md` | Snapshot allowlist Cloud SQL 2026-04 đã gộp vào `docs/GCP_INVENTORY.md`; file report cũ đã xóa. |
-| `BIOMIXING_DOCUMENTATION_SYNC_2026_06_10.md` | Báo cáo sync một lần; flow canonical đọc `FUNC_IMPROVE/BIOMIXING_BUSINESS_FLOW_LIVE.md`, `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md`, `FUNC_LOGIC/PRODUCTION_BUSINESS.md`. |
+| `BIOMIXING_DOCUMENTATION_SYNC_2026_06_10.md` | Báo cáo sync một lần; flow canonical đọc `FUNC_IMPROVE/BIOMIXING_BUSINESS_FLOW_LIVE.md`, `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md`, `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`. |

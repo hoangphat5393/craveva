@@ -1,4 +1,4 @@
-# Markdown Header Template
+﻿# Markdown Header Template
 
 Use this header block at the top of every new functional documentation file.
 
@@ -58,6 +58,6 @@ Use this header block at the top of every new functional documentation file.
 
 - Prefix by sequence when needed: `01_`, `02_`, `03_`
 - Use uppercase snake-like style for clarity:
-    - `WAREHOUSE_MASTER_GUIDE.md`
+    - `MODULE_WAREHOUSE_MASTER_GUIDE.md`
     - `CLIENT_IMPORT_REVIEW_AND_IMPROVEMENTS.md`
 - Do not add `_VI` suffix for Vietnamese docs; use clear Vietnamese titles/content instead. Keep language suffixes only when a non-Vietnamese variant must coexist, e.g. `_EN`.

@@ -1,4 +1,4 @@
-# Báo cáo tổng quan cơ sở dữ liệu — Hệ thống Craveva
+﻿# Báo cáo tổng quan cơ sở dữ liệu — Hệ thống Craveva
 
 **Ngày lập:** 2026-03-24  
 **Phạm vi:** Mô tả kiến trúc dữ liệu theo mã nguồn (migrations), không thay cho audit bảo mật hay số liệu runtime trên server production.
@@ -49,11 +49,11 @@ Dữ liệu có thể nhóm theo **miền** sau (mỗi miền gồm nhiều bả
 
 Luồng **B2B: Client → PO → nhập kho → DO → Invoice** được mô tả trong:
 
-- [SALES_BUSINESS.md](../FUNC_LOGIC/SALES_BUSINESS.md)
+- [MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md](../FUNC_LOGIC/MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md)
 
 Luồng **multi-warehouse / lô / hạn**:
 
-- [WAREHOUSE_MASTER_GUIDE.md](../FUNC_LOGIC/WAREHOUSE_MASTER_GUIDE.md)
+- [MODULE_WAREHOUSE_MASTER_GUIDE.md](../FUNC_LOGIC/MODULE_WAREHOUSE_MASTER_GUIDE.md)
 
 ---
 

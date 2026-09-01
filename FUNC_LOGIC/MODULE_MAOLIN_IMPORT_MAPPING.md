@@ -1,8 +1,8 @@
-# MAOLIN Import Mapping Template
+﻿# MAOLIN Import Mapping Template
 
-**Mục lục MAOLIN:** [`MAOLIN_BUSINESS.md`](MAOLIN_BUSINESS.md) — mở file đó nếu không biết bắt đầu từ đâu.
+**Mục lục MAOLIN:** [`MODULE_MAOLIN.md`](MODULE_MAOLIN.md) — mở file đó nếu không biết bắt đầu từ đâu.
 
-> Bản gộp nghiệp vụ nằm ở [`MAOLIN_BUSINESS.md`](MAOLIN_BUSINESS.md). File này chỉ giữ bảng mapping chi tiết.
+> Bản gộp nghiệp vụ nằm ở [`MODULE_MAOLIN.md`](MODULE_MAOLIN.md). File này chỉ giữ bảng mapping chi tiết.
 
 Tài liệu này dùng để map cột khi import, theo bộ file trong `PROJECT MAOLIN New/`. Mục tiêu: import nhanh, đúng core multi-warehouse, giảm phụ thuộc custom fields.
 

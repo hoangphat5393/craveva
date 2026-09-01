@@ -1,4 +1,4 @@
-# P0 Biomixing + Warehouse — bảng test case QA/BA (một lượt)
+﻿# P0 Biomixing + Warehouse — bảng test case QA/BA (một lượt)
 
 **Mục đích:** Gom **một bảng** để QA/BA chạy tuần tự, ghi **Pass / Fail / N/A** và **evidence** (URL, screenshot, ticket). Phần Dev (route smoke, Pest wiring) đã có trong repo — **không** thay thế các bước UI dưới đây.
 
@@ -10,7 +10,7 @@ php artisan test --compact tests/Feature/BiomixingDemoRoutesReadinessTest.php te
 
 **Phiên bản:** 2026-06-16
 **Dev regression gần nhất:** P0 bundle hiện tại → **43 passed / 161 assertions** (2026-06-16). Focused P0-02 variance permission → `php artisan test --compact tests\Feature\ProductionVarianceApprovalPermissionTest.php` → **2 passed / 7 assertions** (2026-06-16). Focused Products stock-on-hand regression → `php artisan test tests\Unit\PurchaseProductsDataTableTest.php` → **5 passed / 12 assertions** (2026-06-14). BA/PM sign-off vẫn cần xác nhận riêng nếu dùng làm biên bản pilot.
-**Tài liệu chi tiết (tham chiếu):** `P0_MINI_UAT_CHECKLIST_BIOMIXING.md` (luồng A–E), `BIOMIXING_DOC_HUB.md`, file này (phụ lục P0-02/P0-05 bên dưới), `PRODUCTION_BUSINESS.md` §3, `04_WH_RUNBOOK_UPGRADE.md` (§1 + §3.1.1).
+**Tài liệu chi tiết (tham chiếu):** `P0_MINI_UAT_CHECKLIST_BIOMIXING.md` (luồng A–E), `BIOMIXING_DOC_HUB.md`, file này (phụ lục P0-02/P0-05 bên dưới), `MODULE_PRODUCTION_DEEP_DIVE.md` §3, `04_WH_RUNBOOK_UPGRADE.md` (§1 + §3.1.1).
 
 ---
 
@@ -58,8 +58,8 @@ php artisan test --compact tests/Feature/BiomixingDemoRoutesReadinessTest.php te
 | TC-P0-08-A  | P0-08 | Luồng Estimate → Sales Order                     | Có quyền Estimate + Order; có báo giá mẫu hoặc tạo mới                                   | Làm theo `P0_MINI_UAT_CHECKLIST_BIOMIXING.md` luồng A (A1–A4)                                                              | Kết luận luồng A: Pass/Fail                                                                              | P               | Mini UAT A Pass; regression 43 passed  |
 | TC-P0-08-B  | P0-08 | Luồng SO → DO → Invoice                          | Có SO + tồn đủ (nếu cần)                                                                 | Checklist luồng B (B1–B4)                                                                                                     | Kết luận luồng B: Pass/Fail; không double outbound                                                       | P               | Mini UAT B Pass; regression 43 passed  |
 | TC-P0-08-C  | P0-08 | Luồng PO → GRN → Bill                            | Có vendor + PO                                                                           | Checklist luồng C (C1–C4)                                                                                                     | Kết luận luồng C: Pass/Fail                                                                              | P               | Mini UAT C Pass; regression 43 passed  |
-| TC-P0-08-D  | P0-08 | Luồng Production — Post RM (UOM)                 | BOM g↔kg hoặc case tương tự; lệnh + batch released                                       | Checklist luồng D (D1–D3) — `PRODUCTION_BUSINESS.md` §3                                                             | Post RM trừ đúng đơn vị gốc; không lỗi 100×                                                              | P               | Mini UAT D Pass; regression 43 passed  |
-| TC-P0-08-E  | P0-08 | Luồng Production — Post FG → Inventory (P1c)     | Batch đã post FG; user có quyền xem Purchase Inventory                                   | Checklist luồng E (E1–E3) — `PRODUCTION_BUSINESS.md` §3                                                             | Inventory có dòng SP FG; `net_quantity` khớp warehouse; Products listing hiển thị ledger qty đúng cho tracked/non-tracked | P               | batch/14; Bánh kem qty 12; Products stock focused test 5 passed (2026-06-14) |
+| TC-P0-08-D  | P0-08 | Luồng Production — Post RM (UOM)                 | BOM g↔kg hoặc case tương tự; lệnh + batch released                                       | Checklist luồng D (D1–D3) — `MODULE_PRODUCTION_DEEP_DIVE.md` §3                                                             | Post RM trừ đúng đơn vị gốc; không lỗi 100×                                                              | P               | Mini UAT D Pass; regression 43 passed  |
+| TC-P0-08-E  | P0-08 | Luồng Production — Post FG → Inventory (P1c)     | Batch đã post FG; user có quyền xem Purchase Inventory                                   | Checklist luồng E (E1–E3) — `MODULE_PRODUCTION_DEEP_DIVE.md` §3                                                             | Inventory có dòng SP FG; `net_quantity` khớp warehouse; Products listing hiển thị ledger qty đúng cho tracked/non-tracked | P               | batch/14; Bánh kem qty 12; Products stock focused test 5 passed (2026-06-14) |
 
 ---
 

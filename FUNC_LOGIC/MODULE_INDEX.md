@@ -36,5 +36,6 @@ Generated: 2026-07-04
 - Đây là bộ tài liệu nghiệp vụ theo module, tạo từ source scan ban đầu.
 - Các file có trạng thái Draft từ source code scan cần được audit sâu trước khi coi là đặc tả chính thức.
 - File playbook: [MODULE_PLAYBOOK.md](MODULE_PLAYBOOK.md).
-- Các file `*_BUSINESS.md` cũ không bị coi là trùng nếu đang là deep-dive nghiệp vụ; file `MODULE_*.md` giữ vai trò hub module và trỏ về deep-dive liên quan.
+- Các file deep-dive/checklist liên quan cũng dùng prefix `MODULE_...`, ví dụ `MODULE_WAREHOUSE_DEEP_DIVE.md`, `MODULE_PURCHASE_WAREHOUSE_UAT.md`.
+- File `MODULE_<MODULE>.md` giữ vai trò hub module; file `MODULE_<MODULE>_<PURPOSE>.md` giữ vai trò deep-dive, checklist, runbook hoặc mapping liên quan.
 - Worktree hiện có nhiều thay đổi sẵn; bộ tài liệu này chỉ thêm mới trong FUNC_LOGIC/.

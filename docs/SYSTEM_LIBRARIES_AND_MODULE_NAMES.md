@@ -36,12 +36,12 @@ Tài liệu lưu thư viện (Composer) và tên module dùng trong logic Packag
 
 ### 2.1. Stack ngôn ngữ
 
-| Thành phần                                    | Vai trò                                                                                                      |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `Modules/LanguagePack`                        | Nguồn chuẩn của file dịch; quét key và publish ra `lang/` cùng `Modules/*/Resources/lang/`.                  |
-| `barryvdh/laravel-translation-manager`        | Import, chỉnh sửa và export bản dịch qua database/UI Translation Manager.                                    |
-| `tanmuhittin/laravel-google-translate`        | Cung cấp `Str::apiTranslateWithAttributes()` cho nút Auto Translate của Translation Manager; không được xóa. |
-| `stichoza/google-translate-php`                | Được command `translations:translate` của ứng dụng sử dụng trực tiếp.                                        |
+| Thành phần                             | Vai trò                                                                                                      |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `Modules/LanguagePack`                 | Nguồn chuẩn của file dịch; quét key và publish ra `lang/` cùng `Modules/*/Resources/lang/`.                  |
+| `barryvdh/laravel-translation-manager` | Import, chỉnh sửa và export bản dịch qua database/UI Translation Manager.                                    |
+| `tanmuhittin/laravel-google-translate` | Cung cấp `Str::apiTranslateWithAttributes()` cho nút Auto Translate của Translation Manager; không được xóa. |
+| `stichoza/google-translate-php`        | Được command `translations:translate` của ứng dụng sử dụng trực tiếp.                                        |
 
 `laravel-lang/lang` không tham gia các luồng trên. Package này chỉ cung cấp kho bản dịch Laravel bên ngoài và đã được gỡ vì dự án dùng kho riêng trong `Modules/LanguagePack/Languages/`.
 
@@ -61,11 +61,11 @@ Kết quả audit lại toàn bộ dự án ngày 2026-06-29:
 
 #### Các cơ chế update thật của Craveva
 
-| Cơ chế | Thành phần | Trạng thái liên quan đến LaraUpdater |
-| --- | --- | --- |
+| Cơ chế                                                      | Thành phần                                                                                                                                   | Trạng thái liên quan đến LaraUpdater             |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | Kiểm tra/tải/cài phiên bản online và hỗ trợ cập nhật module | `froiden/envato`, `config/froiden_envato.php`, các route `admin.updateVersion.*`; trait `AppBoot` và `ModuleVerify` được mã ứng dụng sử dụng | Độc lập, không phụ thuộc `pcinaglia/laraupdater` |
-| Upload ZIP ứng dụng/module theo cách thủ công | `UpdateAppController`, `macellan/laravel-zip` | Độc lập |
-| Cài/kích hoạt module | `CustomModuleController`, `ZipArchive`, `nwidart/laravel-modules` | Độc lập |
+| Upload ZIP ứng dụng/module theo cách thủ công               | `UpdateAppController`, `macellan/laravel-zip`                                                                                                | Độc lập                                          |
+| Cài/kích hoạt module                                        | `CustomModuleController`, `ZipArchive`, `nwidart/laravel-modules`                                                                            | Độc lập                                          |
 
 **Kết luận audit:** không có chức năng nghiệp vụ nào cần `pcinaglia/laraupdater`. Gỡ package chỉ loại service provider, view/lang/config nằm trong package và ba route `updater.*`; không loại `froiden/envato`, `macellan/laravel-zip` hoặc `nwidart/laravel-modules`.
 

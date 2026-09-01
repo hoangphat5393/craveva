@@ -1,4 +1,4 @@
-# Phân tích: Shadow mode, Yield/UOM và `planned_quantity` (chưa triển khai bừa bãi)
+﻿# Phân tích: Shadow mode, Yield/UOM và `planned_quantity` (chưa triển khai bừa bãi)
 
 | Thuộc tính                           | Giá trị                                                                                                                                                                                         |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,7 +21,7 @@
 - Một Production Order chỉ chọn **một BOM**.
 - `planned_quantity` trên dòng tiêu hao RM = `quantity_per_fg_unit` (trong snapshot) × `bom_snapshot_planned_quantity`.
 - Đây là con số dùng cho **vận hành thật**: gán lô, post outbound RM, cân đối với FG policy, v.v.
-- **Lưu ý (2026-05-20):** Post outbound phải **quy đổi ĐVT** qua `unit_id` — `PRODUCTION_BUSINESS.md` §3.
+- **Lưu ý (2026-05-20):** Post outbound phải **quy đổi ĐVT** qua `unit_id` — `MODULE_PRODUCTION_DEEP_DIVE.md` §3.
 
 ---
 

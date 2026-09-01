@@ -1,4 +1,4 @@
-# Biomixing / ERP — Multi-tenant: rủi ro B2B vs Production vs PO vs Kho
+﻿# Biomixing / ERP — Multi-tenant: rủi ro B2B vs Production vs PO vs Kho
 
 _Cập nhật: 2026-05-20 · Đọc trước khi bật module cho tenant pilot_
 
@@ -122,4 +122,4 @@ URL local: `https://craveva-staging.test` (Herd) — DB theo `.env` máy bạn, 
 
 ---
 
-_Tài liệu liên quan: `BIOMIXING_GAP_STATUS.md`, `FUNC_LOGIC/PRODUCTION_BUSINESS.md`, `docs/ENV_LOCAL_SERVER_HOSTNAMES.md`._
+_Tài liệu liên quan: `BIOMIXING_GAP_STATUS.md`, `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`, `docs/ENV_LOCAL_SERVER_HOSTNAMES.md`._

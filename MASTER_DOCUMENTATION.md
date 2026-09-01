@@ -1,4 +1,6 @@
-# Craveva – Master Technical Documentation
+﻿# Craveva – Master Technical Documentation
+
+**Điểm vào doc toàn repo:** [`START_HERE.md`](START_HERE.md)
 
 This document is the central reference for **business flow**, **business logic**, **schema**, and **user-facing features** (module by module). It lives in the project root and should be updated when major features or modules change.
 
@@ -456,15 +458,15 @@ Laravel 10 không trực tiếp dùng hai package trên; chúng là dependency c
 | `docs/archive/README.md`                                          | Chỉ mục các audit đã hoàn thành và được lưu để truy vết.                                       |
 | `docs/FULL_SYSTEM_AUDIT_PROMPT.md`                                | Prompt audit read-only toàn hệ thống, ưu tiên database và fresh-install contract.              |
 | `FUNC_LOGIC/README.md`                                            | Logic & flow docs index (login, package/module commands, flows).                               |
-| `FUNC_LOGIC/CLIENT_BUSINESS.md`                                   | Business logic: add client (form + import), DB writes, role/permissions.                       |
-| `FUNC_LOGIC/PRODUCT_BUSINESS.md`                                  | Business logic: add product.                                                                   |
-| `FUNC_LOGIC/INVENTORY_BUSINESS.md`                                | Business logic: add inventory.                                                                 |
-| `FUNC_LOGIC/Login_Flow.md`                                        | Login flow (Fortify, session).                                                                 |
+| `FUNC_LOGIC/MODULE_CORE_CLIENT.md`                                   | Business logic: add client (form + import), DB writes, role/permissions.                       |
+| `FUNC_LOGIC/MODULE_CORE_PRODUCT.md`                                  | Business logic: add product.                                                                   |
+| `FUNC_LOGIC/MODULE_PURCHASE_INVENTORY_ADJUSTMENT.md`                                | Business logic: add inventory.                                                                 |
+| `docs/AUTH_USERS_CLIENT_FLOW.md`                                              | Login flow (Fortify, session).                                                                 |
 | `docs/SYSTEM_MODULE_LANGUAGEPACK_CUSTOM_FIELDS.md` | Package → module_settings, nwidart `modules_statuses.json`, LanguagePack, custom fields audit. |
 | `FUNC_IMPROVE/DEVTOOLS_DB_LOGGING_PLAN.md`                          | Developer Tools — kế hoạch mở rộng.                                                            |
 | `FUNC_BUG/BUG_SOCIAL_AUTH_MAC.md`                | Fix: Social Auth Settings crash `The MAC is invalid.` when encrypted secrets cannot decrypt.   |
 | `docs/MENU_ROUTES_AND_CACHE.md`                                   | Why menu routes can fail and how to fix (route:clear, Route::has).                             |
-| `docs/PACKAGE_MODULES_ACTIVATE.md`                                | Activating package modules.                                                                    |
+| `docs/SYSTEM_MODULE_LANGUAGEPACK_CUSTOM_FIELDS.md`                                | Activating package modules.                                                                    |
 | `docs/axios-migration/README.md`                                  | easyAjax → `window.apiHttp` migration standards and module wave tracker.                       |
 | `docs/STAGING_OPERATIONS.md`                                      | Staging rehearsal, non-destructive operation policy, and deploy safety notes.                  |
 | `docs/SERVER_RUNBOOK.md`                                       | Hub/staging runbook: deploy flow, permissions, queue, and go-live pitfalls.                    |

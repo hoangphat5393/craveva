@@ -1,8 +1,8 @@
-# Luồng & khái niệm Production — ghi chép nội bộ (Craveva / Biomixing)
+﻿# Luồng & khái niệm Production — ghi chép nội bộ (Craveva / Biomixing)
 
 **Mục đích:** Tóm các **khái niệm** và **lưu ý vận hành/kho** thường gây nhầm giữa B2B, PO và Production — bổ sung cho living docs; **không** thay thế `FUNC_LOGIC` hay spec kỹ thuật chi tiết.
 
-**Đọc cùng:** **`BIOMIXING_BUSINESS_FLOW_LIVE.md`** (luồng bước chuẩn — LIVE) · `BIOMIXING_GAP_STATUS.md` · `FUNC_LOGIC/PRODUCTION_BUSINESS.md`.
+**Đọc cùng:** **`BIOMIXING_BUSINESS_FLOW_LIVE.md`** (luồng bước chuẩn — LIVE) · `BIOMIXING_GAP_STATUS.md` · `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`.
 
 **Cập nhật:** 2026-05
 
@@ -63,7 +63,7 @@ Vật lý: RM “biến thành” FG — trong sổ kho là **xuất RM + nhập
 | ------------------------------ | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **SO**                         | Chưa đổi tồn (thường)                    | Cam kết bán.                                                                                                                                                            |
 | **Production Order (Draft)**   | Chưa reserve / chưa trừ                  | Lập kế hoạch; sửa BOM / planned qty / kho RM.                                                                                                                           |
-| **Production Order (Release)** | **Reserve RM**                           | Đã triển khai: giữ tồn tại Release qua `StockReservationService`; chặn release nếu thiếu available; tham chiếu vận hành: `FUNC_LOGIC/PRODUCTION_BUSINESS.md`. |
+| **Production Order (Release)** | **Reserve RM**                           | Đã triển khai: giữ tồn tại Release qua `StockReservationService`; chặn release nếu thiếu available; tham chiếu vận hành: `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`. |
 | **Consume RM**                 | **Trừ tồn RM**                           | Xuất nguyên liệu theo lô/batch đã chọn.                                                                                                                                 |
 | **Receive FG**                 | **Cộng tồn FG**                          | Nhập thành phẩm + batch FG.                                                                                                                                             |
 | **DO confirm**                 | **Reserved FG** (theo baseline Sales DO) | Giữ hàng để giao.                                                                                                                                                       |

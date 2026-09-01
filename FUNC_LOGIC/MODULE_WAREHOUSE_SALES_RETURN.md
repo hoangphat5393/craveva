@@ -1,6 +1,6 @@
-# Trả hàng bán (Credit Note) và tồn kho
+﻿# Trả hàng bán (Credit Note) và tồn kho
 
-**Vị trí trong quy trình tổng:** [`SALES_BUSINESS.md`](SALES_BUSINESS.md) §4.5. Trả hàng mua (Vendor Credit → xuất kho): [`PURCHASE_RETURN_BUSINESS.md`](PURCHASE_RETURN_BUSINESS.md).
+**Vị trí trong quy trình tổng:** [`MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md`](MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md) §4.5. Trả hàng mua (Vendor Credit → xuất kho): [`MODULE_PURCHASE_RETURN.md`](MODULE_PURCHASE_RETURN.md).
 
 ## Luồng
 

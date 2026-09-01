@@ -1,4 +1,4 @@
-# Yêu cầu PM Biomixing — Bản gộp tiếng Việt
+﻿# Yêu cầu PM Biomixing — Bản gộp tiếng Việt
 
 _Tài liệu chính thức gộp từ spec Gary + Phase 1 báo giá OEM. **Đã bỏ** mọi bước AI / AI Agent trong bản gộp._
 
@@ -265,7 +265,7 @@ Sales Order → Thương mại
 | Phase PM    | Nội dung                                           | Ghi chú triển khai                                                                                     |
 | ----------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | **Phase 1** | Báo giá + BOM trên báo giá + duyệt 2 cấp + chặn SO | **~90% — chốt go-live** · [`BIOMIXING_GAP_STATUS.md`](../FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md) |
-| **Phase 2** | SO → SX → batch → tồn                              | Vận hành: [`PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md)         |
+| **Phase 2** | SO → SX → batch → tồn                              | Vận hành: [`MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md)         |
 | **Phase 3** | Giao hàng → Hóa đơn                                | Đã có phần lớn trong ERP                                                                               |
 
 **Công tắc kỹ thuật Phase 1:** module `estimates_phase1_review` / `estimates_phase1_review_enabled()` theo công ty.

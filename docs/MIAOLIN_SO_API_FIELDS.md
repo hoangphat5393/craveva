@@ -1,7 +1,7 @@
-# Miaolin — Sales Order API: database fields
+﻿# Miaolin — Sales Order API: database fields
 
 **Mapping:** Header = `orders` (`App\Models\Order`); lines = `order_items` (`App\Models\OrderItems`).  
-**Flow:** `FUNC_LOGIC/SALES_BUSINESS.md`
+**Flow:** `FUNC_LOGIC/MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md`
 
 ---
 

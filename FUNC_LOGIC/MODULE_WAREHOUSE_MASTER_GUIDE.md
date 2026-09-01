@@ -1,6 +1,6 @@
 ﻿# Warehouse Master Guide
 
-**Doc hub:** Nghiệp vụ & luồng -> [`WAREHOUSE_BUSINESS.md`](WAREHOUSE_BUSINESS.md) · Runbook & WUP -> [`../FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md`](../FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md) · Trạng thái PM/QA -> [`MODULE_WAREHOUSE.md`](MODULE_WAREHOUSE.md) · UAT E2E -> [`SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md`](SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md).
+**Doc hub:** Nghiệp vụ & luồng -> [`MODULE_WAREHOUSE_DEEP_DIVE.md`](MODULE_WAREHOUSE_DEEP_DIVE.md) · Runbook & WUP -> [`../FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md`](../FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md) · Trạng thái PM/QA -> [`MODULE_WAREHOUSE.md`](MODULE_WAREHOUSE.md) · UAT E2E -> [`MODULE_PURCHASE_WAREHOUSE_UAT.md`](MODULE_PURCHASE_WAREHOUSE_UAT.md).
 
 Tài liệu kỹ thuật tổng hợp cho phạm vi Warehouse, thay cho các file audit/plan cũ đã retire.
 
@@ -165,7 +165,7 @@ Trạng thái quyết định: **Not required for current multi-warehouse scope*
 Còn theo dõi:
 
 - Bộ test tự động (feature/integration) cho stock flows.
-- Scope B (invoice outbound) đã triển khai v1 — xem `WAREHOUSE_BUSINESS.md` và `MODULE_WAREHOUSE.md`; vẫn cần UAT staging và có thể mở rộng trigger/kho theo PM.
+- Scope B (invoice outbound) đã triển khai v1 — xem `MODULE_WAREHOUSE_DEEP_DIVE.md` và `MODULE_WAREHOUSE.md`; vẫn cần UAT staging và có thể mở rộng trigger/kho theo PM.
 
 ---
 
@@ -189,11 +189,11 @@ Còn theo dõi:
 
 ## Link Liên Quan
 
-- `WAREHOUSE_BUSINESS.md`
-- `SALES_FULFILLMENT_SCHEMA_MATRIX.md`
-- `SALES_FULFILLMENT_QA_CHECKLIST.md`
-- `SALES_BUSINESS.md`
-- `INVENTORY_BUSINESS.md`
-- `PURCHASE_RETURN_BUSINESS.md`
-- `SALES_RETURN_BUSINESS.md`
+- `MODULE_WAREHOUSE_DEEP_DIVE.md`
+- `MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md`
+- `MODULE_PURCHASE_SALES_FULFILLMENT_QA.md`
+- `MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md`
+- `MODULE_PURCHASE_INVENTORY_ADJUSTMENT.md`
+- `MODULE_PURCHASE_RETURN.md`
+- `MODULE_WAREHOUSE_SALES_RETURN.md`
 - `../docs/WAREHOUSE_PURCHASE_ENV_REFERENCE.md`

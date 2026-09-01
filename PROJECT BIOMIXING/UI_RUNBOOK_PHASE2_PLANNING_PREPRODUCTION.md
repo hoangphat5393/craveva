@@ -1,8 +1,8 @@
-# Hướng dẫn thao tác UI — Phase 2 (Lập kế hoạch & Tiền sản xuất sau Sales Order)
+﻿# Hướng dẫn thao tác UI — Phase 2 (Lập kế hoạch & Tiền sản xuất sau Sales Order)
 
 **Phạm vi nghiệp vụ (Biomixing):** sau khi đã có **Sales Order** — lập kế hoạch sản xuất/giao hàng, kiểm BOM & tồn, mua bổ sung nếu thiếu, nhận nguyên liệu, tạo công việc (task), chuẩn bị nhãn/lô — khớp `PHASE2_PLANNING_PREPRODUCTION.mmd` và subgraph **P2** trong `PHASE1_TO_3_END_TO_END_FLOW.mmd`.
 
-**Lưu ý tên “Phase 2”:** trong `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md`, backlog **kỹ thuật** (CCP, Receiving QC, Quality lock DO) là phase sau. Tài liệu **này** mô tả **planning / pre-production trên Hub** (trước/kèm module Production). Production vận hành: `FUNC_LOGIC/PRODUCTION_BUSINESS.md`.
+**Lưu ý tên “Phase 2”:** trong `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md`, backlog **kỹ thuật** (CCP, Receiving QC, Quality lock DO) là phase sau. Tài liệu **này** mô tả **planning / pre-production trên Hub** (trước/kèm module Production). Production vận hành: `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`.
 
 ---
 
@@ -45,7 +45,7 @@
 
 ### 3.3 Kiểm tồn & BOM (thủ công / bán tự động)
 
-**Loại sản phẩm (bắt buộc trước khi tạo BOM):** xem [`FUNC_LOGIC/PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md) và SOP [`PRODUCTION_MODULE_SOP.md`](./PRODUCTION_MODULE_SOP.md) mục 0–2.
+**Loại sản phẩm (bắt buộc trước khi tạo BOM):** xem [`FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md) và SOP [`PRODUCTION_MODULE_SOP.md`](./PRODUCTION_MODULE_SOP.md) mục 0–2.
 
 | Cần tạo / kiểm             | Product type                       | Menu                  |
 | -------------------------- | ---------------------------------- | --------------------- |
@@ -110,6 +110,6 @@ Khi các tính năng này go-live, bổ sung mục vào runbook này hoặc tác
 - `PROJECT BIOMIXING/PHASE2_PLANNING_PREPRODUCTION.mmd`
 - `PROJECT BIOMIXING/PHASE1_TO_3_END_TO_END_FLOW.mmd`
 - `PROJECT BIOMIXING/UI_RUNBOOK_PHASE1_QUOTATION_TO_SO.md`
-- `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md`, `FUNC_LOGIC/PRODUCTION_BUSINESS.md`
+- `FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md`, `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`
 
 _Cập nhật: 2026-05-09._

@@ -1,4 +1,4 @@
-# PROJECT BIOMIXING — sơ đồ, proposal & tài liệu sản phẩm
+﻿# PROJECT BIOMIXING — sơ đồ, proposal & tài liệu sản phẩm
 
 Thư mục **collateral sản phẩm** (diagram, proposal, PM gốc, UI runbook). **Triển khai / gap / UAT:** [`FUNC_IMPROVE/`](../FUNC_IMPROVE/) — hub [`BIOMIXING_DOC_HUB.md`](../FUNC_IMPROVE/BIOMIXING_DOC_HUB.md).
 
@@ -14,7 +14,7 @@ Thư mục **collateral sản phẩm** (diagram, proposal, PM gốc, UI runbook)
 | Trạng thái code     | [`BIOMIXING_GAP_STATUS.md`](../FUNC_IMPROVE/BIOMIXING_GAP_STATUS.md)                 |
 | Demo kỹ thuật Hub   | [`BIOMIXING_FULL_DEMO_RUNBOOK.md`](../FUNC_IMPROVE/BIOMIXING_FULL_DEMO_RUNBOOK.md)   |
 | UAT / test          | [`BIOMIXING_UAT_AND_TEST_GUIDE.md`](../FUNC_IMPROVE/BIOMIXING_UAT_AND_TEST_GUIDE.md) |
-| Production ops      | [`PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md)       |
+| Production ops      | [`MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md)       |
 
 ---
 

@@ -1,4 +1,4 @@
-# Luồng nghiệp vụ: Thêm dữ liệu Product
+﻿# Luồng nghiệp vụ: Thêm dữ liệu Product
 
 **Cập nhật:** 2026-05-21  
 **Phạm vi:** Tạo sản phẩm mới qua **form UI** (`ProductController::store` hoặc **Purchase** `PurchaseProductController::store`) hoặc **import Excel** (`ImportProductChunkJob::processRow`). Tài liệu mô tả các bảng được ghi dữ liệu và quan hệ 1-n.

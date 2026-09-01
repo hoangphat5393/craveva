@@ -1,4 +1,4 @@
-# Quy trình module Sản xuất (SOP phi kỹ thuật)
+﻿# Quy trình module Sản xuất (SOP phi kỹ thuật)
 
 **Đối tượng:** Tổ trưởng xưởng, planner sản xuất, kho, hỗ trợ bán hàng  
 **Hệ thống:** Craveva ERP — module Production  
@@ -37,7 +37,7 @@ Khách hàng mới thường nhầm **“thêm sản phẩm”** chung chung. Tr
 - **Không** tạo NVL kiểu “Manufactured product” rồi kéo vào dòng nguyên liệu BOM — dropdown **sẽ không có** sản phẩm đó.
 - Pilot một bước (chỉ nguyên liệu → thành phẩm): có thể bỏ qua `semi_finished`; vẫn nên dùng `packaging` nếu trừ tồn bao bì.
 
-**Chi tiết:** [`FUNC_LOGIC/PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md) §1
+**Chi tiết:** [`FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md) §1
 
 ---
 
@@ -267,6 +267,6 @@ Sau **Nhập TP**, hàng ở **kho TP** — dùng cho SO, phiếu giao (DO), hó
 
 ## Tài liệu kỹ thuật (nội bộ)
 
-- [`FUNC_LOGIC/PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md) — loại SP & BOM (§1)
-- [`FUNC_LOGIC/PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md) §4 và §7
+- [`FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md) — loại SP & BOM (§1)
+- [`FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md) §4 và §7
 - [`PRODUCTION_RELEASE_RESERVE_TEST_FLOW_VI.mmd`](./PRODUCTION_RELEASE_RESERVE_TEST_FLOW_VI.mmd)

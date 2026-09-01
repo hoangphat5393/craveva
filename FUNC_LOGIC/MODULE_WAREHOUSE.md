@@ -138,14 +138,14 @@ Quản lý warehouse, stock, batch, movement, transfer, reservation và flow set
 
 ## Related Existing Docs
 
-- FUNC_LOGIC/WAREHOUSE_BUSINESS.md
-- FUNC_LOGIC/WAREHOUSE_MASTER_GUIDE.md
-- FUNC_LOGIC/SALES_BUSINESS.md
-- FUNC_LOGIC/SALES_RETURN_BUSINESS.md
-- FUNC_LOGIC/PURCHASE_RETURN_BUSINESS.md
-- FUNC_LOGIC/SALES_FULFILLMENT_SCHEMA_MATRIX.md
-- FUNC_LOGIC/SALES_FULFILLMENT_QA_CHECKLIST.md
-- FUNC_LOGIC/SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md
+- FUNC_LOGIC/MODULE_WAREHOUSE_DEEP_DIVE.md
+- FUNC_LOGIC/MODULE_WAREHOUSE_MASTER_GUIDE.md
+- FUNC_LOGIC/MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md
+- FUNC_LOGIC/MODULE_WAREHOUSE_SALES_RETURN.md
+- FUNC_LOGIC/MODULE_PURCHASE_RETURN.md
+- FUNC_LOGIC/MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md
+- FUNC_LOGIC/MODULE_PURCHASE_SALES_FULFILLMENT_QA.md
+- FUNC_LOGIC/MODULE_PURCHASE_WAREHOUSE_UAT.md
 - FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md
 - FUNC_IMPROVE/13_OPENING_STOCK_VS_WAREHOUSE_STOCK.md
 - docs/WAREHOUSE_PURCHASE_ENV_REFERENCE.md
@@ -154,14 +154,14 @@ Quản lý warehouse, stock, batch, movement, transfer, reservation và flow set
 
 | Need | Read |
 | --- | --- |
-| PO / GRN / SO / Sales DO / Invoice / Warehouse overview | SALES_BUSINESS.md |
-| Warehouse-only flows: adjustment, transfer, movement | WAREHOUSE_BUSINESS.md |
-| Sales return / Credit Note inbound stock | SALES_RETURN_BUSINESS.md |
-| Purchase return / Vendor Credit outbound stock | PURCHASE_RETURN_BUSINESS.md |
-| Warehouse technical details: DB, URL, permission, future bin/location | WAREHOUSE_MASTER_GUIDE.md |
-| Sales DO / GRN schema and removed legacy tables | SALES_FULFILLMENT_SCHEMA_MATRIX.md |
-| Current QA and test coverage status | SALES_FULFILLMENT_QA_CHECKLIST.md |
-| End-to-end UAT for purchase, sales, and warehouse | SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md |
+| PO / GRN / SO / Sales DO / Invoice / Warehouse overview | MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md |
+| Warehouse-only flows: adjustment, transfer, movement | MODULE_WAREHOUSE_DEEP_DIVE.md |
+| Sales return / Credit Note inbound stock | MODULE_WAREHOUSE_SALES_RETURN.md |
+| Purchase return / Vendor Credit outbound stock | MODULE_PURCHASE_RETURN.md |
+| Warehouse technical details: DB, URL, permission, future bin/location | MODULE_WAREHOUSE_MASTER_GUIDE.md |
+| Sales DO / GRN schema and removed legacy tables | MODULE_PURCHASE_SALES_FULFILLMENT_SCHEMA.md |
+| Current QA and test coverage status | MODULE_PURCHASE_SALES_FULFILLMENT_QA.md |
+| End-to-end UAT for purchase, sales, and warehouse | MODULE_PURCHASE_WAREHOUSE_UAT.md |
 | Environment/config flags for warehouse, PO, GRN, Sales DO, AI REST | docs/WAREHOUSE_PURCHASE_ENV_REFERENCE.md |
 | Warehouse runbook and WUP upgrade plan | FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md |
 | Opening stock and inventory direction | FUNC_IMPROVE/13_OPENING_STOCK_VS_WAREHOUSE_STOCK.md |
@@ -175,7 +175,7 @@ Warehouse sits in the Operations menu group:
 - Transfer stock
 - Stock movements
 
-For UI steps and UAT flow, use SALES_PURCHASE_WAREHOUSE_UAT_CHECKLIST.md appendix C.
+For UI steps and UAT flow, use MODULE_PURCHASE_WAREHOUSE_UAT.md appendix C.
 
 ## Terminology
 

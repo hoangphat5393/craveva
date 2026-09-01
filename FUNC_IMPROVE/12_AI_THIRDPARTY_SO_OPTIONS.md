@@ -21,7 +21,7 @@
 
 | Cách                                                            | File / route gợi ý                                                                     | Ghi chú                                                                                                                                                             |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **POST inbound (canonical)**                                    | `routes/api.php` → **`POST /api/integrations/orders`**                                 | [`docs/AI_ORDER_REST.md`](../docs/AI_ORDER_REST.md), [`AI_ORDER_REST_RUNBOOK.md`](../FUNC_LOGIC/AI_ORDER_REST_RUNBOOK.md) |
+| **POST inbound (canonical)**                                    | `routes/api.php` → **`POST /api/integrations/orders`**                                 | [`docs/AI_ORDER_REST.md`](../docs/AI_ORDER_REST.md), [`MODULE_WEBHOOKS_AI_ORDER_REST.md`](../FUNC_LOGIC/MODULE_WEBHOOKS_AI_ORDER_REST.md) |
 | **Tạo đơn qua UI / session**                                    | `routes/web.php` → `OrderController` (resource `orders` trong nhóm `account` + `auth`) | Form web, cookie session — **không** phù hợp làm contract chính cho AI third-party.                                                                                 |
 | **REST mở rộng (Sanctum `api/v1/...` tài nguyên Order đầy đủ)** | _Tùy roadmap_                                                                          | Inbound hiện tại đã là REST tại `/api/integrations/orders`; mở rộng CRUD/versioning/OpenAPI là **hướng cải tiện** thêm.                                             |
 | **Module Webhooks (`Modules/Webhooks`)**                        | Outbound                                                                               | **Không** thay thế nhu cầu “AI đẩy đơn vào ERP”.                                                                                                                    |
@@ -56,8 +56,8 @@ Biến môi trường liên quan inbound AI: [`../docs/WAREHOUSE_PURCHASE_ENV_RE
 
 ## 5. Liên kết nội bộ
 
-- Runbook PM (curl, payload, response): [`../FUNC_LOGIC/AI_ORDER_REST_RUNBOOK.md`](../FUNC_LOGIC/AI_ORDER_REST_RUNBOOK.md)
-- Inbound/outbound & module Webhooks: [`../FUNC_LOGIC/WAREHOUSE_INDEX.md`](../FUNC_LOGIC/WAREHOUSE_INDEX.md), [`../docs/AI_ORDER_REST.md`](../docs/AI_ORDER_REST.md)
+- Runbook PM (curl, payload, response): [`../FUNC_LOGIC/MODULE_WEBHOOKS_AI_ORDER_REST.md`](../FUNC_LOGIC/MODULE_WEBHOOKS_AI_ORDER_REST.md)
+- Inbound/outbound & module Webhooks: [`../FUNC_LOGIC/MODULE_WAREHOUSE.md`](../FUNC_LOGIC/MODULE_WAREHOUSE.md), [`../docs/AI_ORDER_REST.md`](../docs/AI_ORDER_REST.md)
 - Runbook kho + webhook AI (sellable): [`04_WH_RUNBOOK_UPGRADE.md`](04_WH_RUNBOOK_UPGRADE.md)
 
 ---

@@ -1,4 +1,4 @@
-# Biomixing — Runbook demo đầy đủ trên Hub (kỹ thuật)
+﻿# Biomixing — Runbook demo đầy đủ trên Hub (kỹ thuật)
 
 | Thuộc tính     | Giá trị                                                                                                                                                                                      |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -90,7 +90,7 @@ Sau **Post FG receipt**, tồn phải xuất hiện ở **hai nơi** (khác SSOT
 | E2   | Mở Inventory list, lọc SP FG + kho `fg_warehouse_id` | Có dòng tồn; `net_quantity` khớp on-hand warehouse (làm tròn hiển thị có thể lệch ε)         |
 | E3   | (Ops) Dữ liệu cũ trước P1c                           | `php artisan production:backfill-fg-inventory-ledger --dry-run` rồi chạy thật nếu thiếu dòng |
 
-**Living doc:** `FUNC_LOGIC/PRODUCTION_BUSINESS.md` §3 · UAT: `P0_MINI_UAT_CHECKLIST_BIOMIXING.md` **Luồng E**.
+**Living doc:** `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md` §3 · UAT: `P0_MINI_UAT_CHECKLIST_BIOMIXING.md` **Luồng E**.
 
 ### Phần F — Tuỳ chọn Phase 2 (chỉ khi chủ động bật)
 
@@ -108,7 +108,7 @@ Sau **Post FG receipt**, tồn phải xuất hiện ở **hai nơi** (khác SSOT
 | Planned RM không nút BOM                            | Order phải **released**, có snapshot, batch **chưa** có dòng consumption đã sinh tay.                       |
 | Trừ tồn RM lỗi                                      | Kiểm tra `warehouse.allow_negative_stock`, lô RM đủ số trong **đúng kho RM**.                               |
 | Reconciliation báo mismatch liên tục                | Tune `equality_epsilon` / `warning_absolute_delta`; nhớ có thể có làm tròn số hiển thị vs DB.               |
-| FG có trên Stock batches nhưng không thấy Inventory | Đã vá P1c — chạy backfill; tìm SP theo tên/SKU không phải mã lô; xem `PRODUCTION_BUSINESS.md` §3. |
+| FG có trên Stock batches nhưng không thấy Inventory | Đã vá P1c — chạy backfill; tìm SP theo tên/SKU không phải mã lô; xem `MODULE_PRODUCTION_DEEP_DIVE.md` §3. |
 
 ---
 
@@ -116,7 +116,7 @@ Sau **Post FG receipt**, tồn phải xuất hiện ở **hai nơi** (khác SSOT
 
 - **Doc hub Biomixing:** `BIOMIXING_DOC_HUB.md`
 - **Trạng thái phase:** `BIOMIXING_GAP_STATUS.md`
-- Trạng thái/guardrails Phase 0–2: `BIOMIXING_GAP_STATUS.md` + `FUNC_LOGIC/PRODUCTION_BUSINESS.md`
+- Trạng thái/guardrails Phase 0–2: `BIOMIXING_GAP_STATUS.md` + `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`
 - P0 hàng đợi: `P0_BIOMIXING_NEXT_STEPS.md`
 - Demo script stakeholder (ERP+AI overlay): `PROJECT BIOMIXING/BIOMIXING_DEMO_SCRIPT.md`
 - **Dữ liệu mẫu từ khách (CORE):** § Phụ lục A bên dưới

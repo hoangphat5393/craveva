@@ -1,4 +1,4 @@
-# Luồng nghiệp vụ: Thêm dữ liệu Client
+﻿# Luồng nghiệp vụ: Thêm dữ liệu Client
 
 **Phạm vi:** Tạo client mới qua **form UI** (ClientController::store) hoặc **import Excel** (ClientImportProcessor::processRow). Tài liệu mô tả các bảng được ghi dữ liệu và quan hệ 1-n.
 
@@ -320,13 +320,13 @@ Trước đây: nhiều chunk job chạy song song, mỗi dòng gọi `assignUse
 | ----------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Phân tích import (lịch sử)                | `git log -- FUNC_IMPROVE/08_CLIENT_IMPORT_REVIEW_AND_IMPROVEMENTS.md`                    |
 | Chunk vs bulk insert, queue sync/database | FUNC_IMPROVE/IMPORT_CHUNK_BULK_QUEUE.md                                               |
-| Cột file Miaolin vs DB/Custom             | (đã gộp) xem `FUNC_LOGIC/MAOLIN_BUSINESS.md` + `FUNC_LOGIC/MAOLIN_IMPORT_MAPPING.md` |
+| Cột file Miaolin vs DB/Custom             | (đã gộp) xem `FUNC_LOGIC/MODULE_MAOLIN.md` + `FUNC_LOGIC/MODULE_MAOLIN_IMPORT_MAPPING.md` |
 
 ---
 
 ## 9. Trường import: DB vs Custom (khuyến nghị giữ hiện trạng)
 
-**Áp dụng cho file:** Miaolin Customer / Miaolin Product Customer (cấu trúc cột tương tự). **Tham chiếu:** `MAOLIN_BUSINESS.md` và `MAOLIN_IMPORT_MAPPING.md`.
+**Áp dụng cho file:** Miaolin Customer / Miaolin Product Customer (cấu trúc cột tương tự). **Tham chiếu:** `MODULE_MAOLIN.md` và `MODULE_MAOLIN_IMPORT_MAPPING.md`.
 
 ### 9.1. Trường nên ở DB (đã có – không đổi)
 

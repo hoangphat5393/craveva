@@ -1,4 +1,4 @@
-# Sản xuất — trừ kho nguyên liệu sai đơn vị tính
+﻿# Sản xuất — trừ kho nguyên liệu sai đơn vị tính
 
 **Sổ lỗi:** [`SO_LOI.md`](SO_LOI.md) (mã `PROD-UOM-001`)
 
@@ -31,7 +31,7 @@ BOM line cùng ĐVT với `products.unit_id`; không post đến khi vá.
 
 ## Spec
 
-- Gap (living doc, Fixed): [`../FUNC_LOGIC/PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md) §3
+- Gap (living doc, Fixed): [`../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md) §3
 
 ## Đã vá
 

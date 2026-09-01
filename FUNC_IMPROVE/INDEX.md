@@ -1,4 +1,6 @@
-# FUNC_IMPROVE Index
+﻿# FUNC_IMPROVE Index
+
+**Điểm vào doc toàn repo:** [`../START_HERE.md`](../START_HERE.md)
 
 Navigation index for improvement plans, refactor proposals, and optimization tasks.
 
@@ -21,8 +23,8 @@ Navigation index for improvement plans, refactor proposals, and optimization tas
 
 ## Production vận hành
 
-- [`../FUNC_LOGIC/PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md)
-- Reserve RM tại Release: [`../FUNC_LOGIC/PRODUCTION_BUSINESS.md`](../FUNC_LOGIC/PRODUCTION_BUSINESS.md) §6
+- [`../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md)
+- Reserve RM tại Release: [`../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`](../FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md) §6
 
 ## P0 Biomixing (pilot)
 
@@ -35,7 +37,7 @@ Navigation index for improvement plans, refactor proposals, and optimization tas
 ## Phase PM
 
 - Phase 1: [`BIOMIXING_GAP_STATUS.md`](BIOMIXING_GAP_STATUS.md) § Phase 1, [`PHASE1_QUOTATION_PM_HUMAN.md`](PHASE1_QUOTATION_PM_HUMAN.md)
-- Phase 2: `PRODUCTION_BUSINESS.md` + `PROJECT BIOMIXING/UI_RUNBOOK_PHASE2_*`
+- Phase 2: `MODULE_PRODUCTION_DEEP_DIVE.md` + `PROJECT BIOMIXING/UI_RUNBOOK_PHASE2_*`
 
 ## Improvement backlog (active)
 

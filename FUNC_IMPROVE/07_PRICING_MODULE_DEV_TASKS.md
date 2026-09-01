@@ -1,4 +1,4 @@
-# Pricing Module — Actionable Development Tasks
+﻿# Pricing Module — Actionable Development Tasks
 
 ## Trạng thái rà soát (2026-06-14)
 
@@ -12,7 +12,7 @@
 
 **Regression 2026-06-16:** `php artisan test --compact Modules\Pricing\Tests\Unit\ContractPricingTest.php tests\Feature\PricingHardeningTest.php` → **18 passed / 30 assertions**.
 
-Derived from: `FUNC_LOGIC/PRICING_BUSINESS.md`
+Derived from: `FUNC_LOGIC/MODULE_PRICING_DEEP_DIVE.md`
 Audience: developers implementing fixes (Laravel).  
 Status: backlog — not implemented unless ticketed separately.
 

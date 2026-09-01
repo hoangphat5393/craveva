@@ -1,8 +1,8 @@
-# Hướng dẫn thao tác UI — Phase 1 (Báo giá → Duyệt nội bộ → Sales Order)
+﻿# Hướng dẫn thao tác UI — Phase 1 (Báo giá → Duyệt nội bộ → Sales Order)
 
 **Phạm vi nghiệp vụ (Biomixing):** từ tạo báo giá (Estimate / Quotation) đến **President review**, **VP Pricing review**, rồi **chuyển Sales Order** — khớp `PHASE1_QUOTATION_FLOW_DIAGRAM.mmd` và `PHASE1_TO_3_END_TO_END_FLOW.mmd` (subgraph P1).
 
-**Lưu ý tên “Phase 1”:** trong repo, **Phase 1 báo giá** (Estimate) khác **Production MVP** (BOM, lệnh SX — xem `FUNC_LOGIC/PRODUCTION_BUSINESS.md`). Tài liệu **này** chỉ nói **báo giá → SO**.
+**Lưu ý tên “Phase 1”:** trong repo, **Phase 1 báo giá** (Estimate) khác **Production MVP** (BOM, lệnh SX — xem `FUNC_LOGIC/MODULE_PRODUCTION_DEEP_DIVE.md`). Tài liệu **này** chỉ nói **báo giá → SO**.
 
 ---
 

@@ -83,3 +83,62 @@ it('renders ai chat widget component with required triggers and storage keys', f
         ->assertSee('js-ai-assistant-widget-toggle', false)
         ->assertSee('Craveva AI', false);
 });
+
+it('handles prompt and returns ai response successfully with faked agent', function (): void {
+    CravevaAdvisorAgent::fake(['Xin chào, tôi là Craveva AI hỗ trợ quản trị ERP']);
+
+    $response = $this->postJson(route('ai.chat'), [
+        'message' => 'Hướng dẫn tạo báo giá cho khách hàng',
+    ]);
+
+    $response->assertSuccessful()
+        ->assertJson([
+            'status' => 'success',
+            'reply' => 'Xin chào, tôi là Craveva AI hỗ trợ quản trị ERP',
+            'history_count' => 2,
+        ]);
+
+    $history = Session::get('ai_chat_history');
+    expect($history)->toHaveCount(2)
+        ->and($history[0]['content'])->toBe('Hướng dẫn tạo báo giá cho khách hàng')
+        ->and($history[1]['content'])->toBe('Xin chào, tôi là Craveva AI hỗ trợ quản trị ERP');
+});
+
+it('limits session history to recent messages', function (): void {
+    CravevaAdvisorAgent::fake(['Phản hồi kiểm tra']);
+
+    $existing = [];
+    for ($i = 1; $i <= 8; $i++) {
+        $existing[] = ['role' => 'user', 'content' => "Tin nhắn $i"];
+    }
+    Session::put('ai_chat_history', $existing);
+
+    $response = $this->postJson(route('ai.chat'), [
+        'message' => 'Tin nhắn mới nhất',
+    ]);
+
+    $response->assertSuccessful();
+
+    $history = Session::get('ai_chat_history');
+    expect(count($history))->toBeLessThanOrEqual(10);
+});
+
+it('runs live gemini api call if GEMINI_API_KEY is configured', function (): void {
+    if (empty(env('GEMINI_API_KEY'))) {
+        test()->markTestSkipped('GEMINI_API_KEY is not configured in .env');
+    }
+
+    $response = $this->postJson(route('ai.chat'), [
+        'message' => 'Chào Craveva AI, phân hệ bán hàng CRM có những tính năng gì?',
+    ]);
+
+    $response->assertSuccessful()
+        ->assertJsonStructure([
+            'status',
+            'reply',
+            'history_count',
+        ]);
+
+    expect($response->json('status'))->toBe('success')
+        ->and($response->json('reply'))->not->toBeEmpty();
+});

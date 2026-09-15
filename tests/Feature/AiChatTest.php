@@ -124,7 +124,7 @@ it('limits session history to recent messages', function (): void {
 });
 
 it('runs live gemini api call if GEMINI_API_KEY is configured', function (): void {
-    if (empty(env('GEMINI_API_KEY'))) {
+    if (empty(config('ai.providers.gemini.key'))) {
         test()->markTestSkipped('GEMINI_API_KEY is not configured in .env');
     }
 

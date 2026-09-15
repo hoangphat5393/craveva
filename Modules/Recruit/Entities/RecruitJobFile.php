@@ -12,9 +12,8 @@ class RecruitJobFile extends BaseModel
 
     protected $appends = ['file_url', 'icon'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
         static::observe(JobFileObserver::class);
     }
 

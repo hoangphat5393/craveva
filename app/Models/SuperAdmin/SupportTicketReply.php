@@ -49,10 +49,8 @@ class SupportTicketReply extends BaseModel
 
     protected $casts = ['deleted_at'];
 
-    protected static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::observe(SupportTicketReplyObserver::class);
     }
 

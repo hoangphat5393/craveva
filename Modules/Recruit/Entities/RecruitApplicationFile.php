@@ -25,9 +25,8 @@ class RecruitApplicationFile extends BaseModel
         return ucwords($value);
     }
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
         static::observe(ApplicationFilesObserver::class);
     }
 

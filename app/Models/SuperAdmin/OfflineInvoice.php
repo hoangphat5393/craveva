@@ -60,10 +60,8 @@ class OfflineInvoice extends BaseModel
         'next_pay_date' => 'datetime',
     ];
 
-    protected static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::observe(OfflineInvoiceObserver::class);
 
         static::addGlobalScope(new CompanyScope);

@@ -16,9 +16,8 @@ class ClientPayment extends BaseModel
         'paid_on' => 'datetime',
     ];
 
-    protected static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
         static::observe(InvoicePaymentReceivedObserver::class);
     }
 

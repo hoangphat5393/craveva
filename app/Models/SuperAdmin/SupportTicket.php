@@ -74,10 +74,8 @@ class SupportTicket extends BaseModel
 
     protected $appends = ['created_on', 'updated_on'];
 
-    protected static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::observe(SupportTicketObserver::class);
     }
 

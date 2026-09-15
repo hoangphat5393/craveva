@@ -14,9 +14,8 @@ class RecruitCustomQuestion extends BaseModel
 
     protected $fillable = [];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
         static::observe(RecruitCustomQuestionObserver::class);
     }
 }

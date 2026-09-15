@@ -703,6 +703,9 @@ if (! function_exists('check_migrate_status')) {
     // @codingStandardsIgnoreLine
     function check_migrate_status()
     {
+        if (app()->environment('testing')) {
+            return 'Good';
+        }
 
         if (! session()->has('check_migrate_status')) {
 

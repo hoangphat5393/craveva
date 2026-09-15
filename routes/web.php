@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AiChatController;
 use App\Http\Controllers\AiWorkspaceController;
 use App\Http\Controllers\AppreciationController;
 use App\Http\Controllers\AttendanceController;
@@ -1078,3 +1079,7 @@ Route::get('/debug-broadcast', function () {
         'queue_connection' => Config::get('queue.default'),
     ]);
 })->name('debug-broadcast');
+
+// AI Chatbot Endpoints
+Route::post('ai-chat', [AiChatController::class, 'chat'])->name('ai.chat');
+Route::post('ai-chat/reset', [AiChatController::class, 'reset'])->name('ai.chat.reset');

@@ -1,8 +1,11 @@
 {
     "folders": [
         {
-            "path": ".",
+            "path": "."
         },
+        {
+            "path": "../vattunongnghiep58"
+        }
     ],
     "settings": {
         "git.ignoreLimitWarning": true,

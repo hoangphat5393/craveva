@@ -58,11 +58,6 @@ Chỉ khi team **đã chạy manual ổn định** và muốn kiểm tra tự đ
 
 ---
 
-## 6. Liên quan nâng cấp Laravel 11
+## 6. Lưu ý vận hành
 
-- **Nâng L11 không bắt buộc chỉnh tay schema DB** — chỉ cần migration trong code khi có package mới (Cashier, Sanctum, …).
 - CI ở đây chỉ là **chạy test tự động**; không thay thế bước deploy hay cấu hình Staging.
-
----
-
-_Xem thêm: `docs/LARAVEL_11_UPGRADE.md` (mục CI / §7.6)._

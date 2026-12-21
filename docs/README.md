@@ -33,14 +33,10 @@ Tài liệu nghiệp vụ chi tiết theo module nên ưu tiên đặt trong `FU
 | Environment | `ENV_LOCAL_SERVER_HOSTNAMES.md` | Phân biệt local `.test` và server thật. |
 | UI / Frontend | `UI_BACKEND_UX_STANDARD.md` | Chuẩn UI/UX backend khi làm tính năng mới. |
 | UI / Frontend | `UI_FRONTEND_LAYOUT_JS.md` | Layout và JS/CSS load theo nhóm màn hình. |
-| Laravel 11 | `LARAVEL_11_UPGRADE.md` | Checklist nâng cấp Laravel 11, QA kỹ thuật, lưu ý constructor controller. |
-| Laravel 11 | `LARAVEL_11_TOM_TAT.md` | Tóm tắt cho người dùng không chuyên kỹ thuật. |
 | Test / CI | `CI_PEST_SAFE.md` | Quy trình chạy Pest an toàn, không ảnh hưởng staging. |
 | Performance | `ORDER_CREATE_PERF.md` | Kế hoạch tối ưu màn hình tạo Order. |
 | Frontend / Axios | `AXIOS_UPGRADE.md` | Kế hoạch nâng cấp Axios chung. |
 | Frontend / Axios | `axios-migration/README.md` | Index riêng cho audit/migration Ajax -> Axios. |
-| Cursor / AI work | `CURSOR_USAGE.md` | Ghi chú sử dụng Cursor/Codex, multitask, token. |
-| Cursor / AI work | `CURSOR_TASKS.md` | Mẫu cách chia việc/audit doc/browser/SSH. |
 | Review / strategy | `ERP_SCALING.md` | Đề xuất scale ERP góc nhìn CTO. |
 | Review / strategy | `DBAL_AUDIT.md` | Audit Doctrine DBAL migration. |
 | Review / strategy | `ROLE_FULLSTACK.md` | Mô tả phạm vi role fullstack. |

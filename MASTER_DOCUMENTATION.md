@@ -491,9 +491,9 @@ Laravel 10 không trực tiếp dùng hai package trên; chúng là dependency c
 
 ---
 
-## 9. Laravel 11 upgrade
+## 9. Framework version
 
-Nâng cấp framework **Laravel 10 → 11** (breaking changes, migration, QA thanh toán, đóng gói deploy): **`docs/LARAVEL_11_UPGRADE.md`**. Tóm tắt cho người dùng không kỹ thuật: **`docs/LARAVEL_11_TOM_TAT.md`**.
+Ứng dụng đã nâng cấp lên **Laravel 13** (PHP 8.3). Các hướng dẫn nâng cấp Laravel 10 → 11 trước đây đã được lưu trữ/xóa để tránh nhầm lẫn.
 
 ---
 

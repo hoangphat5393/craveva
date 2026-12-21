@@ -197,3 +197,10 @@ Các file dưới đây **không xóa nội dung**, chỉ đổi tên để file
 | --- | --- | --- |
 | `SPECIFICATION/CRAVEVA_SYSTEM_SPECIFICATION_EN.md`, `GCP_AND_CLOUDSQL_SNAPSHOT.md`, `INDEX.md` | Xóa | Lỗi thời (Laravel 11, snapshot GCP cũ 2026-04/05), đã có `MASTER_DOCUMENTATION.md`, `docs/GCP_INVENTORY.md`, `docs/SERVER_RUNBOOK.md` |
 | `SPECIFICATION/MENU_ROUTES_AND_CACHE.md`, `SPECIFICATION/SIGN_UP_FLOW_AUDIT.md` | Chuyển về `docs/` | Giữ lại tài liệu kỹ thuật còn giá trị tại `docs/MENU_ROUTES_AND_CACHE.md` và `docs/SIGN_UP_FLOW_AUDIT.md` |
+
+### Pass 32 (2026-12-21) — Dọn doc & script one-off lỗi thời
+
+| File / Thư mục | Hành động | Lý do |
+| --- | --- | --- |
+| `docs/LARAVEL_11_UPGRADE.md` | Xóa | Tài liệu nâng cấp Laravel 10 → 11 cũ; dự án đã lên Laravel 13 |
+| `scripts/` (7 script one-off: `demo-so-do-invoice.ps1`, `staging-pull-keep-htaccess.ps1`, `cleanup_redundant_client_custom_fields.php`, `blade_html_comments_to_blade.php`, `audit_company_devtools.php`, `audit_orphan_controllers.php`, `bulk_translate_file.py`) | Xóa | Script chạy một lần / demo / Apache cũ, không còn dùng trong vận hành hiện tại |

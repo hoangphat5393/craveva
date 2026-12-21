@@ -49,7 +49,7 @@ Tài liệu nghiệp vụ chi tiết theo module nên ưu tiên đặt trong `FU
 
 - Tên file doc đọc trực tiếp nên ngắn, rõ nghĩa, không thêm `_VI` nếu nội dung đã là tiếng Việt.
 - Tài liệu sinh theo route trong `docs/platform-help/pages` có thể giữ tên theo route để không gãy index/help.
-- Khi đổi tên file, phải cập nhật link Markdown trong các thư mục `FUNC_*`, `SPECIFICATION`, `MASTER_DOCUMENTATION.md` và `docs`.
+- Khi đổi tên file, phải cập nhật link Markdown trong các thư mục `FUNC_*`, `MASTER_DOCUMENTATION.md` và `docs`.
 
 ## Lịch sử dọn tài liệu quan trọng
 

@@ -190,3 +190,10 @@ Các file dưới đây **không xóa nội dung**, chỉ đổi tên để file
 | File / Thư mục | Hành động | Lý do |
 | --- | --- | --- |
 | `FUNC_TEST/` (`INDEX.md`, `01_BIOMIXING_TEST_MATRIX.md`) | Xóa | Đã bỏ theo yêu cầu người dùng |
+
+### Pass 31 (2026-12-21) — Dọn thư mục `SPECIFICATION/`
+
+| File / Thư mục | Hành động | Lý do |
+| --- | --- | --- |
+| `SPECIFICATION/CRAVEVA_SYSTEM_SPECIFICATION_EN.md`, `GCP_AND_CLOUDSQL_SNAPSHOT.md`, `INDEX.md` | Xóa | Lỗi thời (Laravel 11, snapshot GCP cũ 2026-04/05), đã có `MASTER_DOCUMENTATION.md`, `docs/GCP_INVENTORY.md`, `docs/SERVER_RUNBOOK.md` |
+| `SPECIFICATION/MENU_ROUTES_AND_CACHE.md`, `SPECIFICATION/SIGN_UP_FLOW_AUDIT.md` | Chuyển về `docs/` | Giữ lại tài liệu kỹ thuật còn giá trị tại `docs/MENU_ROUTES_AND_CACHE.md` và `docs/SIGN_UP_FLOW_AUDIT.md` |

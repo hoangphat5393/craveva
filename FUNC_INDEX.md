@@ -39,7 +39,7 @@ When a module needs deep details (product/client/production integrations), keep 
 - `FUNC_BUG/SO_LOI.md` — bảng tra cứu bug; `FUNC_BUG/README.md` — hướng dẫn thư mục
 - `FUNC_IMPROVE/INDEX.md` — cải tiến & backlog; **retired:** `FUNC_IMPROVE/LEGACY_ARCHIVE.md`
 - `FUNC_LOGIC/INDEX.md` — **retired snapshots:** `FUNC_LOGIC/LEGACY_ARCHIVE.md`
-- `SPECIFICATION/INDEX.md` — spec + snapshot infra
+- `docs/README.md` — tài liệu kỹ thuật nền tảng & vận hành
 
 1. Keep this index updated when adding new major doc groups or new module master guides.
 2. Do not duplicate full content here; only route users to source documents.

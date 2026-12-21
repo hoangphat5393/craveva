@@ -1,7 +1,7 @@
 ---
-type: project-collateral
-category: architecture
-tags: [specification, purchase, production, onboarding, ai, einvoice]
+type: technical-guide
+category: security
+tags: [docs, sign-up, multi-tenant, super-admin, auth]
 ---
 
 # Rà soát luồng đăng ký (Sign up) — Front & Super Admin

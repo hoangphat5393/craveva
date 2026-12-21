@@ -1,7 +1,7 @@
 ---
-type: project-collateral
+type: technical-guide
 category: architecture
-tags: [specification, purchase, payroll, biometric, hr, crm]
+tags: [docs, menu, routes, cache, module-settings]
 ---
 
 # Vì sao nhiều route bị lỗi "not defined" và cách xử lý

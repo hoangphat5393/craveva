@@ -232,8 +232,6 @@ ssh craveva-staging "curl -sI -o /dev/null -w '%{http_code}\n' https://staging.c
 | ------------------------------------------------ | ----------------------------------------------------- |
 | Import / poll / queue trong code                 | `FUNC_IMPROVE/IMPORT_POLL_TRACKERS.md`             |
 | Rehearsal Phase 3, script zip staging            | `docs/STAGING_OPERATIONS.md`                          |
-| Inventory RAM/FPM staging & hub                  | `SPECIFICATION/STAGING_HUB_SERVER_INFO_2026-04-06.md` |
-| GCP VM + Cloud SQL + allowlist (snapshot)        | `SPECIFICATION/GCP_AND_CLOUDSQL_SNAPSHOT.md`       |
 | GCP VM / IP                                      | `docs/GCP_INVENTORY.md`                 |
 | Firewall / Cloud SQL                             | `docs/GCP_INVENTORY.md`          |
 | Supervisor mẫu                                   | [Mục 10.4](#deploy-supervisor-conf) (trong file này)  |

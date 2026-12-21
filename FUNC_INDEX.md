@@ -13,7 +13,6 @@ Central index for function-level documentation groups:
 - `FUNC_BUG`
 - `FUNC_IMPROVE`
 - `FUNC_LOGIC`
-- `FUNC_TEST`
 
 This file is the root navigation layer only. Detailed business flow and module logic stay in module-specific master guides.
 
@@ -24,7 +23,6 @@ This file is the root navigation layer only. Detailed business flow and module l
 | `FUNC_BUG`     | Bugs, incidents, diagnostics, environment-specific fixes                | `FUNC_BUG/INDEX.md`     |
 | `FUNC_IMPROVE` | Improvement proposals, refactor plans, optimization tasks, import specs | `FUNC_IMPROVE/INDEX.md` |
 | `FUNC_LOGIC`   | Master business logic, functional flow, audits, cross-module references | `FUNC_LOGIC/INDEX.md`   |
-| `FUNC_TEST`    | Test strategy, test cases, UAT execution matrix                         | `FUNC_TEST/INDEX.md`    |
 
 ## 2) Module Master Guides (Single source per module)
 
@@ -41,7 +39,6 @@ When a module needs deep details (product/client/production integrations), keep 
 - `FUNC_BUG/SO_LOI.md` — bảng tra cứu bug; `FUNC_BUG/README.md` — hướng dẫn thư mục
 - `FUNC_IMPROVE/INDEX.md` — cải tiến & backlog; **retired:** `FUNC_IMPROVE/LEGACY_ARCHIVE.md`
 - `FUNC_LOGIC/INDEX.md` — **retired snapshots:** `FUNC_LOGIC/LEGACY_ARCHIVE.md`
-- `FUNC_TEST/INDEX.md`
 - `SPECIFICATION/INDEX.md` — spec + snapshot infra
 
 1. Keep this index updated when adding new major doc groups or new module master guides.

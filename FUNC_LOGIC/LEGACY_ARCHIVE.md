@@ -184,3 +184,9 @@ Các file dưới đây **không xóa nội dung**, chỉ đổi tên để file
 | File / Thư mục | Hành động | Lý do |
 | --- | --- | --- |
 | `docs/archive/` (25 files) | Xóa | Các audit 2026-07-02/03 đã remediate xong; các plan/snapshot đã được thay thế bởi `docs/platform-help/`, `docs/SERVER_RUNBOOK.md`, `docs/STAGING_OPERATIONS.md`, `docs/GCP_INVENTORY.md` và `FUNC_LOGIC/` |
+
+### Pass 30 (2026-12-21) — Dọn thư mục `FUNC_TEST/`
+
+| File / Thư mục | Hành động | Lý do |
+| --- | --- | --- |
+| `FUNC_TEST/` (`INDEX.md`, `01_BIOMIXING_TEST_MATRIX.md`) | Xóa | Đã bỏ theo yêu cầu người dùng |

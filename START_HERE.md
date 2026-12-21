@@ -31,7 +31,6 @@ tags: [purchase, crm, ai, languagepack, biomixing, maolin]
 | [`FUNC_LOGIC/`](FUNC_LOGIC/) | **Nghiệp vụ & vận hành** — luồng module, UAT, deep-dive (`MODULE_*.md`) |
 | [`FUNC_IMPROVE/`](FUNC_IMPROVE/) | **Kế hoạch / backlog** — gap status, refactor, import, runbook triển khai |
 | [`FUNC_BUG/`](FUNC_BUG/) | **Sổ lỗi** — triệu chứng → nguyên nhân → cách xử lý |
-| [`FUNC_TEST/`](FUNC_TEST/) | Ma trận test theo domain |
 | [`PROJECT BIOMIXING/`](PROJECT%20BIOMIXING/) | Collateral PM — proposal, diagram, UI runbook (không thay SSOT living) |
 | [`PROJECT MAOLIN/`](PROJECT%20MAOLIN/) | Dữ liệu mẫu / spec khách Maolin |
 | [`docs/`](docs/) | Kỹ thuật nền, platform-help, audits, migration guides |

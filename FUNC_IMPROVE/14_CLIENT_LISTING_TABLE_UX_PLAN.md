@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, purchase, pricing, crm, sales, ai]
+---
+
 ﻿# Client Listing Table UX — Decision Log & Backlog
 
 **Cập nhật:** 2026-06-21  

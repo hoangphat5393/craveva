@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, payroll, hr, crm, sales]
+---
+
 # Pay Codes
 
 URL: /account/overtime-settings/pay-codes

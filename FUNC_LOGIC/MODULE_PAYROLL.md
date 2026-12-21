@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: hr
+tags: [func-logic, payroll, purchase, hr, sales, ai]
+---
+
 ﻿# Payroll Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21)
 
 ## Module Metadata
 
@@ -13,11 +19,13 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 Quản lý salary component/group, payroll cycle, payslip, overtime, pay code và payment method.
 
-## Main Business Flow Draft
+## Main Business Flow (Audited)
 
-- Cấu hình salary component/group/payroll cycle.
-- Gán salary group/cycle cho nhân viên.
-- Tính và phát hành salary slip, ghi nhận overtime/payment/expense khi có.
+- Cấu hình salary component, salary group, payroll cycle, overtime policy/setting, pay code và payment method.
+- Gán salary group/cycle cho nhân viên (`EmployeeMonthlySalaryController`).
+- Tạo payslip qua `POST payroll/generate` (`PayrollController::generatePaySlip()`); lưu ý `PayrollController::create()` và `PayrollController::store()` là các empty stub không xử lý tạo mới.
+- Quản lý trạng thái `SalarySlip` (`generated` -> `paid`) qua `updateStatus` / `getStatus`, và xuất PDF qua `downloadPdf()`.
+- Ghi nhận yêu cầu làm thêm giờ `OvertimeRequest` với trạng thái (`draft`, `accept`).
 
 ## Code Evidence
 
@@ -28,10 +36,8 @@ Quản lý salary component/group, payroll cycle, payslip, overtime, pay code v�
 
 ### Route Entry Points Snapshot
 
-- Modules/Payroll/Routes/api.php:8 ApiRoute::resource('payroll', PayrollApiController::class);
-- Modules/Payroll/Routes/api.php:9 ApiRoute::get('payroll-cycle', [PayrollApiController::class, 'getCycle']);
-- Modules/Payroll/Routes/api.php:10 ApiRoute::get('payroll/cycle-data/{payrollCycleId}/{year}', [PayrollApiController::class, 'getCycleData']);
-- Modules/Payroll/Routes/web.php:34 Route::post('payroll/generate', [PayrollController::class, 'generatePaySlip'])->name('payroll.generate_pay_slip');
+- **[COMMENTED OUT]** `Modules/Payroll/Routes/api.php` (lines 8-10): Các route API `ApiRoute::resource('payroll', PayrollApiController::class)`, `payroll-cycle`, `payroll/cycle-data/{payrollCycleId}/{year}` đang bị comment out (`/* ... */`), không hoạt động.
+- Modules/Payroll/Routes/web.php:34 Route::post('payroll/generate', [PayrollController::class, 'generatePaySlip'])->name('payroll.generate_pay_slip'); (luồng tạo payslip chính; `create()` và `store()` của `PayrollController` là empty stubs)
 - Modules/Payroll/Routes/web.php:35 Route::post('payroll/updateStatus', [PayrollController::class, 'updateStatus'])->name('payroll.update_status');
 - Modules/Payroll/Routes/web.php:36 Route::get('payroll/get-status', [PayrollController::class, 'getStatus'])->name('payroll.get_status');
 - Modules/Payroll/Routes/web.php:37 Route::get('payroll/download/{id}', [PayrollController::class, 'downloadPdf'])->name('payroll.download_pdf');
@@ -130,6 +136,13 @@ Quản lý salary component/group, payroll cycle, payslip, overtime, pay code v�
 - Modules/Payroll/Resources/views/payroll/ajax/status-modal.blade.php
 - Modules/Payroll/Resources/views/payroll/create.blade.php
 - Modules/Payroll/Resources/views/payroll/cycle.blade.php
+
+## Verified Statuses & Business Rules
+
+- **`SalarySlip` statuses**: `generated`, `paid`.
+- **`OvertimeRequest` statuses**: `draft`, `accept`.
+- **Payslip generation**: Thực hiện qua `POST payroll/generate` (`PayrollController::generatePaySlip()`), không qua `PayrollController::create()` / `store()` (empty stubs).
+- **API routes**: Toàn bộ route trong `Modules/Payroll/Routes/api.php` (`payroll`, `payroll-cycle`, `payroll/cycle-data/{payrollCycleId}/{year}`) hiện đang bị comment out (`/* ... */`).
 
 ## Business Rules To Confirm
 

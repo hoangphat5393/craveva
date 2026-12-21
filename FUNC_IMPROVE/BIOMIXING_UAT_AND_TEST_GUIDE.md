@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: biomixing
+tags: [func-improve, purchase, warehouse, production, hr, crm]
+---
+
 ﻿# Biomixing — Hướng dẫn test & UAT (một cửa)
 
 **Mục đích:** Tập hợp **đường dẫn tài liệu** và **lệnh kiểm thử tự động** để QA/BA/Dev chạy pilot Biomixing mà không phải mò từng thư mục.

@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: integrations
+tags: [func-logic, lineintegration, purchase, payroll, sales, ai]
+---
+
 ﻿# LineIntegration Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu với source code thực tế trong `Modules/LineIntegration/`.
 
 ## Module Metadata
 
@@ -11,13 +17,12 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Tích hợp LINE; cần xác nhận thêm luồng nghiệp vụ vì module hiện có ít entity.
+`Modules/LineIntegration` hiện chỉ là **scaffold chưa được triển khai** được sinh từ `nwidart/laravel-modules` (chưa có logic tích hợp LINE thực tế).
 
-## Main Business Flow Draft
+## Main Business Flow (Verified)
 
-- Nhận hoặc gửi dữ liệu qua LINE integration.
-- Controller xử lý entrypoint tích hợp.
-- Cần xác nhận lại case nghiệp vụ chính.
+- Chưa có luồng nghiệp vụ nào được cài đặt: không có entities, services, migrations hay logic gọi API/webhook LINE.
+- `LineIntegrationController` chỉ là boilerplate rỗng từ generator và đang tham chiếu tới các view không tồn tại.
 
 ## Code Evidence
 

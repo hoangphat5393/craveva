@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [docs, purchase, production, pricing, recruit, ai]
+---
+
 # Đề xuất: Vận hành và mở rộng nền tảng ERP + B2B Laravel quy mô lớn
 
 **Đối tượng:** Lãnh đạo kỹ thuật / Product owner  

@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, payroll, hr, crm, sales]
+---
+
 # Payroll Expenses
 
 URL: /account/payroll-expenses

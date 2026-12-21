@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, warehouse, sales, ai, security]
+---
+
 # QA — Platform Help
 
 Checklist from [REFERENCE/UI-CONVENTIONS.md](REFERENCE/UI-CONVENTIONS.md) (DataTable + modal screens).

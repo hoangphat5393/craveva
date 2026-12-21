@@ -1,3 +1,9 @@
+---
+type: business-flow
+category: platform-help
+tags: [docs, warehouse, pricing, crm, sales, ai]
+---
+
 # Flow: Pricing tiers and client assignment
 
 **Module:** Pricing — `/account/pricing/...`

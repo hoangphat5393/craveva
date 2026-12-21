@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: production
+tags: [func-bug, purchase, warehouse, production, ai, biomixing]
+---
+
 ﻿# Sản xuất — trừ kho nguyên liệu sai đơn vị tính
 
 **Sổ lỗi:** [`SO_LOI.md`](SO_LOI.md) (mã `PROD-UOM-001`)

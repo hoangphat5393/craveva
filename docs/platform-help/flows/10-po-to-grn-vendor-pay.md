@@ -1,3 +1,9 @@
+---
+type: business-flow
+category: platform-help
+tags: [docs, purchase, warehouse, sales, ai, platform-help]
+---
+
 # Flow: Purchase → GRN → pay vendor
 
 **Scope:** Purchase module, warehouse, vendor payments.

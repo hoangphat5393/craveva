@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: troubleshooting
+tags: [func-bug, purchase, production, pricing, crm, ai]
+---
+
 # FUNC_BUG — Sổ lỗi đã gặp
 
 > Cách dùng: tìm theo nhóm lỗi, đọc dòng tóm tắt trước, mở file chi tiết khi cần bước xử lý cụ thể.

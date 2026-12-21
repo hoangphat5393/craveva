@@ -1,3 +1,9 @@
+---
+type: business-flow
+category: biomixing
+tags: [func-improve, purchase, warehouse, production, pricing, sales]
+---
+
 ﻿# Luồng & khái niệm Production — ghi chép nội bộ (Craveva / Biomixing)
 
 **Mục đích:** Tóm các **khái niệm** và **lưu ý vận hành/kho** thường gây nhầm giữa B2B, PO và Production — bổ sung cho living docs; **không** thay thế `FUNC_LOGIC` hay spec kỹ thuật chi tiết.

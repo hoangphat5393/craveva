@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: troubleshooting
+tags: [func-bug, purchase, warehouse, recruit, performance, crm]
+---
+
 # Báo cáo Review Kỹ thuật (VI) — ERP Laravel Core Modules
 
 **Phạm vi đã rà soát:** Product, Inventory, Client, Order và module Purchase/Warehouse liên quan.  

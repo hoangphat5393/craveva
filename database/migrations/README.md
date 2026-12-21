@@ -1,3 +1,9 @@
+---
+type: index
+category: architecture
+tags: [sales, devops, architecture, index]
+---
+
 # Active historical migrations
 
 The historical migration set was restored on 2026-07-04 after the consolidated

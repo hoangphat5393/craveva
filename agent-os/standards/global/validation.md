@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, purchase, recruit, crm, ai, devops]
+---
+
 ## Validation best practices
 
 - **Validate on Server Side**: Always validate on the server; never trust client-side validation alone for security or data integrity

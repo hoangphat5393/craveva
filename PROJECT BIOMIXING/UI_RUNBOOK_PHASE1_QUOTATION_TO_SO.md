@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: biomixing
+tags: [biomixing, purchase, production, pricing, hr, crm]
+---
+
 ﻿# Hướng dẫn thao tác UI — Phase 1 (Báo giá → Duyệt nội bộ → Sales Order)
 
 **Phạm vi nghiệp vụ (Biomixing):** từ tạo báo giá (Estimate / Quotation) đến **President review**, **VP Pricing review**, rồi **chuyển Sales Order** — khớp `PHASE1_QUOTATION_FLOW_DIAGRAM.mmd` và `PHASE1_TO_3_END_TO_END_FLOW.mmd` (subgraph P1).

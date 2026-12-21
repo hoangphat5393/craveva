@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, purchase, warehouse, production, crm, sales]
+---
+
 ﻿# Phân tích: Shadow mode, Yield/UOM và `planned_quantity` (chưa triển khai bừa bãi)
 
 | Thuộc tính                           | Giá trị                                                                                                                                                                                         |

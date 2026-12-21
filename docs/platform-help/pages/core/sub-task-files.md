@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, hr, crm, sales, ai]
+---
+
 # Sub Task Files
 
 URL: /account/tasks/sub-task-files

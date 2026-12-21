@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, hr, crm, sales, ai]
+---
+
 # Contract Settings
 
 URL: /account/settings/contract-settings

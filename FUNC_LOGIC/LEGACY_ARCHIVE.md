@@ -1,3 +1,9 @@
+---
+type: index
+category: erp-business
+tags: [func-logic, purchase, warehouse, production, pricing, crm]
+---
+
 # FUNC_LOGIC — Legacy index (pass 6, 2026-05-27)
 
 Các file dưới đây **đã xóa** — chức năng đã có trong living doc hoặc chỉ là snapshot audit một lần. Tra cứu lịch sử: `git log -- <path>`.
@@ -172,3 +178,9 @@ Các file dưới đây **không xóa nội dung**, chỉ đổi tên để file
 | `Modules/Pricing/FUNC_LOGIC/GAP_ANALYSIS_B2B_PRICING.md` | Xóa     | Báo cáo gap cũ trước khi module Pricing hoàn thiện; đọc `FUNC_LOGIC/MODULE_PRICING_DEEP_DIVE.md` |
 | `docs/audits/` (19 files)                                | Archive | Chuyển sang `docs/archive/audits/` vì các lỗi audit đã được fix xong                             |
 | `SPECIFICATION/STAGING_HUB_SERVER_INFO_2026-04-06.md`    | Archive | Chuyển sang `docs/archive/STAGING_HUB_SERVER_INFO_2026-04-06.md`                                 |
+
+### Pass 29 (2026-12-21) — Dọn thư mục `docs/archive/`
+
+| File / Thư mục | Hành động | Lý do |
+| --- | --- | --- |
+| `docs/archive/` (25 files) | Xóa | Các audit 2026-07-02/03 đã remediate xong; các plan/snapshot đã được thay thế bởi `docs/platform-help/`, `docs/SERVER_RUNBOOK.md`, `docs/STAGING_OPERATIONS.md`, `docs/GCP_INVENTORY.md` và `FUNC_LOGIC/` |

@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: biomixing
+tags: [func-improve, purchase, warehouse, production, pricing, crm]
+---
+
 ﻿# Biomixing / ERP — Multi-tenant: rủi ro B2B vs Production vs PO vs Kho
 
 _Cập nhật: 2026-05-20 · Đọc trước khi bật module cho tenant pilot_

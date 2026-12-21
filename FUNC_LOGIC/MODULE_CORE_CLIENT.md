@@ -1,8 +1,16 @@
+---
+type: module-spec
+category: erp-business
+tags: [func-logic, core, purchase, recruit, crm, sales]
+---
+
 ﻿# Luồng nghiệp vụ: Thêm dữ liệu Client
+
+Status: Audited (2026-12-21).
 
 **Phạm vi:** Tạo client mới qua **form UI** (ClientController::store) hoặc **import Excel** (ClientImportProcessor::processRow). Tài liệu mô tả các bảng được ghi dữ liệu và quan hệ 1-n.
 
-**Client module hiện có:** Form thêm/sửa client; import Excel theo chunk (mặc định 100 dòng/job), **bulk insert** custom_fields_data và **cache metadata** 1 lần/chunk; khi **client_code trùng** thì **cập nhật** client cũ (updateExistingClient). Các field thương mại chuẩn (`payment_terms`, `customer_grade`, `channel_type`, `business_type`, `business_closure_date`) lưu trong `client_details`; custom field Client chỉ dùng cho field do admin tạo trong UI và được append động vào import mapping.
+**Client module hiện có:** Form thêm/sửa client; import Excel theo chunk (mặc định 150 dòng/job qua `config('import.client_chunk_size', 150)` trong `config/import.php`, clamp 1..500 qua env `CLIENT_IMPORT_CHUNK_SIZE`), **bulk insert** custom_fields_data và **cache metadata** 1 lần/chunk; khi **client_code trùng** thì **cập nhật** client cũ (updateExistingClient). Các field thương mại chuẩn (`payment_terms`, `customer_grade`, `channel_type`, `business_type`, `business_closure_date`) lưu trong `client_details`; custom field Client chỉ dùng cho field do admin tạo trong UI và được append động vào import mapping.
 
 ---
 
@@ -268,13 +276,13 @@ INSERT INTO universal_search (company_id, searchable_id, title, route_name, modu
 
 ## 8. Import Client – Cải thiện cho file lớn (vd. Miaolin Product Customer ~17k dòng)
 
-**Đã triển khai:** Bulk insert custom_fields_data, cache metadata (getClientCustomFieldMap 1 lần/chunk), chunk size mặc định 100, queue database. Chi tiết §8.2 (cột Trạng thái) và §8.3.
+**Đã triển khai:** Bulk insert custom_fields_data, cache metadata (getClientCustomFieldMap 1 lần/chunk), chunk size mặc định 150 (`config('import.client_chunk_size', 150)`, clamp 1..500 qua `CLIENT_IMPORT_CHUNK_SIZE`), queue database. Chi tiết §8.2 (cột Trạng thái) và §8.3.
 
 **Tham chiếu:** `../FUNC_IMPROVE/IMPORT_CHUNK_BULK_QUEUE.md` · lịch sử phân tích: `git log -- FUNC_IMPROVE/08_CLIENT_IMPORT_REVIEW_AND_IMPROVEMENTS.md`
 
 ### 8.1. Vấn đề trước đây (đã xử lý)
 
-- **Chunk size:** 20 dòng/job → file 17k dòng ≈ 850 job; overhead queue lớn. → **Đã cải thiện:** chunk mặc định 100.
+- **Chunk size:** 20 dòng/job → file 17k dòng ≈ 850 job; overhead queue lớn. → **Đã cải thiện:** chunk mặc định 150.
 - **Custom field:** Mỗi dòng gọi `updateCustomFieldData()` → ~300+ query/chunk chỉ cho custom field. → **Đã cải thiện:** bulk insert cuối chunk.
 - **Metadata:** CustomFieldGroup + CustomField load mỗi dòng. → **Đã cải thiện:** load 1 lần/chunk qua `getClientCustomFieldMap()`.
 
@@ -286,13 +294,13 @@ INSERT INTO universal_search (company_id, searchable_id, title, route_name, modu
 | ------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
 | 1      | **Bulk insert custom_fields_data**                       | Trong mỗi chunk job: load group + list CustomField **1 lần**; mỗi dòng tạo mới hoặc cập nhật User + ClientDetails (và role/permissions/universal_search khi tạo mới), **không** gọi `updateCustomFieldData`/`saveCustomFieldsFromRow` trong vòng lặp. Gom toàn bộ (model, model_id, custom_field_id, value) đã chuẩn hóa vào mảng, cuối chunk gọi **một lần** `DB::table('custom_fields_data')->insert($bulkRows)` (có thể chia batch 100–500 dòng/lần). **Áp dụng cho cả dòng create và dòng update** (model_id = client_details.id tương ứng). | Giảm mạnh query/chunk (từ ~300+ xuống ~3–5 cho phần custom field).                                                             | ✅ **Đã triển khai**                     |
 | 2      | **Cache metadata trong chunk**                           | Load CustomFieldGroup (Client) + CustomField (id, name, type) **1 lần** trong `ImportClientChunkJob::handle()`, truyền map (name → id, type) vào logic build custom field; bỏ mọi `CustomField::findOrFail()` từng field.                                                                                                                                                                                                                                                                                                                        | Đã nằm trong thiết kế bulk insert; nếu chưa bulk thì vẫn giảm đáng kể query.                                                   | ✅ **Đã triển khai**                     |
-| 3      | **Chunk size**                                           | Sau khi có bulk insert: tăng chunk lên **50–100** dòng/job (như Product) để giảm số job; cân bằng với timeout mỗi request (poll chạy queue:work --max-jobs=50).                                                                                                                                                                                                                                                                                                                                                                                  | Giảm số job, giảm overhead queue.                                                                                              | ✅ **Đã triển khai** (mặc định 100)      |
+| 3      | **Chunk size**                                           | Sau khi có bulk insert: tăng chunk lên **50–150** dòng/job (như Product) để giảm số job; cân bằng với timeout mỗi request (poll chạy queue:work --max-jobs=50).                                                                                                                                                                                                                                                                                                                                                                                  | Giảm số job, giảm overhead queue.                                                                                              | ✅ **Đã triển khai** (mặc định 150 qua `config('import.client_chunk_size', 150)`, clamp 1..500 via `CLIENT_IMPORT_CHUNK_SIZE`)      |
 | 4      | **Queue**                                                | Giữ `QUEUE_CONNECTION=database` cho file ~17k dòng; tránh timeout và có progress.                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Ổn định, không treo request.                                                                                                   | ✅ **Đã triển khai** (cấu hình hiện tại) |
 | 5      | **Bulk role_user + user_permissions + universal_search** | Trong chunk job: load Role (client) và PermissionRole **1 lần**; gọi processRow với `skip_role_and_search => true` (không gọi attachRole / assignUserRolePermission / logSearchEntry từng dòng). Với user mới (`wasRecentlyCreated`): gom (user_id, role_id), gom toàn bộ (user_id, permission_id, permission_type_id), gom (searchable_id, title, route_name, module_type, company_id). Cuối chunk: bulk insert role_user, bulk delete user_permissions theo user_id in (...), bulk insert user_permissions, bulk insert universal_search.      | Giảm mạnh query/dòng (không còn 1 Role + 1 PermissionRole + 1 DELETE + N INSERT + 2–3 logSearchEntry mỗi dòng); giảm deadlock. | ✅ **Đã triển khai**                     |
 
 **Tùy chọn:** Checkbox "Không import custom field" trên form import → bỏ hoàn toàn query custom field để import nhanh (user cập nhật custom field sau nếu cần).
 
-### 8.3. Luồng đã triển khai (bulk insert + chunk 100)
+### 8.3. Luồng đã triển khai (bulk insert + chunk 150)
 
 1. **ImportClientChunkJob::handle():**
     - Load 1 lần: `ClientImportProcessor::getClientCustomFieldMap($companyId)`; **Role** (client) và **PermissionRole::where('role_id', $roleId)->get()**.
@@ -302,7 +310,7 @@ INSERT INTO universal_search (company_id, searchable_id, title, route_name, modu
     - Nếu `$user->wasRecentlyCreated`: gom role_user (user_id, role_id), gom user_permissions (user_id, permission_id, permission_type_id) từ danh sách role permissions, gom universal_search (email, company_name).
     - `$user->load('clientDetails')`, xóa sẵn custom_fields_data theo model_id, gọi `buildCustomFieldRowsForBulk` → đẩy vào `$bulkCustomRows`.
 3. **Hết chunk:** Bulk insert role_user (batch 100); DELETE user_permissions WHERE user_id IN (...); bulk insert user_permissions (batch 500); bulk insert universal_search (batch 200); bulk insert custom_fields_data (batch 500).
-4. **Chunk size mặc định:** 100 dòng/job (`ClientController::importProcess()`).
+4. **Chunk size mặc định:** 150 dòng/job (`ClientController::importProcess()`, đọc từ `config('import.client_chunk_size', 150)` trong `config/import.php`, clamp 1..500 qua `CLIENT_IMPORT_CHUNK_SIZE`).
 
 ### 8.4. Deadlock khi import trên staging (đã xử lý)
 

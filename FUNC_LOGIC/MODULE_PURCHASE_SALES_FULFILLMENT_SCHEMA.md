@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: purchase
+tags: [func-logic, purchase, warehouse, sales, ai, devops]
+---
+
 ﻿# SO · PO · GRN · Sales DO · Warehouse — Master: schema, luồng bán, legacy & drop
 
 **Mục đích:** Một file **master** — (1) **luồng bán/mua hiện tại** đối chiếu code, (2) **bảng canonical vs lịch sử**, (3) **trạng thái bảng legacy đã gỡ** (migration + hậu quả cột/UX), (4) **audit luồng** đã hợp nhất.  

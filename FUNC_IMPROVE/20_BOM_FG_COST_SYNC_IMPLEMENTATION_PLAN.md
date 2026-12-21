@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, purchase, warehouse, production, pricing, sales]
+---
+
 ﻿# BOM -> FG cost sync — decision log & rollout
 
 **Cập nhật:** 2026-06-17

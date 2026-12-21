@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: hr
+tags: [func-logic, letter, purchase, hr, ai, module-spec]
+---
+
 ﻿# Letter Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21)
 
 ## Module Metadata
 
@@ -13,11 +19,12 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 Quản lý mẫu thư và phát hành letter theo template.
 
-## Main Business Flow Draft
+## Main Business Flow (Audited)
 
-- Tạo template.
-- Tạo letter từ template.
-- Theo dõi/cập nhật letter đã phát hành.
+- Tạo và quản lý mẫu thư (`TemplateController` / `Template`).
+- Tạo, xem, sửa, xóa `Letter` (`LetterController` / `generate` resource): **không có status lifecycle** (chỉ có CRUD thuần túy).
+- Thay thế biến động trong nội dung thư qua `LetterVariable::getMappedValues()`.
+- Xem trước và tải xuống PDF qua `dompdf.wrapper` (`downloadLetterPreviewStore`, `downloadLetterPreview`, `downloadLetter`).
 
 ## Code Evidence
 
@@ -67,6 +74,10 @@ Quản lý mẫu thư và phát hành letter theo template.
 - Modules/Letter/Resources/views/template/create.blade.php
 - Modules/Letter/Resources/views/template/index.blade.php
 - Modules/Letter/Resources/views/template/show.blade.php
+
+## Verified Behaviour & Constraints
+
+- **No status lifecycle**: `Letter` không có trạng thái (draft/published/approved...); toàn bộ nghiệp vụ chỉ gồm CRUD, map biến động qua `LetterVariable::getMappedValues()` và render/download PDF qua `dompdf.wrapper`.
 
 ## Business Rules To Confirm
 

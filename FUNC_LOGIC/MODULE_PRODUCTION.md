@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: production
+tags: [func-logic, production, purchase, hr, sales, ai]
+---
+
 ﻿# Production Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Chi tiết vòng đời và quy tắc nghiệp vụ xem thêm tại [MODULE_PRODUCTION_DEEP_DIVE.md](MODULE_PRODUCTION_DEEP_DIVE.md).
 
 ## Module Metadata
 
@@ -48,6 +54,10 @@ Quản lý BOM, production order, batch, consumption/output, rework, variance v�
 - Modules/Production/Routes/web.php:54 Route::post('batches/{batch}/outputs', [ProductionBatchController::class, 'storeOutput'])->name('batches.outputs.store');
 - Modules/Production/Routes/web.php:55 Route::post('batches/{batch}/rework-orders', [ProductionBatchController::class, 'storeReworkOrder'])->name('batches.rework-orders.store');
 - Modules/Production/Routes/web.php:56 Route::post('batches/{batch}/rework-orders/{rework}/approve', [ProductionBatchController::class, 'approveReworkOrder'])->name('batches.rework-orders.approve');
+- Modules/Production/Routes/web.php:57 Route::post('batches/{batch}/rework-orders/{rework}/reject', [ProductionBatchController::class, 'rejectReworkOrder'])->name('batches.rework-orders.reject');
+- Modules/Production/Routes/web.php:58 Route::post('batches/{batch}/rework-orders/{rework}/complete', [ProductionBatchController::class, 'completeReworkOrder'])->name('batches.rework-orders.complete');
+- Modules/Production/Routes/web.php:59 Route::post('outputs/{output}/approve-variance', [ProductionBatchController::class, 'approveOutputVariance'])->name('outputs.approve-variance');
+- Modules/Production/Routes/web.php:60 Route::post('outputs/{output}/post-fg-receipt', [ProductionBatchController::class, 'postFgReceipt'])->name('outputs.post-fg-receipt');
 
 ### Controllers
 
@@ -65,13 +75,12 @@ Quản lý BOM, production order, batch, consumption/output, rework, variance v�
 - Modules/Production/Entities/ProductionBom.php
 - Modules/Production/Entities/ProductionBomItem.php
 - Modules/Production/Entities/ProductionCompanyFgPolicy.php
-- Modules/Production/Entities/ProductionOrder.php
+- Modules/Production/Entities/ProductionOrder.php — các trạng thái: `draft`, `released`, `in_progress`, `completed`, `cancelled`.
 - Modules/Production/Entities/ProductionOrderBomSnapshotItem.php
-- Modules/Production/Entities/ProductionReworkOrder.php
+- Modules/Production/Entities/ProductionReworkOrder.php — các trạng thái: `requested`, `approved`, `rejected`, `completed`.
 
 ### Services
 
-- Modules/Production/app/Services/ProductionMaterialSummaryService.php
 - Modules/Production/Services/ProductionBatchPlannedLinesApplicator.php
 - Modules/Production/Services/ProductionBomFgCostSyncService.php
 - Modules/Production/Services/ProductionFgQuantityPolicyService.php
@@ -81,6 +90,10 @@ Quản lý BOM, production order, batch, consumption/output, rework, variance v�
 - Modules/Production/Services/ProductionOrderSalesOrderPrefill.php
 - Modules/Production/Services/ProductionPlannedConsumptionFromSnapshotService.php
 - Modules/Production/Services/ProductionPostingService.php
+
+### Support (11 classes)
+
+- `ProductionBatchPlannedLinesPolicy`, `ProductionBatchWorkflowSteps`, `ProductionBomComponentUnitOptions`, `ProductionBomFirstPolicy`, `ProductionBomLineCostCalculator`, `ProductionFgPolicySettings`, `ProductionOrderStatusBadge`, `ProductionProductSelectLabel`, `ProductionProductUnitLabelMap`, `ProductionTenantAccess`, `ProductionViewButton` (`Modules/Production/Support/`).
 
 ### Views Snapshot
 

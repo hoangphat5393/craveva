@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: platform-modules
+tags: [func-logic, servermanager, purchase, recruit, ai, devops]
+---
+
 ﻿# ServerManager Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu source code thực tế trong `Modules/ServerManager/`.
 
 ## Module Metadata
 
@@ -11,53 +17,32 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Quản lý provider, server hosting, domain, log và cấu hình server.
+Quản lý provider, server hosting, domain, tra cứu DNS (Google DNS), ghi nhận `ServerLog`, và cảnh báo hết hạn domain/hosting.
 
 ## Main Business Flow Draft
 
-- Khai báo provider/server/domain.
-- Theo dõi hosting và server log.
-- Cấu hình server manager global/tenant setting.
+- Khai báo `ServerProvider`, `ServerHosting`, `ServerDomain`.
+- `ServerDomainObserver` và `ServerHostingObserver` tự động ghi `ServerLog` (action `created`/`updated`, `performed_by`, `description`) và dispatch `DomainCreated`/`DomainUpdated`/`HostingCreated`/`HostingUpdated`.
+- `DnsLookupService` tra cứu các bản ghi DNS (`A`, `AAAA`, `CNAME`, `MX`, `TXT`, `NS`, `SOA`, `PTR`) qua Google DNS (`https://dns.google.com/resolve`).
+- `CheckExpiringDomainsJob` và `CheckExpiringHostingsJob` kiểm tra các domain/hosting `active` bật `expiry_notification` đến hạn theo `notification_days_before` và gửi `DomainExpiringNotification` / `HostingExpiringNotification` tới các admin của company.
 
 ## Code Evidence
 
 ### Routes
 
-- Modules/ServerManager/Routes/api.php
-- Modules/ServerManager/Routes/web.php
+- Modules/ServerManager/Routes/api.php (nhóm `middleware => 'auth:sanctum'`, `prefix => 'server-manager'`)
+- Modules/ServerManager/Routes/web.php (nhóm `middleware => 'auth'`, `prefix => 'account/server-manager'`)
 
 ### Route Entry Points Snapshot
 
-- Modules/ServerManager/Routes/api.php:10 Route::get('/statistics', [ServerManagerController::class, 'getStatistics']);
-- Modules/ServerManager/Routes/api.php:11 Route::get('/activities', [ServerManagerController::class, 'getRecentActivities']);
-- Modules/ServerManager/Routes/api.php:14 Route::get('/', [HostingController::class, 'index']);
-- Modules/ServerManager/Routes/api.php:15 Route::post('/', [HostingController::class, 'store']);
-- Modules/ServerManager/Routes/api.php:16 Route::get('/{id}', [HostingController::class, 'show']);
-- Modules/ServerManager/Routes/api.php:17 Route::put('/{id}', [HostingController::class, 'update']);
-- Modules/ServerManager/Routes/api.php:18 Route::delete('/{id}', [HostingController::class, 'destroy']);
-- Modules/ServerManager/Routes/api.php:22 Route::get('/', [DomainController::class, 'index']);
-- Modules/ServerManager/Routes/api.php:23 Route::post('/', [DomainController::class, 'store']);
-- Modules/ServerManager/Routes/api.php:24 Route::get('/{id}', [DomainController::class, 'show']);
-- Modules/ServerManager/Routes/api.php:25 Route::put('/{id}', [DomainController::class, 'update']);
-- Modules/ServerManager/Routes/api.php:26 Route::delete('/{id}', [DomainController::class, 'destroy']);
-- Modules/ServerManager/Routes/web.php:27 Route::get('/', [ServerManagerController::class, 'index'])->name('server-manager.index');
-- Modules/ServerManager/Routes/web.php:28 Route::get('statistics', [ServerManagerController::class, 'getStatistics'])->name('server-manager.statistics');
-- Modules/ServerManager/Routes/web.php:29 Route::get('activities', [ServerManagerController::class, 'getRecentActivities'])->name('server-manager.activities');
-- Modules/ServerManager/Routes/web.php:35 Route::get('export-all', [HostingController::class, 'exportAllHostings'])->name('server-manager.hosting.export_all');
-- Modules/ServerManager/Routes/web.php:36 Route::post('apply-quick-action', [HostingController::class, 'applyQuickAction'])->name('server-manager.hosting.apply_quick_action');
-- Modules/ServerManager/Routes/web.php:37 Route::post('change-status', [HostingController::class, 'changeStatus'])->name('server-manager.hosting.change_status');
-- Modules/ServerManager/Routes/web.php:40 Route::resource('hosting', HostingController::class);
-- Modules/ServerManager/Routes/web.php:46 Route::get('export-all', [DomainController::class, 'exportAllDomains'])->name('server-manager.domain.export_all');
-- Modules/ServerManager/Routes/web.php:47 Route::post('apply-quick-action', [DomainController::class, 'applyQuickAction'])->name('server-manager.domain.apply_quick_action');
-- Modules/ServerManager/Routes/web.php:48 Route::post('change-status', [DomainController::class, 'changeStatus'])->name('server-manager.domain.change_status');
-- Modules/ServerManager/Routes/web.php:51 Route::get('{id}/dns-details', [DomainController::class, 'getDnsDetails'])->name('server-manager.domain.dns-details');
-- Modules/ServerManager/Routes/web.php:52 Route::get('{id}/dns-health', [DomainController::class, 'getDnsHealth'])->name('server-manager.domain.dns-health');
-- Modules/ServerManager/Routes/web.php:56 Route::resource('domain', DomainController::class);
-- Modules/ServerManager/Routes/web.php:62 Route::get('export-all', [ProviderController::class, 'exportAllProviders'])->name('server-manager.provider.export_all');
-- Modules/ServerManager/Routes/web.php:63 Route::get('get-url', [ProviderController::class, 'getProviderUrl'])->name('server-manager.provider.get-url');
-- Modules/ServerManager/Routes/web.php:64 Route::post('apply-quick-action', [ProviderController::class, 'applyQuickAction'])->name('server-manager.provider.apply_quick_action');
-- Modules/ServerManager/Routes/web.php:65 Route::post('change-status', [ProviderController::class, 'changeStatus'])->name('server-manager.provider.change_status');
-- Modules/ServerManager/Routes/web.php:68 Route::resource('provider', ProviderController::class);
+- Modules/ServerManager/Routes/api.php:10 GET `/server-manager/statistics` -> `ServerManagerController::getStatistics`
+- Modules/ServerManager/Routes/api.php:11 GET `/server-manager/activities` -> `ServerManagerController::getRecentActivities`
+- Modules/ServerManager/Routes/api.php:14-18 `/server-manager/hosting` (`index`, `store`, `show`, `update`, `destroy` -> `HostingController`)
+- Modules/ServerManager/Routes/api.php:22-26 `/server-manager/domain` (`index`, `store`, `show`, `update`, `destroy` -> `DomainController`)
+- Modules/ServerManager/Routes/web.php:27-29 `/account/server-manager/` (`index`, `statistics`, `activities` -> `ServerManagerController`)
+- Modules/ServerManager/Routes/web.php:35-40 `/account/server-manager/hosting` (`export-all`, `apply-quick-action`, `change-status`, resource -> `HostingController`)
+- Modules/ServerManager/Routes/web.php:46-56 `/account/server-manager/domain` (`export-all`, `apply-quick-action`, `change-status`, `{id}/dns-details`, `{id}/dns-health`, resource -> `DomainController`)
+- Modules/ServerManager/Routes/web.php:62-68 `/account/server-manager/provider` (`export-all`, `get-url`, `apply-quick-action`, `change-status`, resource -> `ProviderController`)
 
 ### Controllers
 
@@ -78,10 +63,18 @@ Quản lý provider, server hosting, domain, log và cấu hình server.
 
 ### Services
 
-- Modules/ServerManager/Services/DnsLookupService.php
+- Modules/ServerManager/Services/DnsLookupService.php (Google DNS `https://dns.google.com/resolve`)
 - Modules/ServerManager/Services/DomainService.php
 - Modules/ServerManager/Services/HostingService.php
-- Modules/ServerManager/Services/ServerManagerServiceProvider.php
+
+### Jobs, Observers & Notifications
+
+- Modules/ServerManager/Jobs/CheckExpiringDomainsJob.php
+- Modules/ServerManager/Jobs/CheckExpiringHostingsJob.php
+- Modules/ServerManager/Observers/ServerDomainObserver.php
+- Modules/ServerManager/Observers/ServerHostingObserver.php
+- Modules/ServerManager/Notifications/DomainExpiringNotification.php
+- Modules/ServerManager/Notifications/HostingExpiringNotification.php
 
 ### Views Snapshot
 

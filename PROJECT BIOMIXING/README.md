@@ -1,3 +1,9 @@
+---
+type: index
+category: biomixing
+tags: [biomixing, purchase, production, pricing, crm, ai]
+---
+
 ﻿# PROJECT BIOMIXING — sơ đồ, proposal & tài liệu sản phẩm
 
 Thư mục **collateral sản phẩm** (diagram, proposal, PM gốc, UI runbook). **Triển khai / gap / UAT:** [`FUNC_IMPROVE/`](../FUNC_IMPROVE/) — hub [`BIOMIXING_DOC_HUB.md`](../FUNC_IMPROVE/BIOMIXING_DOC_HUB.md).

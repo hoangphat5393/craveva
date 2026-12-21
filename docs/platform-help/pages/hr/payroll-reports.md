@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, payroll, hr, crm, sales]
+---
+
 # Payroll Reports
 
 URL: /account/payroll-reports

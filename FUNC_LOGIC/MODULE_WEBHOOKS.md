@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: integrations
+tags: [func-logic, webhooks, purchase, warehouse, recruit, ai]
+---
+
 ﻿# Webhooks Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu với source code thực tế trong `Modules/Webhooks/`.
 
 ## Module Metadata
 
@@ -11,13 +17,13 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Quản lý webhook setting, request và log tích hợp ngoài.
+Quản lý cấu hình webhook **outbound-only** (chỉ gửi ra ngoài), template header/body request và lịch sử gửi webhook (`WebhooksLog`) khi các model trong hệ thống phát sinh sự kiện.
 
-## Main Business Flow Draft
+## Main Business Flow (Verified)
 
-- Cấu hình webhook endpoint.
-- Nhận request webhook.
-- Ghi log và theo dõi trạng thái xử lý.
+- Cấu hình webhook endpoint (`WebhooksSetting`), header/body template (`WebhooksRequest`) và nhân bản cấu hình qua `WebhooksController::duplicate()`.
+- Module **strictly outbound-only** (không nhận inbound webhook request): `WebhooksServiceProvider::registerObservers()` đăng ký `GenericObserver` cho các model được hỗ trợ -> đẩy job `Jobs\SendWebhook` -> gửi HTTP request ra ngoài và ghi log vào `WebhooksLog` (`WebhooksRequest` lưu template header/body gửi đi).
+- Lấy danh sách biến theo đối tượng qua `WebhooksController::webhooksForVariable()` (route `webhooks.webhooks_for_variable`). Lưu ý: `'Product'` hiện bị bỏ sót trong `WebhooksController::webhooksForVariable()` mặc dù `ProductVariable` và `ProductObserver` đã tồn tại.
 
 ## Code Evidence
 
@@ -35,10 +41,15 @@ Quản lý webhook setting, request và log tích hợp ngoài.
 - Modules/Webhooks/Routes/web.php:24 Route::resource('webhooks-log', WebhooksLogController::class);
 - Modules/Webhooks/Routes/web.php:25 Route::get('webhooks-for-variable/{webhookFor}', [WebhooksController::class, 'webhooksForVariable'])->name('webhooks.webhooks_for_variable');
 
-### Controllers
+### Controllers & Observers / Jobs
 
-- Modules/Webhooks/Http/Controllers/WebhooksController.php
-- Modules/Webhooks/Http/Controllers/WebhooksLogController.php
+- Modules/Webhooks/Http/Controllers/WebhooksController.php (gồm `duplicate`, `webhooksForVariable`, `applyQuickAction`, CRUD `webhooks`)
+- Modules/Webhooks/Http/Controllers/WebhooksLogController.php (gồm `applyQuickAction`, `index`, `show`, `destroy`)
+- `WebhooksServiceProvider::registerObservers()` -> `GenericObserver` -> `Jobs\SendWebhook`
+
+### Known Gaps / Observations
+
+- `WebhooksController::webhooksForVariable()` thiếu case `'Product'` dù đã có `ProductVariable` và `ProductObserver`.
 
 ### Entities / Models
 

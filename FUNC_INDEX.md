@@ -1,3 +1,9 @@
+---
+type: index
+category: architecture
+tags: [purchase, warehouse, production, crm, sales, ai]
+---
+
 # FUNC Documentation Index
 
 **Điểm vào doc toàn repo:** [`START_HERE.md`](START_HERE.md)

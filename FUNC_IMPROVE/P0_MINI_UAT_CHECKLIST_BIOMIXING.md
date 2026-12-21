@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: biomixing
+tags: [func-improve, purchase, warehouse, production, hr, crm]
+---
+
 ﻿# P0 — Mini UAT 3 luồng gốc (template biên bản)
 
 Ngày: **2026-05-24**  

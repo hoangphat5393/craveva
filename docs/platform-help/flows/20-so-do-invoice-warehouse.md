@@ -1,3 +1,9 @@
+---
+type: business-flow
+category: platform-help
+tags: [docs, warehouse, crm, sales, ai, platform-help]
+---
+
 # Flow: Sales → DO → stock → invoice
 
 **Scope:** Orders, delivery/shipment, warehouse, invoices, payments.

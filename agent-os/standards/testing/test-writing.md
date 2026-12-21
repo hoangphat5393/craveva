@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, purchase, ai, project-rules, project-rule]
+---
+
 ## Test coverage best practices
 
 - **Write Minimal Tests During Development**: Do NOT write tests for every change or intermediate step. Focus on completing the feature implementation first, then add strategic tests only at logical completion points

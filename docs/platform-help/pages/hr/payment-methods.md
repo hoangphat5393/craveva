@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, payroll, hr, crm, sales]
+---
+
 # Payment Methods
 
 URL: /account/payroll-settings/payment-methods

@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: warehouse
+tags: [docs, purchase, warehouse, production, sales, ai]
+---
+
 # Tham chiếu biến môi trường — Kho, PO / GRN (DO nhập), Sales DO (phiếu giao bán), SO / inbound AI (REST)
 
 **Mục đích:** Gom **một chỗ** các biến cần khai báo trong `.env` (hoặc tương đương trên server) cho nghiệp vụ **quản lý kho** và luồng **Purchase / Sales** liên quan tồn kho.  

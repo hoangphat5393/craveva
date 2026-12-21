@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: integrations
+tags: [func-logic, sms, purchase, ai, webhooks, frontend]
+---
+
 ﻿# Sms Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu với source code thực tế trong `Modules/Sms/`.
 
 ## Module Metadata
 
@@ -11,13 +17,16 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Quản lý SMS setting, notification setting và template id.
+Quản lý cấu hình SMS gateway cấp hệ thống (`superadmin`), cấu hình notification SMS theo từng công ty và gửi SMS/WhatsApp qua các notification khi phát sinh sự kiện trong core app.
 
-## Main Business Flow Draft
+## Main Business Flow (Verified)
 
-- Cấu hình SMS provider/notification.
-- Map template id.
-- Các notification dùng setting/template để gửi SMS.
+- Hỗ trợ 4 gateway: `twilio` (kèm Twilio WhatsApp), `nexmo` (Vonage), `msg91`, `telegram`.
+- Phân tách cấu hình 2 tầng:
+  - `SmsSetting`: cấu hình gateway toàn cục (chỉ `superadmin` quản lý).
+  - `SmsNotificationSetting`: cấu hình bật/tắt thông báo SMS theo từng công ty, định danh qua enum `SmsNotificationSlug` (và `SmsTemplateId` cho template ID).
+- ~44 core event listeners lắng nghe sự kiện hệ thống và dispatch tới ~56 notification classes để gửi SMS/WhatsApp theo cấu hình gateway và `SmsNotificationSetting`.
+- Hỗ trợ gửi tin nhắn thử nghiệm qua `SmsSettingsController::testMessage()` / `sendTestMessage()`.
 
 ## Code Evidence
 

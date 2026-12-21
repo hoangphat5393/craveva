@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: devops
+tags: [func-bug, purchase, ai, einvoice, devops, security]
+---
+
 # Staging — SSH, GCP metadata & `upload_staging.ps1` (lỗi + cách xử)
 
 **Cập nhật:** 2026-05-13  

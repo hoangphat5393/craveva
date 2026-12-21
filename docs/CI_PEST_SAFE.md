@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: devops
+tags: [docs, purchase, production, recruit, ai, devops]
+---
+
 # Quy trình: CI Pest an toàn (không tác động Staging / Hub)
 
 Tài liệu này mô tả **đã triển khai gì trong repo** và **làm sao để không làm hỏng môi trường Staging hay kho code (GitHub)**.

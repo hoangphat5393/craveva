@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, performance, hr, crm, sales]
+---
+
 # Key Results Metrics
 
 URL: /account/key-results-metric

@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: hr
+tags: [func-bug, recruit, languagepack, frontend, hr, bug-report]
+---
+
 # Recruit – Settings Source: lỗi `Array to string conversion` (Windows)
 
 **Cập nhật:** 2026-04-06

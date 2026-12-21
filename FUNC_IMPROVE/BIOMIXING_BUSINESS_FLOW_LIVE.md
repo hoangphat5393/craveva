@@ -1,3 +1,9 @@
+---
+type: business-flow
+category: biomixing
+tags: [func-improve, purchase, warehouse, production, crm, sales]
+---
+
 ﻿# Biomixing — Luồng nghiệp vụ chuẩn (LIVE DOC)
 
 | Thuộc tính                | Giá trị                                                                                                                                   |

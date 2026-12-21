@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: architecture
+tags: [specification, purchase, warehouse, ai, einvoice, devops]
+---
+
 # Craveva System Specification
 
 This document provides a comprehensive overview of the Craveva project's technical specifications and server infrastructure requirements.

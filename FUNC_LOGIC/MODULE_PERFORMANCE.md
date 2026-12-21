@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: hr
+tags: [func-logic, performance, purchase, ai, zoom, hr]
+---
+
 ﻿# Performance Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21)
 
 ## Module Metadata
 
@@ -13,11 +19,11 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 Quản lý OKR, objective, key result, check-in, meeting, agenda/action và scoring.
 
-## Main Business Flow Draft
+## Main Business Flow (Audited)
 
-- Tạo goal/objective.
-- Gắn key result/metric/owner.
-- Check-in, meeting, scoring và theo dõi progress.
+- Tạo `Objective` và gắn `KeyResults` (kèm metric/owner).
+- Thực hiện `CheckIn` định kỳ với `confidence_level` (`low`, `medium`, `high`), từ đó tính lại tiến độ `KeyResults` -> `Objective` progress recalculation.
+- Tổ chức `Meeting` (trạng thái: `pending`, `cancelled`, `completed`), quản lý `Agenda` (`mark-as-discussed`) và `Action` (`mark-as-actioned`), kèm scoring (`OkrScoring`).
 
 ## Code Evidence
 
@@ -49,6 +55,12 @@ Quản lý OKR, objective, key result, check-in, meeting, agenda/action và scor
 - Modules/Performance/Routes/web.php:55 Route::post('meetings/mark-as-complete/{id}', [MeetingController::class, 'markAsComplete'])->name('meetings.mark_as_complete');
 - Modules/Performance/Routes/web.php:56 Route::post('meetings/event-monthly-on', [MeetingController::class, 'monthlyOn'])->name('meetings.monthly_on');
 - Modules/Performance/Routes/web.php:57 Route::get('meetings/calendar-view', [MeetingController::class, 'calendarView'])->name('meetings.calendar_view');
+- Modules/Performance/Routes/web.php: Route::get('meetings/load-more', [MeetingController::class, 'loadMore'])->name('meetings.load_more');
+- Modules/Performance/Routes/web.php: Route::get('meetings/load-more-past', [MeetingController::class, 'loadMorePast'])->name('meetings.load_more_past');
+- Modules/Performance/Routes/web.php: Route::post('agenda/mark-as-discussed/{id?}', [AgendaController::class, 'markAsDiscussed'])->name('agenda.mark_as_discussed');
+- Modules/Performance/Routes/web.php: Route::resource('agenda', AgendaController::class);
+- Modules/Performance/Routes/web.php: Route::post('action/mark-as-actioned/{id?}', [ActionController::class, 'markAsActioned'])->name('action.mark_as_actioned');
+- Modules/Performance/Routes/web.php: Route::resource('action', ActionController::class);
 
 ### Controllers
 
@@ -117,6 +129,11 @@ Quản lý OKR, objective, key result, check-in, meeting, agenda/action và scor
 - Modules/Performance/Resources/views/meetings/ajax/past-meeting-list.blade.php
 - Modules/Performance/Resources/views/meetings/ajax/past-meeting-load-more.blade.php
 - Modules/Performance/Resources/views/meetings/ajax/show.blade.php
+
+## Verified Statuses & Business Rules
+
+- **`Meeting` statuses**: `pending`, `cancelled`, `completed`.
+- **`CheckIn` -> `KeyResults` -> `Objective` progress**: `CheckIn` ghi nhận `confidence_level` (`low` / `medium` / `high`) và cập nhật tiến độ `KeyResults`, kích hoạt tính lại tiến độ tổng thể của `Objective`.
 
 ## Business Rules To Confirm
 

@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: platform-modules
+tags: [func-logic, biolinks, purchase, hr, ai, einvoice]
+---
+
 ﻿# Biolinks Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu source code thực tế trong `Modules/Biolinks/`.
 
 ## Module Metadata
 
@@ -15,9 +21,14 @@ Quản lý trang bio link công khai và các block nội dung.
 
 ## Main Business Flow Draft
 
-- Tạo biolink.
-- Thêm/sắp xếp block nội dung.
-- Public page hiển thị theo cấu hình biolink.
+- Tạo `Biolink` (trạng thái theo `Modules\Biolinks\Enums\Status`: `active` / `inactive`) và cấu hình `BiolinkSetting`.
+- Thêm/sửa/xóa `BiolinkBlocks`; hỗ trợ nhân bản block (`BiolinkBlocksController::duplicateBlock` replicate block ở `position + 1` và tăng `position` các block sau) và sắp xếp thứ tự (`BiolinkBlocksController::sortFields` cập nhật `position` theo `sortedValues`).
+- **Public page flow (`BiolinkPageController`)**:
+  - `index($slug)`: tìm `Biolink` active theo `page_link`, kiểm tra bảo vệ mật khẩu (`protection_password` vs `Session::get('password')` -> render `password-page`) và cảnh báo nội dung nhạy cảm (`is_sensitive == YesNo::Yes` vs `Session::get('sensitive')` -> render `sensitive-warning`) trước khi tăng `total_page_views` và hiển thị trang.
+  - `checkPassword($slug)`: kiểm tra `Hash::check`, lưu session `password` và kiểm tra tiếp `is_sensitive` nếu có.
+  - `checkSensitive($slug)`: lưu `Session::put('sensitive', 'yes')` và redirect về `biolink.index`.
+  - `subscribe($id)`: thu thập email newsletter qua Mailchimp API (`api_key`, `mailchimp_list`).
+  - `phoneCollector($id)`: thu thập số điện thoại và dispatch `PhoneCollectionEmailEvent` (được xử lý bởi `PhoneCollectionEmailListener`).
 
 ## Code Evidence
 
@@ -58,6 +69,12 @@ Quản lý trang bio link công khai và các block nội dung.
 - Modules/Biolinks/Entities/BiolinkBlocks.php
 - Modules/Biolinks/Entities/BiolinkSetting.php
 - Modules/Biolinks/Entities/BiolinksGlobalSetting.php
+
+### Enums, Events & Listeners
+
+- Modules/Biolinks/Enums/Status.php (`active`, `inactive`)
+- Modules/Biolinks/Events/PhoneCollectionEmailEvent.php
+- Modules/Biolinks/Listeners/PhoneCollectionEmailListener.php
 
 ### Services
 

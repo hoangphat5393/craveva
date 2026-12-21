@@ -1,3 +1,9 @@
+---
+type: index
+category: architecture
+tags: [docs, purchase, crm, ai, einvoice, devops]
+---
+
 # easyAjax -> axios migration (standard process)
 
 This folder tracks **per-module** migration from `$.easyAjax` (see `public/vendor/helper/helper.js`) to **`window.apiHttp`** (`resources/js/http/apiClient.js`), compiled into `public/js/main.js`.

@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: security
+tags: [func-bug, purchase, crm, ai, security, frontend]
+---
+
 # Cài đặt đăng nhập mạng xã hội — lỗi `The MAC is invalid`
 
 **Mã:** `AUTH-SOCIAL-001` · **Sổ lỗi:** [`SO_LOI.md`](SO_LOI.md)

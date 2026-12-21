@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, production, hr, crm, sales]
+---
+
 # Production
 
 URL: /account/production/boms

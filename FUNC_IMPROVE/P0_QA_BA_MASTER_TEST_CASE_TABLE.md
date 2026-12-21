@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, purchase, warehouse, production, hr, sales]
+---
+
 ﻿# P0 Biomixing + Warehouse — bảng test case QA/BA (một lượt)
 
 **Mục đích:** Gom **một bảng** để QA/BA chạy tuần tự, ghi **Pass / Fail / N/A** và **evidence** (URL, screenshot, ticket). Phần Dev (route smoke, Pest wiring) đã có trong repo — **không** thay thế các bước UI dưới đây.

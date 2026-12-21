@@ -1,4 +1,12 @@
+---
+type: index
+category: erp-business
+tags: [func-logic, purchase, warehouse, production, pricing, crm]
+---
+
 ﻿# FUNC_LOGIC Index
+
+Status: Audited (2026-12-21).
 
 Mục lục rút gọn cho tài liệu nghiệp vụ và lưu ý sử dụng chức năng.
 
@@ -39,6 +47,7 @@ Mục lục rút gọn cho tài liệu nghiệp vụ và lưu ý sử dụng ch�
 
 ## Maolin / AI
 
+- **Craveva AI Chatbot** — `App\Ai\Agents\CravevaAdvisorAgent` (model `gemini-3.5-flash`), `App\Http\Controllers\AiChatController` (`POST ai-chat`, `POST ai-chat/reset`), `App\Http\Controllers\AiWorkspaceController`, `App\Http\Controllers\CravevaAiSettingController`, `resources/views/components/ai-chat-widget.blade.php`.
 - `MODULE_MAOLIN.md` — điểm vào và master guide Maolin/Miaolin.
 - `MODULE_MAOLIN_IMPORT_MAPPING.md` — mapping import Maolin.
 - `MODULE_WEBHOOKS_AI_ORDER_REST.md` — inbound AI/third-party order REST.

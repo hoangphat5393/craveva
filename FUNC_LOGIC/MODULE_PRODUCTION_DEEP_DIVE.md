@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: production
+tags: [func-logic, production, purchase, warehouse, ai, biomixing]
+---
+
 ﻿# Production Business
 
 **Mục tiêu:** nguồn nghiệp vụ chính cho module Production: loại sản phẩm, BOM, release, reserve, post nguyên liệu, nhập thành phẩm và kiểm thử vận hành.

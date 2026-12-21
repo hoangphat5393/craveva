@@ -1,3 +1,9 @@
+---
+type: index
+category: architecture
+tags: [docs, purchase, warehouse, sales, ai, languagepack]
+---
+
 # Docs
 
 Thư mục này giữ tài liệu vận hành, nâng cấp và tích hợp chung của hệ thống.

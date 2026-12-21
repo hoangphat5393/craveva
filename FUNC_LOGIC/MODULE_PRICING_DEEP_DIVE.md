@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: pricing
+tags: [func-logic, pricing, crm, ai, einvoice, module-spec]
+---
+
 ﻿# Module Pricing — Phân tích (ghi chú tiếng Việt)
 
 **Dự án:** Craveva (Laravel, kiến trúc module)  

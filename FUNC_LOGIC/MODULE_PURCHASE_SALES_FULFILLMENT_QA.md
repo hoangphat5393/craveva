@@ -1,3 +1,9 @@
+---
+type: test-matrix
+category: purchase
+tags: [func-logic, purchase, warehouse, production, sales, ai]
+---
+
 ﻿# Sales / Purchase / Warehouse QA Checklist
 
 **Phạm vi:** SO -> Sales DO -> Invoice, PO/GRN -> Bill, tồn kho batch/expiry, đối chiếu movement.

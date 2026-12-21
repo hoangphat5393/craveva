@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, purchase, performance, ai, frontend, project-rules]
+---
+
 ## Database model best practices
 
 - **Clear Naming**: Use singular names for models and plural for tables following your framework's conventions

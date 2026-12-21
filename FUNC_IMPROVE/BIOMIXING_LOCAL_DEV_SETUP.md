@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: biomixing
+tags: [func-improve, purchase, warehouse, production, ai, languagepack]
+---
+
 # Biomixing / Production — triển khai trên môi trường **local**
 
 **Mục đích:** Chuẩn hóa các bước tối thiểu để chạy pilot **trên máy dev** (không nhắm server production). URL kiểu `https://*.test` là **local** (Herd/Valet) trừ khi team tự map DNS.

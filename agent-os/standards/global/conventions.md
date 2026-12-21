@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, ai, webhooks, security, frontend, project-rules]
+---
+
 ## General development conventions
 
 - **Consistent Project Structure**: Organize files and directories in a predictable, logical structure that team members can navigate easily

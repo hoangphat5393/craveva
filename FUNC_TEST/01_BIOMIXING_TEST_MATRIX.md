@@ -1,3 +1,9 @@
+---
+type: test-matrix
+category: biomixing
+tags: [func-test, purchase, warehouse, production, crm, sales]
+---
+
 # Ma trận test case — Đề xuất Biomixing (Phase 1 + Phase 2)
 
 | Thuộc tính          | Giá trị                                                                                             |

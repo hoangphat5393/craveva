@@ -1,3 +1,9 @@
+---
+type: template
+category: platform-help
+tags: [docs, purchase, hr, crm, sales, security]
+---
+
 # [Screen title]
 
 URL: /account/...

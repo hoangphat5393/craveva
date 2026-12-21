@@ -1,3 +1,9 @@
+---
+type: diagram
+category: architecture
+tags: [purchase, production, sales, architecture, diagram]
+---
+
 erDiagram
     production_boms ||--o{ production_bom_items : "has lines"
     production_boms }o--|| products : "output FG"

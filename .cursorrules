@@ -198,3 +198,19 @@ Never break:
 - UI layout
 
 Warn user before any risky action.
+
+---
+
+## 14. Markdown Documentation Frontmatter Rule
+
+Every `.md` file created in this repository MUST include a YAML Frontmatter block at line 1:
+
+```yaml
+---
+type: <module-spec | business-logic | business-flow | improvement-plan | bug-report | test-matrix | help-doc | technical-guide | project-rule | documentation>
+category: <domain-category>
+tags: [tag-1, tag-2, tag-3]
+---
+```
+
+Preserve 100% of the original content below `---` when updating existing `.md` files.

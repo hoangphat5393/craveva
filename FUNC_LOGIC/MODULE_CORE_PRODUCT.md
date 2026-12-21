@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: erp-business
+tags: [func-logic, core, purchase, warehouse, recruit, frontend]
+---
+
 ﻿# Luồng nghiệp vụ: Thêm dữ liệu Product
 
 **Cập nhật:** 2026-05-21  

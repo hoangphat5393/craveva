@@ -1,3 +1,9 @@
+---
+type: business-flow
+category: warehouse
+tags: [func-logic, purchase, warehouse, sales, ai, devops]
+---
+
 ﻿# Quy trình PO · DO · SO · Invoice · Warehouse (Craveva)
 
 **Mục đích:** Một file **hướng dẫn nghiệp vụ + vận hành** theo thứ tự: mua (PO/DO), kho, bán (SO/Invoice), cấu hình.  

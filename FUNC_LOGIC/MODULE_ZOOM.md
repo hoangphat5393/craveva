@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: integrations
+tags: [func-logic, zoom, purchase, ai, webhooks, frontend]
+---
+
 ﻿# Zoom Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu với source code thực tế trong `Modules/Zoom/`.
 
 ## Module Metadata
 
@@ -13,11 +19,14 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 Quản lý meeting Zoom, category, note, webhook và notification setting.
 
-## Main Business Flow Draft
+## Main Business Flow (Verified)
 
-- Cấu hình Zoom.
-- Tạo meeting/category/note.
-- Webhook/notification cập nhật trạng thái meeting.
+- Cấu hình Zoom (`ZoomSetting`, `ZoomGlobalSetting`, `ZoomNotificationSetting` cho email/Slack/Zoom).
+- Tạo và quản lý meeting (`ZoomMeeting`), category (`ZoomCategory`), occurrence (`updateOccurrence`), và note (`ZoomMeetingNote`).
+- Trạng thái meeting chính: `live`, `finished`, `canceled`.
+- `ZoomWebhookController` xử lý webhook từ Zoom:
+  - `endpoint.url_validation` (xác thực HMAC-SHA256).
+  - Các sự kiện vòng đời meeting: `meeting.started`, `meeting.ended`, `meeting.created`, `meeting.updated`, `meeting.deleted`.
 
 ## Code Evidence
 
@@ -87,6 +96,11 @@ Quản lý meeting Zoom, category, note, webhook và notification setting.
 - Modules/Zoom/Resources/views/notification-settings/ajax/zoom-setting.blade.php
 - Modules/Zoom/Resources/views/sections/setting-sidebar.blade.php
 - Modules/Zoom/Resources/views/sections/sidebar.blade.php
+
+### Known Bugs Observed in Source Code
+
+- `ZoomMeetingNoteController::destroy()` và `ZoomMeetingNoteController::update()` render view `tasks.notes.show` thay vì `zoom::meeting.notes.show`.
+- `ZoomMeetingController::updateOccurrence()` tính duration bằng `$endDate->diffInMinutes($endDate)` nên luôn ra `0`.
 
 ## Business Rules To Confirm
 

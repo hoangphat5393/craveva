@@ -1,3 +1,9 @@
+---
+type: business-flow
+category: platform-help
+tags: [docs, purchase, warehouse, pricing, ai, frontend]
+---
+
 # Flow: Product and alternate UOM
 
 ## URL

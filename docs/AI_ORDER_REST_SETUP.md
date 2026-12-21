@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: integrations
+tags: [docs, purchase, warehouse, crm, sales, ai]
+---
+
 # Hướng dẫn thiết lập REST API đơn hàng AI (Postman / ERP)
 
 Inbound tạo đơn **chỉ còn REST**: `POST …/api/integrations/orders` với secret theo công ty trong **header** (`X-AI-Webhook-Secret` hoặc `Authorization: Bearer`). URL legacy `/ai-order-webhook/{secret}` đã **gỡ**.

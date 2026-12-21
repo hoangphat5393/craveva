@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [docs, purchase, warehouse, production, pricing, crm]
+---
+
 # CTO / BA Project Risk Review
 
 **Updated:** 2026-06-22  

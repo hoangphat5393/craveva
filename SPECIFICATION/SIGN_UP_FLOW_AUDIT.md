@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: architecture
+tags: [specification, purchase, production, onboarding, ai, einvoice]
+---
+
 # Rà soát luồng đăng ký (Sign up) — Front & Super Admin
 
 Tài liệu tra cứu theo codebase Laravel đa tenant; dùng cho QA, onboarding dev, và kiểm thử E2E.

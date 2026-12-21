@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: platform-modules
+tags: [func-logic, projectroadmap, purchase, ai, webhooks, frontend]
+---
+
 ﻿# ProjectRoadmap Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu source code thực tế trong `Modules/ProjectRoadmap/`.
 
 ## Module Metadata
 
@@ -11,13 +17,12 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Quản lý cấu hình hoặc màn hình roadmap dự án; cần xác nhận thêm phạm vi thực tế.
+**Read-only project analytics/roadmap viewer** — màn hình xem tổng quan tiến độ, biểu đồ task/milestone/thành viên theo dự án (chỉ đọc, không có CRUD tạo/sửa/xóa).
 
 ## Main Business Flow Draft
 
-- Cấu hình roadmap.
-- Hiển thị hoặc quản lý roadmap theo module.
-- Cần xác nhận thêm nghiệp vụ thực tế từ UI.
+- `ProjectRoadmapController` chỉ implement `index()` (danh sách dự án qua `ProjectRoadmapDataTable`) và `show($id)` (chi tiết roadmap, biểu đồ & `ProjectTasksDataTable`). Không có các method `create`, `store`, `edit`, `update`, `destroy` (dù `Routes/web.php` khai báo `Route::resource('projectroadmap', ...)`).
+- **Access gating**: Constructor kiểm tra `in_array('projects', $this->user->modules)` (`abort_403` nếu thiếu); `index()` và `show()` kiểm tra quyền `view_projects` (`all`, `added`, `owned`, `both`).
 
 ## Code Evidence
 

@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: biomixing
+tags: [biomixing, purchase, production, pricing, crm, ai]
+---
+
 ﻿# Biomixing / 神農生技 — Hồ sơ công ty (tóm tắt nội bộ)
 
 _Tài liệu gộp thông tin từ deck marketing, báo giá NetSuite và ngữ cảnh pilot Craveva ERP. Dùng khi onboard dev/BA/PM — **không** thay hợp đồng hay proposal pháp lý._

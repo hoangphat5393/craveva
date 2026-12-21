@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, hr, crm, sales, ai]
+---
+
 # Lead Agent Settings
 
 URL: /account/settings/lead-agent-settings

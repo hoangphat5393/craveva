@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, recruit, hr, crm, sales]
+---
+
 # Interview Stages
 
 URL: /account/interview-stages

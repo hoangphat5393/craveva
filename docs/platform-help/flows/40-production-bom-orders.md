@@ -1,3 +1,9 @@
+---
+type: business-flow
+category: platform-help
+tags: [docs, purchase, warehouse, production, sales, ai]
+---
+
 # Flow: BOM → production order → batch
 
 **Module:** Production — `/account/production/...`

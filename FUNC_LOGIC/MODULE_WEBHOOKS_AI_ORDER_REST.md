@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: integrations
+tags: [func-logic, webhooks, purchase, warehouse, pricing, performance]
+---
+
 ﻿# AI Order REST — kiến trúc, auth và runbook
 
 Tài liệu này là bản gộp của các ghi chú cũ về AI/LINE tạo Sales Order trong ERP.

@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, production, pricing, crm, sales, ai]
+---
+
 # Phase 1 — Báo giá OEM: PM muốn gì? (bản dễ đọc cho dev & nội bộ)
 
 _Tóm tắt ngắn. **Bản yêu cầu gộp đầy đủ (Gary + Phase 1 chat, tiếng Việt có dấu, không AI):** [`PROJECT BIOMIXING/PM_YEU_CAU_TONG_HOP.md`](../PROJECT%20BIOMIXING/PM_YEU_CAU_TONG_HOP.md)._

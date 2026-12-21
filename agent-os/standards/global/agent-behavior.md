@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, purchase, ai, einvoice, devops, security]
+---
+
 # Craveva ERP — TRAE Project Rules (Strict Version)
 
 You are modifying the Craveva AI ERP (Laravel Modular Architecture).

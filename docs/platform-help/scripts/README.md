@@ -1,3 +1,9 @@
+---
+type: index
+category: platform-help
+tags: [docs, purchase, hr, ai, frontend, platform-help]
+---
+
 # Scripts — platform-help maintenance
 
 ## Quick: English corpus + all pages

@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, recruit, hr, crm, sales]
+---
+
 # Job Offer File
 
 URL: /account/job-offer-letter/job-offer-file

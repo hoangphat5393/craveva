@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: biomixing
+tags: [biomixing, sop, purchase, production, project-collateral]
+---
+
 ﻿# Quy trình module Sản xuất (SOP phi kỹ thuật)
 
 **Đối tượng:** Tổ trưởng xưởng, planner sản xuất, kho, hỗ trợ bán hàng  

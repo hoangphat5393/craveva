@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: troubleshooting
+tags: [func-bug, purchase, production, recruit, ai, devops]
+---
+
 # Product Import — mapping, custom field & hiệu năng
 
 **Sổ lỗi:** [SO_LOI.md](SO_LOI.md) (mã `IMPORT-PRODUCT`)  

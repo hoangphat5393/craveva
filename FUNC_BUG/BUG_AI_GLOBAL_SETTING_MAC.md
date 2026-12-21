@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: troubleshooting
+tags: [func-bug, purchase, ai, security, frontend, troubleshooting]
+---
+
 # AI Global Settings - lỗi `The MAC is invalid`
 
 **Mã:** `AUTH-AI-002` - **Trạng thái:** Fixed 2026-07-04

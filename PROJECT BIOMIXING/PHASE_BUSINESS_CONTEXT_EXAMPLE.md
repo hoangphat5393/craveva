@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: biomixing
+tags: [biomixing, purchase, production, pricing, hr, crm]
+---
+
 # Ghi chú nghiệp vụ: Approval gates + bối cảnh Flow Biomixing (Phase 1 -> 3)
 
 _Bản bổ sung bối cảnh & ví dụ thao tác Hub — cập nhật 2026-05-09 (mục 6)._

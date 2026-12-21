@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, purchase, performance, hr, ai, zoom]
+---
+
 ## Responsive design best practices
 
 - **Mobile-First Development**: Start with mobile layout and progressively enhance for larger screens

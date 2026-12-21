@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: troubleshooting
+tags: [func-bug, purchase, hr, crm, ai, einvoice]
+---
+
 # Báo giá Phase 1 — toggle duyệt 2 cấp bị khóa trên Hub
 
 ## Phạm vi

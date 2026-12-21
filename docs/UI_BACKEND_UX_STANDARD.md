@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: frontend
+tags: [docs, purchase, sales, ai, frontend, technical-guide]
+---
+
 # Hub — Đặc tả UI/UX cho phát triển tính năng mới (Backend / Full-stack)
 
 **Tên file:** `UI_BACKEND_UX_STANDARD.md` (trước đây: `HUB_BACKEND_UI_UX_DESIGN_SPEC.md`, `HUB_FORM_UI_CONVENTIONS.md`).

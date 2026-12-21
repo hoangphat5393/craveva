@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: maolin
+tags: [func-logic, maolin, purchase, warehouse, production, pricing]
+---
+
 ﻿# MAOLIN Import Mapping Template
 
 **Mục lục MAOLIN:** [`MODULE_MAOLIN.md`](MODULE_MAOLIN.md) — mở file đó nếu không biết bắt đầu từ đâu.

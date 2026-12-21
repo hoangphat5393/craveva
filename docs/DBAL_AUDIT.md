@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: devops
+tags: [docs, purchase, production, biometric, hr, crm]
+---
+
 # Doctrine DBAL Migration Audit
 
 _Generated on 2026-03-24 and updated after Phase 1 + DBAL removal._

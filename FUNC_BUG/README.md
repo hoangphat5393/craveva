@@ -1,3 +1,9 @@
+---
+type: index
+category: troubleshooting
+tags: [func-bug, purchase, crm, ai, languagepack, devops]
+---
+
 # FUNC_BUG — Sổ lỗi đã gặp
 
 **Điểm vào doc toàn repo:** [`../START_HERE.md`](../START_HERE.md)

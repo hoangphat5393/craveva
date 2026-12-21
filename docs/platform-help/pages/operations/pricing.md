@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, pricing, hr, crm, sales]
+---
+
 # Pricing
 
 URL: /account/pricing/client-pricing

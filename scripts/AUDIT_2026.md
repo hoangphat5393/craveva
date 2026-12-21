@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [purchase, production, recruit, ai, languagepack, biomixing]
+---
+
 # `scripts/` — Audit hiện tại
 
 **Cập nhật:** 2026-06-17

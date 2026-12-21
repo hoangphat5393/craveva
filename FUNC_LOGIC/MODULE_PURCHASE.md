@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: purchase
+tags: [func-logic, purchase, warehouse, sales, ai, devops]
+---
+
 ﻿# Purchase Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Tài liệu này đã đối chiếu với source code `Modules/Purchase/`.
 
 ## Module Metadata
 
@@ -23,8 +29,9 @@ Quản lý sản phẩm mua, vendor, purchase order, delivery/GRN, bill, vendor 
 
 ### Routes
 
-- Modules/Purchase/Routes/api.php
-- Modules/Purchase/Routes/web.php
+- `Modules/Purchase/Routes/api.php` (hiện để trống)
+- `Modules/Purchase/Routes/web.php`
+- Ghi chú schema: Migrations của module Purchase nằm tại root `database/migrations/` (không nằm trong `Modules/Purchase/Database/Migrations`).
 
 ### Route Entry Points Snapshot
 
@@ -48,6 +55,16 @@ Quản lý sản phẩm mua, vendor, purchase order, delivery/GRN, bill, vendor 
 - Modules/Purchase/Routes/web.php:68 Route::get('vendor-payments/download/{id}', [PurchaseVendorPaymentController::class, 'download'])->name('vendor-payments.download');
 - Modules/Purchase/Routes/web.php:69 Route::get('vendor-payments/clearAmount', [PurchaseVendorPaymentController::class, 'clearAmount'])->name('vendor-payments.clearAmount');
 - Modules/Purchase/Routes/web.php:72 Route::resource('purchase-contacts', PurchaseContactController::class);
+- Modules/Purchase/Routes/web.php:73 `purchase-contacts/apply-quick-action`
+- Modules/Purchase/Routes/web.php:76-85 `vendor-credits` (`add-item`, `apply-quick-action`, `download/{id}`, `getbiils/{id}`, `delete-image`, `add-bill-item`, `apply-to-bill/{id}`, `create/{id}`, `apply-bill-credit/{id}`, resource `vendor-credits`)
+- Modules/Purchase/Routes/web.php:88-99 `purchase-inventory` (`download/{id}`, `layout`, `add-files`, `change-status`, `adjust-inventory`, `apply-quick-action`, `purchase-inventory/import*`, resource `purchase-inventory`) & `inventory-files`
+- Modules/Purchase/Routes/web.php:106-112 `purchase-settings` (resource + `update-prefix/{id}`), `delivery-order-settings` (`index`, `update/{id}`), `purchase-smtp-settings`
+- Modules/Purchase/Routes/web.php:115-117 `bills` (`send-bill/{billId}`, `download/{id}`, resource `bills`)
+- Modules/Purchase/Routes/web.php:120-126 `vendors` (`apply-quick-action`, `purchase-order-products`, `purchase-orders`, resource `vendors`) & `vendor-cateogory`
+- Modules/Purchase/Routes/web.php:129-135 `purchase-order` (`change-status/{id}`, `add-item`, `delete-image`, `send-order/{orderID}`, `download/{id}`, `vendor-currency`, resource `purchase-order`)
+- Modules/Purchase/Routes/web.php:138-147 `delivery-orders` & Phase-2 alias `grn` (`download/{id}`, `get-items`, `change-status/{id}`, resources `delivery-orders`, `grn`)
+- Modules/Purchase/Routes/web.php:150-167 `sales-shipments` & Phase-2 alias `sales-do` (`download/{id}`, `get-items`, `{id}/ship-form`, `{id}/confirm`, `{id}/ship`, `{id}/deliver`, `{id}/reverse`, `{id}/cancel`, resources `sales-shipments`, `sales-do`)
+- Modules/Purchase/Routes/web.php:170-182 `purchase-order-file`, `vendor-notes` (`ask-for-password/{id}`, `check-password`, `apply-quick-action`, `showVerified/{id}`), `reports` & `order-report`
 
 ### Controllers
 
@@ -118,13 +135,28 @@ Quản lý sản phẩm mua, vendor, purchase order, delivery/GRN, bill, vendor 
 
 ### Services
 
-- Modules/Purchase/Services/GrnService.php
+- Modules/Purchase/Services/GrnService.php — quản lý GRN/DeliveryOrder với các trạng thái `draft`, `inbound`, `received` (`received` hoặc `inbound_stock_applied` là immutable, chặn sửa/đổi ngược trạng thái).
 - Modules/Purchase/Services/InventoryImportRowProcessor.php
 - Modules/Purchase/Services/ProductionFgInventoryLedgerSync.php
 - Modules/Purchase/Services/ProductOpeningStockWarehouseSync.php
 - Modules/Purchase/Services/ProductSkuGenerator.php
-- Modules/Purchase/Services/SalesDoInvoiceGuardService.php
-- Modules/Purchase/Services/SalesDoService.php
+- Modules/Purchase/Services/SalesDoInvoiceGuardService.php — kiểm tra số lượng xuất hóa đơn trên Sales Order không vượt quá tổng số lượng đã giao (`shipped`/`delivered`) qua Sales DO.
+- Modules/Purchase/Services/SalesDoService.php — quản lý Sales DO/Shipment với các trạng thái `draft`, `confirmed`, `shipped`, `delivered`, `cancelled`; hỗ trợ `reverse()` đưa `shipped`/`delivered` về `confirmed` (hoàn tác outbound và giữ reservation); kiểm tra Production quality lock qua `config('production.phase2.enforce_quality_lock_sales_do')`.
+
+### Support
+
+- Modules/Purchase/Support/FlowPermission.php
+- Modules/Purchase/Support/GrnRuntime.php
+- Modules/Purchase/Support/SalesDoRuntime.php
+- Modules/Purchase/Support/SalesDoStatusBadge.php
+
+### Observers
+
+- CurrencyObserver, DeliveryOrderObserver, PaymentObserver, PurchaseBillObserver, PurchaseInventoryFileObserver, PurchaseInventoryObserver, PurchaseItemObserver, PurchaseOrderFileObserver, PurchaseOrderObserver, PurchaseProductObserver, PurchaseStockAdjustmentObserver, PurchaseVendorContactObserver, PurchaseVendorCreditObserver, PurchaseVendorItemObserver, PurchaseVendorNotesObserver, PurchaseVendorObserver, PurchaseVendorPaymentObserver, StockAdjustmentReasonObserver (`Modules/Purchase/Observers/`).
+
+### Console Commands (Cutover & Backfill)
+
+- `ActivateModuleCommand`, `BackfillProductionFgInventoryLedgerCommand`, `GrnMigrateDataCommand`, `GrnMigrateRollbackCommand`, `SalesDoMigrateDataCommand`, `SalesDoMigrateRollbackCommand`, `SalesDoMigrationRehearsalCommand`, `SalesDoReconciliationReportCommand`, `VerifyCutoverSchemaCommand` (`Modules/Purchase/Console/`).
 
 ### Views Snapshot
 

@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: devops
+tags: [docs, purchase, warehouse, devops, technical-guide]
+---
+
 # Sao lưu Cloud SQL — `craveva-staging-db` (Staging)
 
 **Mục đích:** ghi rõ _khi nào_ GCP tạo bản sao lưu, _giữ bao nhiêu bản_, và _bản cũ bị xóa / hết hiệu lực khi nào_ — để vận hành và khôi phục thống nhất với runbook.

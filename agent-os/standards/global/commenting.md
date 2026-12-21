@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, purchase, hr, ai, project-rules, project-rule]
+---
+
 ## Code commenting best practices
 
 - **Self-Documenting Code**: Write code that explains itself through clear structure and naming

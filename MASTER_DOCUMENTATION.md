@@ -1,3 +1,9 @@
+---
+type: documentation
+category: architecture
+tags: [purchase, warehouse, hr, crm, sales, ai]
+---
+
 ﻿# Craveva – Master Technical Documentation
 
 **Điểm vào doc toàn repo:** [`START_HERE.md`](START_HERE.md)
@@ -455,8 +461,7 @@ Laravel 10 không trực tiếp dùng hai package trên; chúng là dependency c
 | Resource                                                          | Description                                                                                    |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `scripts/generate_ai_context.php`                                 | Trình tạo AI context theo nhu cầu; output `ai-context/` không được commit.                      |
-| `docs/archive/README.md`                                          | Chỉ mục các audit đã hoàn thành và được lưu để truy vết.                                       |
-| `docs/FULL_SYSTEM_AUDIT_PROMPT.md`                                | Prompt audit read-only toàn hệ thống, ưu tiên database và fresh-install contract.              |
+| `FUNC_LOGIC/LEGACY_ARCHIVE.md`                                    | Lịch sử các tài liệu/archive đã dọn dẹp hoặc thay thế bởi SSOT.                                |
 | `FUNC_LOGIC/README.md`                                            | Logic & flow docs index (login, package/module commands, flows).                               |
 | `FUNC_LOGIC/MODULE_CORE_CLIENT.md`                                   | Business logic: add client (form + import), DB writes, role/permissions.                       |
 | `FUNC_LOGIC/MODULE_CORE_PRODUCT.md`                                  | Business logic: add product.                                                                   |

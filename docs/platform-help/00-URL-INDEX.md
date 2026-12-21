@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, ai, frontend, platform-help, help-doc]
+---
+
 # URL Index — Craveva ERP
 
 Index of main GET screens under `/account/`. Regenerate: `php docs/platform-help/scripts/build-url-index.php`.

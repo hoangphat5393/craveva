@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, warehouse, production, pricing, payroll]
+---
+
 # Craveva ERP — System overview (agent corpus)
 
 Self-contained summary for RAG/agents. Authenticated UI lives under **`/account/...`**.

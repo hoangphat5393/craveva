@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, purchase, warehouse, sales, ai, devops]
+---
+
 ﻿# Warehouse — Runbook vận hành & kế hoạch nâng cấp (WUP)
 
 ## Trạng thái rà soát (2026-04-30)

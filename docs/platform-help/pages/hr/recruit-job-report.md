@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, recruit, hr, crm, sales]
+---
+
 # Recruit Job Report
 
 URL: /account/recruit-job-report

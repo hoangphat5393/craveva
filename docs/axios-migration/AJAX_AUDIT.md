@@ -1,3 +1,9 @@
+---
+type: migration-guide
+category: architecture
+tags: [docs, purchase, crm, ai, einvoice, devops]
+---
+
 # Audit: `easyAjax`, AJAX liên quan & axios (`apiHttp`)
 
 **Repo:** `craveva-staging`  

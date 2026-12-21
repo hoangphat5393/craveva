@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [docs, crm, sales, ai, devops, frontend]
+---
+
 # Kế hoạch cải thiện hiệu năng màn Create Order (Local/Staging)
 
 ## 1) Bối cảnh hiện tại

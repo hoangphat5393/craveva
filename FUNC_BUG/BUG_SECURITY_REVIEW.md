@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: troubleshooting
+tags: [func-bug, purchase, hr, ai, einvoice, devops]
+---
+
 # Xác minh báo cáo Bug & Security (Hub) — trừ mục APP_DEBUG
 
 **Ngày:** 2026-05-16  

@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: integrations
+tags: [docs, purchase, performance, sales, ai, webhooks]
+---
+
 # AI order integration — REST API (`/api/integrations/orders`)
 
 **Vietnamese setup:** [`AI_ORDER_REST_SETUP.md`](./AI_ORDER_REST_SETUP.md)

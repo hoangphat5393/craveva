@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [docs, purchase, production, sales, ai, devops]
+---
+
 ﻿# Báo cáo tổng quan cơ sở dữ liệu — Hệ thống Craveva
 
 **Ngày lập:** 2026-03-24  

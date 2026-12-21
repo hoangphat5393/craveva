@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: maolin
+tags: [func-improve, purchase, sales, maolin, frontend, improvement-plan]
+---
+
 # Maolin / DigiWin — Order export template (future implementation note)
 
 **Status:** Spec captured from customer sample — **export not implemented yet**. Use this when building evening sync / bi-directional API file export (ERP → DigiWin).

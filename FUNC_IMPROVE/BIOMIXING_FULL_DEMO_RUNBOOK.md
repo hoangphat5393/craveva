@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: biomixing
+tags: [func-improve, purchase, warehouse, production, pricing, hr]
+---
+
 ﻿# Biomixing — Runbook demo đầy đủ trên Hub (kỹ thuật)
 
 | Thuộc tính     | Giá trị                                                                                                                                                                                      |

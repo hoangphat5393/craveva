@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: maolin
+tags: [maolin, purchase, sales, frontend, project-collateral]
+---
+
 # PROJECT MAOLIN — Order export sample
 
 **File:** `(Order Sample) 訂單寫入模板資料_260525.xlsx`

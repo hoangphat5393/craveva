@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [docs, purchase, warehouse, production, pricing, crm]
+---
+
 # Phạm vi vai trò — Fullstack ERP + B2B
 
 File này mô tả phạm vi công việc phù hợp với vai trò fullstack trong dự án ERP/B2B, dùng để phân biệt phần dev có thể xử lý trực tiếp và phần cần phối hợp thêm.

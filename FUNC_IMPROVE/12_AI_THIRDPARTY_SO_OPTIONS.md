@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, purchase, warehouse, sales, ai, webhooks]
+---
+
 # Tích hợp AI / bên thứ ba tạo Sales Order — phương án & câu hỏi API vs Webhook
 
 **Mục đích:** Gom quyết định kiến trúc (inbound webhook, REST API, queue, …) và trả lời: _có thể không dùng webhook mà dùng API để third-party AI gọi tạo SO không?_  

@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: pricing
+tags: [func-logic, pricing, purchase, crm, sales, ai]
+---
+
 ﻿# Pricing Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Chi tiết ưu tiên tính giá và cấu trúc nghiệp vụ xem tại [MODULE_PRICING_DEEP_DIVE.md](MODULE_PRICING_DEEP_DIVE.md).
 
 ## Module Metadata
 
@@ -15,9 +21,10 @@ Quản lý bảng giá khách hàng/sản phẩm, tier pricing và volume discou
 
 ## Main Business Flow Draft
 
-- Cấu hình customer/product pricing hoặc pricing tier.
-- Áp dụng volume discount nếu đủ điều kiện.
-- Luồng báo giá/order tham chiếu giá phù hợp theo khách hàng/sản phẩm.
+- **2-Stage Pricing Logic (`PricingService`):**
+  - **Stage 1 (Base Unit Price):** `ClientProductPricing` -> `CompanyCustomerPricing` / `CompanyCustomerProductPricing` -> `PricingTierItem` / `PricingTier` -> `Product.price`.
+  - **Stage 2 (`VolumeDiscountService`):** Áp dụng rule đầu tiên khớp điều kiện sau khi sắp xếp theo `minimum_quantity DESC, id ASC` (first-match rule, không phải max-discount).
+- Luồng báo giá/order tham chiếu giá phù hợp theo khách hàng/sản phẩm. Xem chi tiết tại [MODULE_PRICING_DEEP_DIVE.md](MODULE_PRICING_DEEP_DIVE.md).
 
 ## Code Evidence
 
@@ -49,6 +56,11 @@ Quản lý bảng giá khách hàng/sản phẩm, tier pricing và volume discou
 - Modules/Pricing/Routes/web.php:34 Route::post('client-pricing/change-status', [ClientPricingController::class, 'changeStatus'])->name('pricing.client_pricing.change_status');
 - Modules/Pricing/Routes/web.php:35 Route::get('client-pricing/create', [ClientPricingController::class, 'create'])->name('pricing.client_pricing.create');
 - Modules/Pricing/Routes/web.php:36 Route::post('client-pricing', [ClientPricingController::class, 'store'])->name('pricing.client_pricing.store');
+- Modules/Pricing/Routes/web.php:37-39 `client-pricing/{id}/edit`, `PUT client-pricing/{id}`, `DELETE client-pricing/{id}`
+- Modules/Pricing/Routes/web.php:41-48 `company-pricing/*` (`index`, `apply-quick-action`, `change-status`, `create`, `store`, `{id}/edit`, `PUT {id}`, `DELETE {id}`)
+- Modules/Pricing/Routes/web.php:50-52 `import/*` (`import`, `import/store`, `import/process`)
+- Modules/Pricing/Routes/web.php:54 `POST discount/calculate` -> `VolumeDiscountController::calculate`
+- Modules/Pricing/Routes/web.php:56-63 `volume-rules/*` (`apply-quick-action`, `change-status`, `index`, `create`, `store`, `{id}/edit`, `PUT {id}`, `DELETE {id}`)
 
 ### Controllers
 

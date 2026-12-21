@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [docs, names, purchase, crm, devops, security]
+---
+
 # Thư viện & Tên module (Craveva)
 
 Tài liệu lưu thư viện (Composer) và tên module dùng trong logic Package / Module.

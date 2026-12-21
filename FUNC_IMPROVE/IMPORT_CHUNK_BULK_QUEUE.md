@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, purchase, production, recruit, crm, ai]
+---
+
 ﻿# Import: Chunk 10 vs Bulk insert – Có cải thiện không?
 
 **Ngữ cảnh:** Client import chậm do mỗi dòng gọi `updateCustomFieldData` → nhiều query (findOrFail, select, insert/update) **cho từng custom field**. Product import không ghi custom field nên không bị phần này.

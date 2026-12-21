@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: platform-modules
+tags: [func-logic, subdomain, purchase, pricing, ai, security]
+---
+
 ﻿# Subdomain Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu source code thực tế trong `Modules/Subdomain/`.
 
 ## Module Metadata
 
@@ -11,43 +17,32 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Quản lý subdomain tenant và cấu hình subdomain.
+Quản lý định tuyến subdomain cho tenant, tra cứu workspace (`signin` / `forgot-company`), kiểm tra domain khả dụng, chặn `banned-subdomains` và gửi thông báo URL công ty.
 
 ## Main Business Flow Draft
 
-- Cấu hình subdomain.
-- Kiểm tra/đăng ký subdomain tenant.
-- Chặn hoặc xử lý banned subdomain nếu có.
+- **`SubdomainCheck` middleware**:
+  - Nếu truy cập ở domain chính (`main_application_subdomain` hoặc `getDomain()`) vào route `login`, tự động redirect sang `/signin` (`front.workspace`).
+  - Nếu truy cập bằng `Company->sub_domain` hợp lệ, cho phép các route `login`, `password.request`, `password.reset`, `logout` (và `front.signup.index` nếu module `Affiliate` đang bật); các route khác redirect về `login`.
+  - Nếu không khớp domain chính và không tìm thấy `Company`, hiển thị trang `companyNotFound`.
+- **Quên workspace / Thông báo URL**:
+  - `CompanyUrlEvent` được xử lý bởi `ForgotCompanyListener`, gửi `CompanyUrlNotification` tới các user có role `admin` thuộc `company_id`.
+- **Quản lý Banned Subdomains**:
+  - Super-admin quản lý danh sách subdomain bị cấm qua `/account/banned-subdomains` (`BannedSubdomainController`).
 
 ## Code Evidence
 
 ### Routes
 
-- Modules/Subdomain/Routes/api.php
+- Modules/Subdomain/Routes/api.php (trống — không có API route)
 - Modules/Subdomain/Routes/web.php
 
 ### Route Entry Points Snapshot
 
-- Modules/Subdomain/Routes/web.php:4 // Route::get('login', 'Auth\LoginController@showLoginForm')->name('login')->middleware('sub-domain-check');
-- Modules/Subdomain/Routes/web.php:5 // Route::get('email-verification/{code}', 'Auth\LoginController@getEmailVerification')->name('front.get-email-verification');
-- Modules/Subdomain/Routes/web.php:6 // Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
-- Modules/Subdomain/Routes/web.php:7 // Route::get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
-- Modules/Subdomain/Routes/web.php:11 // Route::get('/', 'HomeController@index')->name('home');
-- Modules/Subdomain/Routes/web.php:13 // Route::get('/contact', 'HomeController@contact')->name('contact');
-- Modules/Subdomain/Routes/web.php:14 // Route::post('/contact-us', 'HomeController@contactUs')->name('contact-us');
-- Modules/Subdomain/Routes/web.php:16 // Route::get('/feature', ['uses' => 'HomeController@feature'])->name('feature');
-- Modules/Subdomain/Routes/web.php:17 // Route::get('/pricing', ['uses' => 'HomeController@pricing'])->name('pricing');
-- Modules/Subdomain/Routes/web.php:19 // Route::resource('/signup', 'RegisterController', ['only' => ['index', 'store']]);
-- Modules/Subdomain/Routes/web.php:25 // Route::get('signin', 'SubdomainController@workspace')->name('front.workspace');
-- Modules/Subdomain/Routes/web.php:26 // Route::get('forgot-company', 'SubdomainController@forgotCompany')->name('front.forgot-company');
-- Modules/Subdomain/Routes/web.php:27 // Route::post('forgot-company', 'SubdomainController@submitForgotCompany')->name('front.submit-forgot-password');
-- Modules/Subdomain/Routes/web.php:28 // Route::get('super-admin-login', 'Auth\LoginController@showSuperAdminLogin')->name('front.super-admin-login');
-- Modules/Subdomain/Routes/web.php:32 // Route::get('push-notify-iframe', ['uses' => 'SubdomainController@iframe'])->name('push-notify-iframe');
-- Modules/Subdomain/Routes/web.php:46 Route::get('/', [FrontendController::class, 'index'])->name('front.home');
-- Modules/Subdomain/Routes/web.php:47 Route::get('/contact', [FrontendController::class, 'contact'])->name('front.contact');
-- Modules/Subdomain/Routes/web.php:48 Route::post('/contact-us', [FrontendController::class, 'contactUs'])->name('front.contact-us');
-- Modules/Subdomain/Routes/web.php:49 Route::get('/features', [FrontendController::class, 'feature'])->name('front.feature');
-- Modules/Subdomain/Routes/web.php:50 Route::get('/pricing', [FrontendController::class, 'pricing'])->name('front.pricing');
+- Modules/Subdomain/Routes/web.php:45-52 (`web`, `SubdomainCheck`, `DisableFrontend`): `/`, `/contact`, `/contact-us`, `/features`, `/pricing`, `POST check-domain` (`front.check-domain` -> `SubdomainController::checkDomain`).
+- Modules/Subdomain/Routes/web.php:55-59 (`web`, `SubdomainCheck`): Fortify `GET /login` (`login`), `GET /forgot-password` (`password.request`), `GET /reset-password/{token}` (`password.reset`).
+- Modules/Subdomain/Routes/web.php:61-68 (`SubdomainCheck`): `GET/POST /super-admin-login` (Fortify `AuthenticatedSessionController`), `GET/POST forgot-company` (`SubdomainController`), `GET signin` (`front.workspace` -> `SubdomainController::workspace`), `GET signup` (`front.signup.index` -> `CompanyRegisterController::index`).
+- Modules/Subdomain/Routes/web.php:70-75 (`auth`, `prefix => 'account'`): `GET/PUT banned-subdomains` & `DELETE banned-subdomains/{keyIndex}` (`BannedSubdomainController`), `POST notify/domain` (`notify.domain` -> `SubdomainController::notifyDomain`).
 
 ### Controllers
 
@@ -57,6 +52,14 @@ Quản lý subdomain tenant và cấu hình subdomain.
 ### Entities / Models
 
 - Modules/Subdomain/Entities/SubdomainSetting.php
+
+### Middleware, Events & Listeners
+
+- Modules/Subdomain/Http/Middleware/SubdomainCheck.php
+- Modules/Subdomain/Http/Middleware/CompanyNotFound.php
+- Modules/Subdomain/Events/CompanyUrlEvent.php
+- Modules/Subdomain/Listeners/ForgotCompanyListener.php
+- Modules/Subdomain/Notifications/CompanyUrlNotification.php
 
 ### Services
 

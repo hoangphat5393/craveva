@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: platform-modules
+tags: [func-logic, cybersecurity, purchase, crm, ai, security]
+---
+
 ﻿# CyberSecurity Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu source code thực tế trong `Modules/CyberSecurity/`.
 
 ## Module Metadata
 
@@ -11,13 +17,21 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Quản lý thiết lập bảo mật, blacklist IP/email và giới hạn đăng nhập.
+Quản lý thiết lập bảo mật, blacklist IP/email, giới hạn đăng nhập, single-session và chống spam đăng ký hàng loạt.
 
 ## Main Business Flow Draft
 
-- Cấu hình rule bảo mật.
-- Ghi nhận/kiểm tra blacklist IP hoặc email.
-- Áp dụng giới hạn login expiry theo setting.
+- **4 Middleware bảo vệ**:
+  - `BlackListIpMiddleware`: chặn 403 nếu IP request nằm trong `BlacklistIp`.
+  - `BlackListEmailMiddleware`: với user đã đăng nhập, chặn 403 nếu email hoặc domain email (`@domain`) nằm trong `BlacklistEmail`.
+  - `LoginExpiryMiddleware`: với user đã đăng nhập, kiểm tra `LoginExpiry` theo `user_id`; nếu `expiry_date->isPast()` thì logout và redirect về `login`.
+  - `CyberSecurityMiddleware`:
+    - **Auto-IP-blacklisting**: trên các POST `login`, `register`, `accept_invite`, `front.signup.store`, `front.client-register`, nếu có > 1 `User` đăng ký từ cùng `register_ip` trong 5 phút gần nhất thì tự động tạo `BlacklistIp` và trả 403.
+    - **Rate-limiting & Lockout**: kiểm tra `BlacklistEmail`, đếm `RateLimiter` (`cybersecurity:login` theo `max_retries`, `lockout_time`, `extended_lockout_time` và `cybersecurity:loginLockout` theo `max_lockouts`, `reset_retries`). Khi đạt ngưỡng `alert_after_lockouts`, dispatch `LockoutEmailEvent` -> `LockoutEmailListener` gửi `LockoutEmailNotification` tới `CyberSecurity->email`.
+    - **Single-session enforcement**: khi `auth()->check()` và `CyberSecurity->unique_session` bật (với `session.driver === 'database'`), xóa các session khác của cùng `user_id` trong bảng `sessions`.
+- **Event Listeners**:
+  - `LockoutEmailEvent` -> `LockoutEmailListener` (gửi email cảnh báo lockout).
+  - `UserLoginEvent` -> `DifferentIpListener` (xóa rate limiter `cybersecurity:login` và `cybersecurity:loginLockout` cho IP khi đăng nhập thành công).
 
 ## Code Evidence
 
@@ -46,6 +60,17 @@ Quản lý thiết lập bảo mật, blacklist IP/email và giới hạn đăng
 - Modules/CyberSecurity/Entities/CyberSecurity.php
 - Modules/CyberSecurity/Entities/CyberSecuritySetting.php
 - Modules/CyberSecurity/Entities/LoginExpiry.php
+
+### Middleware, Events, Listeners & Notifications
+
+- Modules/CyberSecurity/Http/Middleware/CyberSecurityMiddleware.php
+- Modules/CyberSecurity/Http/Middleware/BlackListIpMiddleware.php
+- Modules/CyberSecurity/Http/Middleware/BlackListEmailMiddleware.php
+- Modules/CyberSecurity/Http/Middleware/LoginExpiryMiddleware.php
+- Modules/CyberSecurity/Events/LockoutEmailEvent.php
+- Modules/CyberSecurity/Listeners/DifferentIpListener.php
+- Modules/CyberSecurity/Listeners/LockoutEmailListener.php
+- Modules/CyberSecurity/Notifications/LockoutEmailNotification.php
 
 ### Services
 

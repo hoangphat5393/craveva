@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: security
+tags: [docs, crm, sales, ai, einvoice, languagepack]
+---
+
 # Báo cáo hệ thống: Users/Clients DB + Login Flow
 
 **Ngày lập:** 2026-03-15  

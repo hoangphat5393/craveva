@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: hr
+tags: [func-logic, onboarding, purchase, hr, ai, module-spec]
+---
+
 ﻿# Onboarding Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21)
 
 ## Module Metadata
 
@@ -11,13 +17,17 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Quản lý onboarding task, cấu hình onboarding và task hoàn tất.
+Quản lý cả **Onboarding** và **Offboarding** task cho nhân viên, cấu hình quy trình và luồng nộp/duyệt task.
 
-## Main Business Flow Draft
+## Main Business Flow (Audited)
 
-- Cấu hình onboarding.
-- Tạo onboarding task.
-- Nhân viên hoàn tất task và hệ thống ghi nhận completed task.
+- **Onboarding & Offboarding**:
+  - Khởi tạo onboarding (`startOnboarding`) hoặc offboarding (`startOffboarding`, sử dụng `type = 'offboard'`).
+  - Hoàn tất toàn bộ yêu cầu: `completeAllRequest` (onboarding) và `completeAllOffboardingRequest` (offboarding, cập nhật `EmployeeDetails::offboard_completed`).
+- **Employee Submission & Admin Approval/Rejection**:
+  - Nhân viên nộp kết quả task qua `submitTask` (`submission_status`: `pending` -> `submitted`).
+  - Admin duyệt qua `approveTask` (`submission_status`: `approved`, `status`: `completed`) hoặc từ chối qua `rejectTask` (`submission_status`: `rejected`, `status`: `pending`).
+  - Có thể hủy task/request qua `cancelTask` / `cancelRequest`.
 
 ## Code Evidence
 
@@ -80,6 +90,12 @@ Quản lý onboarding task, cấu hình onboarding và task hoàn tất.
 - Modules/Onboarding/Resources/views/onboarding-settings/index.blade.php
 - Modules/Onboarding/Resources/views/sections/setting-sidebar.blade.php
 - Modules/Onboarding/Resources/views/start-onboarding.blade.php
+
+## Verified Statuses & Business Rules
+
+- **`OnboardingCompletedTask` `status`**: `pending`, `completed`.
+- **`OnboardingCompletedTask` `submission_status`**: `pending`, `submitted`, `approved`, `rejected`.
+- **Offboarding flow**: Dùng chung cấu trúc với `type = 'offboard'`; khởi tạo qua `startOffboarding`, hoàn tất toàn bộ qua `completeAllOffboardingRequest` và cập nhật cờ `EmployeeDetails::offboard_completed`.
 
 ## Business Rules To Confirm
 

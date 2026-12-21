@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [docs, purchase, warehouse, pricing, payroll, crm]
+---
+
 # API system reference
 
 Tai lieu nay la diem tham chieu chung cho API/REST va cac kieu du lieu cot loi cua he thong. Dung file nay khi can tra loi:

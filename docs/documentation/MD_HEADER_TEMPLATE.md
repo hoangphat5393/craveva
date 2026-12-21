@@ -1,8 +1,20 @@
+---
+type: template
+category: architecture
+tags: [docs, purchase, warehouse, crm, sales, ai]
+---
+
 ﻿# Markdown Header Template
 
-Use this header block at the top of every new functional documentation file.
+Use this header block at the top of every new functional documentation file (starting with the mandatory YAML Frontmatter for search indexing).
 
 ```md
+---
+type: <module-spec | business-logic | business-flow | improvement-plan | bug-report | test-matrix | technical-guide>
+category: <domain-category>
+tags: [tag-1, tag-2, tag-3]
+---
+
 # <DOCUMENT_TITLE>
 
 ## Metadata

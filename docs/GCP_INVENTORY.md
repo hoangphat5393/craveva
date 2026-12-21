@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: warehouse
+tags: [docs, purchase, warehouse, hr, ai, sms]
+---
+
 # GCP Infrastructure Inventory Summary
 
 **Generated at:** 2026-03-31  

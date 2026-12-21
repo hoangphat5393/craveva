@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, sales, ai, einvoice, devops, project-rules]
+---
+
 ## Database migration best practices
 
 - **Reversible Migrations**: Always implement rollback/down methods to enable safe migration reversals

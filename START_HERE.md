@@ -1,3 +1,9 @@
+---
+type: index
+category: architecture
+tags: [purchase, crm, ai, languagepack, biomixing, maolin]
+---
+
 # START HERE — Tài liệu Craveva ERP
 
 **Cửa vào chính** cho dev, PM và AI đọc doc trong repo. Một chủ đề = **một file living (SSOT)**; file khác chỉ **link**, không copy nội dung.

@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, warehouse, production, sales, ai]
+---
+
 # Glossary — ERP and Hub UI
 
 Use these terms consistently across `REFERENCE/ERP-SYSTEM-OVERVIEW.md`.

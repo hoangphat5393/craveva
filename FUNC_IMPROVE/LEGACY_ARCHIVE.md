@@ -1,3 +1,9 @@
+---
+type: index
+category: erp-business
+tags: [func-improve, purchase, production, sales, biomixing, erp-business]
+---
+
 ﻿# FUNC_IMPROVE — Legacy archive index (2026-05-27 pass 2)
 
 Các file dưới đây **đã xóa** khỏi repo vì hết vòng đời (plan/audit/prototype đã xong hoặc bị thay bằng living doc). **Không** khôi phục từ git trừ khi cần tra cứu lịch sử — dùng `git log -- <path>`.

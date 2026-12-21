@@ -1,3 +1,9 @@
+---
+type: index
+category: architecture
+tags: [docs, ai, frontend, architecture, index]
+---
+
 # Documentation Workflow
 
 Tài liệu trong thư mục này định nghĩa cách tổ chức và duy trì Markdown của dự án.

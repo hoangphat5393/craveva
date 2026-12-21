@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: hr
+tags: [func-logic, policy, purchase, hr, ai, einvoice]
+---
+
 ﻿# Policy Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21)
 
 ## Module Metadata
 
@@ -13,11 +19,12 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 Quản lý chính sách nội bộ, file đính kèm và xác nhận đã đọc của nhân viên.
 
-## Main Business Flow Draft
+## Main Business Flow (Audited)
 
-- Tạo policy và file liên quan.
-- Công bố policy cho nhân viên.
-- Ghi nhận employee acknowledgement.
+- Tạo `Policy` và file đính kèm (`PolicyFileController`), cấu hình đối tượng áp dụng (audience targeting) qua `department_id_json`, `designation_id_json`, `employment_type_json`, `gender`.
+- Công bố policy (`publishPolicy`) và gửi nhắc nhở (`sendRemainder()`).
+- Nhân viên xác nhận (`policyAcknowledge`) hoặc ký số (`policySign` / `policySignStore`); hệ thống ghép chữ ký/tài liệu PDF qua `PDFMerger` và cho phép tải xuống (`download`, `downloadFile`).
+- Lưu trữ/khôi phục/xóa vĩnh viễn qua SoftDelete (`archive`, `archiveRestore`, `archiveDestroy`).
 
 ## Code Evidence
 
@@ -31,8 +38,8 @@ Quản lý chính sách nội bộ, file đính kèm và xác nhận đã đọc
 - Modules/Policy/Routes/api.php:18 Route::get('policycentre', fn (Request $request) => $request->user())->name('policycentre');
 - Modules/Policy/Routes/web.php:20 Route::get('policy-file/download/{id}', [PolicyFileController::class, 'download'])->name('policy-file.download');
 - Modules/Policy/Routes/web.php:21 Route::resource('policy-file', PolicyFileController::class);
-- Modules/Policy/Routes/web.php:23 Route::post('policy/send-reminder/{id}', [PolicyController::class, 'sendRemainder'])->name('policy.send_remainder');
-- Modules/Policy/Routes/web.php:24 Route::post('policy/publish-pilocy/{id}', [PolicyController::class, 'publishPolicy'])->name('policy.publish');
+- Modules/Policy/Routes/web.php:23 Route::post('policy/send-reminder/{id}', [PolicyController::class, 'sendRemainder'])->name('policy.send_remainder'); *(lưu ý typo tên method `sendRemainder`)*
+- Modules/Policy/Routes/web.php:24 Route::post('policy/publish-pilocy/{id}', [PolicyController::class, 'publishPolicy'])->name('policy.publish'); *(lưu ý typo URL `publish-pilocy`)*
 - Modules/Policy/Routes/web.php:25 Route::post('policy/archive-delete/{id}', [PolicyController::class, 'archiveDestroy'])->name('policy.archive_delete');
 - Modules/Policy/Routes/web.php:26 Route::post('policy/archive-restore/{id}', [PolicyController::class, 'archiveRestore'])->name('policy.archive_restore');
 - Modules/Policy/Routes/web.php:27 Route::get('policy/archive', [PolicyController::class, 'archive'])->name('policy.archive');
@@ -78,6 +85,13 @@ Quản lý chính sách nội bộ, file đính kèm và xác nhận đã đọc
 - Modules/Policy/Resources/views/policy/pdf/policy-sign.blade.php
 - Modules/Policy/Resources/views/policy/show.blade.php
 - Modules/Policy/Resources/views/sections/sidebar.blade.php
+
+## Verified Features & Known Typos
+
+- **SoftDelete archiving**: `archive`, `archiveRestore`, `archiveDestroy`.
+- **Audience targeting**: `department_id_json`, `designation_id_json`, `employment_type_json`, `gender`.
+- **Digital signature & PDF**: Nhân viên ký qua `policySign` / `policySignStore` và ghép file PDF bằng `PDFMerger`.
+- **Route/Method typos**: URL `publish-pilocy/{id}` và tên method `sendRemainder()` trong `PolicyController`.
 
 ## Business Rules To Confirm
 

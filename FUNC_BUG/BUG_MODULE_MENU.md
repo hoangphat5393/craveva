@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: troubleshooting
+tags: [func-bug, menu, pricing, devops, frontend, troubleshooting]
+---
+
 # Module bật nhưng không hiện menu / tính năng
 
 **Mã liên quan:** `MOD-CACHE-001`, `MOD-AFF-002`, `MOD-DEVTOOLS-001`, `MOD-PRICING-001`  

@@ -1,3 +1,9 @@
+---
+type: index
+category: architecture
+tags: [purchase, hr, ai, devops, architecture, index]
+---
+
 # Active consolidated migrations
 
 This directory contains the 2026-07-01 consolidated baseline:

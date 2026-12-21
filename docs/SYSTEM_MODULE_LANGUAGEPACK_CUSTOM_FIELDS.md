@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: integrations
+tags: [docs, languagepack, crm, ai, devops, security]
+---
+
 # Flow: Package (nwidart), LanguagePack & Custom fields (multi-tenant)
 
 Tài liệu gộp: **lệnh bật module / gói**, **LanguagePack**, **custom fields theo company**, và **audit**.  

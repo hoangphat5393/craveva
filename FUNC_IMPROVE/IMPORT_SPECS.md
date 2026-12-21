@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, purchase, warehouse, pricing, crm, sales]
+---
+
 # Import — Đặc tả map cột (Maolin / Craveva)
 
 > **Gộp (2026-05-12):** trước đây tách `IMPORT_PRODUCT.md`, `IMPORT_CLIENT.md`, `IMPORT_INVENTORY.md`, `IMPORT_SALE_ORDER.md`, `IMPORT_QUOTATION.md`. Mục lục theo domain; anchor GitHub-style: `#5-báo-giá-quotation--estimates`.

@@ -1,5 +1,12 @@
+---
+type: index
+category: erp-business
+tags: [func-logic, index, purchase, payroll, performance, onboarding]
+---
+
 ﻿# Business Logic Module Index
 
+Status: Audited (2026-12-21).
 Generated: 2026-07-04
 
 | Module | Alias | File | Purpose Draft |
@@ -30,6 +37,14 @@ Generated: 2026-07-04
 | Warehouse | warehouse | [MODULE_WAREHOUSE.md](MODULE_WAREHOUSE.md) | Quản lý warehouse, stock, batch, movement, transfer, reservation và flow setting theo công ty. |
 | Webhooks | webhooks | [MODULE_WEBHOOKS.md](MODULE_WEBHOOKS.md) | Quản lý webhook setting, request và log tích hợp ngoài. |
 | Zoom | zoom | [MODULE_ZOOM.md](MODULE_ZOOM.md) | Quản lý meeting Zoom, category, note, webhook và notification setting. |
+
+## Core App Features (Non-Module)
+
+| Feature | File / Entry Points | Purpose |
+| --- | --- | --- |
+| Core Client | [MODULE_CORE_CLIENT.md](MODULE_CORE_CLIENT.md) | Tạo/import client, custom field, duplicate `client_code`. |
+| Core Product | [MODULE_CORE_PRODUCT.md](MODULE_CORE_PRODUCT.md) | Tạo/import product, loại hàng, SKU, custom field. |
+| Craveva AI Chatbot | `App\Ai\Agents\CravevaAdvisorAgent` (`gemini-3.5-flash`), `App\Http\Controllers\AiChatController` (`POST ai-chat`, `POST ai-chat/reset`), `App\Http\Controllers\AiWorkspaceController`, `App\Http\Controllers\CravevaAiSettingController`, `resources/views/components/ai-chat-widget.blade.php` | Trợ lý AI nội bộ hỗ trợ thao tác ERP, workspace AI và cấu hình Craveva AI. |
 
 ## Notes
 

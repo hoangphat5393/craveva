@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, warehouse, production, pricing, crm]
+---
+
 # Business flows summary (in-corpus)
 
 Condensed from ERP domain logic for agent answers without external docs.

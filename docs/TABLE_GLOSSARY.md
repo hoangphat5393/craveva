@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [docs, production, recruit, ai, devops, security]
+---
+
 # TABLE GLOSSARY — Craveva ERP Staging
 
 > **Database**: `craveva_staging`

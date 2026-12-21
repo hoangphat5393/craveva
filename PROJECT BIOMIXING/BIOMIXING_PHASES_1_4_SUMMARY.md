@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: biomixing
+tags: [biomixing, purchase, production, crm, sales, ai]
+---
+
 ﻿# Biomixing — Tóm tắt Phase 1 → 4 (quy trình ngắn)
 
 **Mục đích:** một trang nhớ “bản đồ” nghiệp vụ — không đi sâu kỹ thuật hay từng màn hình Hub.

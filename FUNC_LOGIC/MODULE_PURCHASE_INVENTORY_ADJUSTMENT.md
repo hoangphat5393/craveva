@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: warehouse
+tags: [func-logic, purchase, warehouse, frontend, module-spec]
+---
+
 ﻿# Luồng nghiệp vụ: Thêm dữ liệu Inventory (Purchase Inventory Adjustment)
 
 **Phạm vi:** Tạo phiếu điều chỉnh tồn kho qua **form UI** (PurchaseInventoryController::store). Mỗi lần thêm = 1 “inventory” (header) + N dòng sản phẩm (stock adjustments). Tài liệu mô tả các bảng được ghi và quan hệ 1-n.

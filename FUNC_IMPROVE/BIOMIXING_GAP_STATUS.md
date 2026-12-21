@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: biomixing
+tags: [func-improve, purchase, warehouse, production, pricing, crm]
+---
+
 ﻿# Biomixing — trạng thái Phase 1 & 2 (đối chiếu code)
 
 **Cập nhật:** 2026-06-16

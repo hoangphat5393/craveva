@@ -1,3 +1,9 @@
+---
+type: index
+category: erp-business
+tags: [func-improve, purchase, production, crm, ai, biomixing]
+---
+
 ﻿# FUNC_IMPROVE Index
 
 **Điểm vào doc toàn repo:** [`../START_HERE.md`](../START_HERE.md)

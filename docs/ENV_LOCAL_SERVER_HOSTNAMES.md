@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: devops
+tags: [docs, purchase, warehouse, production, sales, ai]
+---
+
 # Phân biệt môi trường: local (`.test`) vs server thật
 
 **Mục đích:** Tránh nhầm lẫn khi đọc URL, log, hoặc mô tả bug — đặc biệt cho AI / người mới vào repo.

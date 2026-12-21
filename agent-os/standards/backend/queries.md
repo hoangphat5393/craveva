@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, purchase, performance, sales, ai, project-rules]
+---
+
 ## Database query best practices
 
 - **Prevent SQL Injection**: Always use parameterized queries or ORM methods; never interpolate user input into SQL strings

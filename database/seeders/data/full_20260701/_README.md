@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [purchase, production, devops, security, architecture, technical-guide]
+---
+
 # Consolidated reference data: full
 
 Generated from a clean migration replay followed by the production installer

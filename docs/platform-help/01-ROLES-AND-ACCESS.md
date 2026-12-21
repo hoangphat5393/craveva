@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, hr, crm, sales, ai, security]
+---
+
 # Roles and access (Craveva ERP)
 
 Applies to all docs in `pages/`. Base URL after login: **`/account/...`**.

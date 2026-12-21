@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: platform-modules
+tags: [func-logic, asset, purchase, ai, security, platform-modules]
+---
+
 ﻿# Asset Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu source code thực tế trong `Modules/Asset/`.
 
 ## Module Metadata
 
@@ -11,28 +17,29 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Quản lý tài sản, loại tài sản, lịch sử bàn giao/thu hồi và cấu hình tài sản.
+Quản lý tài sản, loại tài sản, lịch sử bàn giao/thu hồi (`lent` <-> `available`) và cấu hình tài sản.
 
 ## Main Business Flow Draft
 
-- Tạo loại tài sản và tài sản.
-- Gán/bàn giao tài sản cho người dùng hoặc bộ phận.
-- Theo dõi lịch sử asset và cập nhật trạng thái.
+- Tạo loại tài sản (`AssetType`) và tài sản (`Asset`).
+- Bàn giao tài sản (`AssetHistoryController::store`): tạo bản ghi `AssetHistory` (ghi nhận `user_id`, `lender_id`, `date_given`, `return_date`, `notes`) và chuyển `Asset->status = 'lent'`.
+- Thu hồi tài sản (`AssetHistoryController::returnAsset` / `update`): khi có `date_of_return`, cập nhật `AssetHistory->date_of_return`, `returner_id` và chuyển `Asset->status = 'available'`.
+- Các trạng thái tài sản định nghĩa trong `Asset::STATUSES`: `lent`, `available`, `non-functional`, `lost`, `damaged`, `under-maintenance`.
 
 ## Code Evidence
 
 ### Routes
 
-- Modules/Asset/Routes/api.php
-- Modules/Asset/Routes/web.php
+- Modules/Asset/Routes/api.php (trống — không có API route)
+- Modules/Asset/Routes/web.php (nhóm `middleware => 'auth'`, `prefix => 'account'`)
 
 ### Route Entry Points Snapshot
 
-- Modules/Asset/Routes/web.php:21 Route::resource('assets', AssetController::class);
-- Modules/Asset/Routes/web.php:25 Route::get('/asset/{asset}/history/return/{history}', [AssetHistoryController::class, 'returnAsset'])->name('assets.return');
-- Modules/Asset/Routes/web.php:26 Route::resource('/asset/{asset}/history', AssetHistoryController::class)->names([
-- Modules/Asset/Routes/web.php:34 Route::resource('asset-type', AssetTypeController::class);
-- Modules/Asset/Routes/web.php:37 Route::resource('/asset-setting', AssetSettingController::class);
+- Modules/Asset/Routes/web.php:21 Route::resource('assets', AssetController::class) -> `/account/assets`
+- Modules/Asset/Routes/web.php:25 Route::get('/asset/{asset}/history/return/{history}', [AssetHistoryController::class, 'returnAsset'])->name('assets.return') -> `/account/assets/asset/{asset}/history/return/{history}`
+- Modules/Asset/Routes/web.php:26 Route::resource('/asset/{asset}/history', AssetHistoryController::class) -> `/account/assets/asset/{asset}/history`
+- Modules/Asset/Routes/web.php:34 Route::resource('asset-type', AssetTypeController::class) -> `/account/assets/asset-type`
+- Modules/Asset/Routes/web.php:37 Route::resource('/asset-setting', AssetSettingController::class) -> `/account/asset-setting`
 
 ### Controllers
 

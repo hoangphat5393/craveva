@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, hr, crm, sales, ai]
+---
+
 # Timelog Calendar
 
 URL: /account/timelogs/timelog-calendar

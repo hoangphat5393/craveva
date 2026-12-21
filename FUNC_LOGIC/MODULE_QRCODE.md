@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: platform-modules
+tags: [func-logic, qrcode, purchase, ai, sms, zoom]
+---
+
 ﻿# QRCode Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu source code thực tế trong `Modules/QRCode/`.
 
 ## Module Metadata
 
@@ -11,20 +17,21 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Quản lý QR code data và cấu hình QR.
+Tạo, chỉnh sửa, xem trước và tải xuống QR code theo nhiều định dạng và loại dữ liệu trong khu vực quản trị.
 
 ## Main Business Flow Draft
 
-- Tạo QR code data.
-- Cấu hình QR code setting.
-- Public/scan flow dùng dữ liệu QR đã tạo.
+- Tất cả routes đều nằm trong nhóm `middleware => 'auth'`, `prefix => 'account'` (không có public scan endpoint hay API route).
+- Hỗ trợ 13 loại QR (`Modules\QRCode\Enums\Type`): `email`, `event`, `geo`, `paypal`, `skype`, `sms`, `tel`, `text`, `upi`, `url`, `whatsapp`, `wifi`, `zoom`.
+- Hỗ trợ 6 định dạng tải xuống (`Modules\QRCode\Enums\Format`): `svg`, `png`, `gif`, `webp`, `pdf`, `eps`.
+- `Route::resource('qrcode', QRCodeController::class)->except(['update'])`: `QRCodeController::store()` xử lý cả tạo mới và cập nhật thông qua `QrCodeData::findOrNew($request->qrId)` (kiểm tra quyền `edit_qrcode` nếu có `qrId`, hoặc `add_qrcode` nếu tạo mới), đồng thời hỗ trợ upload/xóa logo và trả về SVG data URI.
 
 ## Code Evidence
 
 ### Routes
 
-- Modules/QRCode/Routes/api.php
-- Modules/QRCode/Routes/web.php
+- Modules/QRCode/Routes/api.php (trống — không có API route)
+- Modules/QRCode/Routes/web.php (nhóm `middleware => 'auth'`, `prefix => 'account'`)
 
 ### Route Entry Points Snapshot
 
@@ -41,6 +48,11 @@ Quản lý QR code data và cấu hình QR.
 
 - Modules/QRCode/Entities/QrCodeData.php
 - Modules/QRCode/Entities/QRCodeSetting.php
+
+### Enums
+
+- Modules/QRCode/Enums/Type.php (13 cases: `email`, `event`, `geo`, `paypal`, `skype`, `sms`, `tel`, `text`, `upi`, `url`, `whatsapp`, `wifi`, `zoom`)
+- Modules/QRCode/Enums/Format.php (6 cases: `svg`, `png`, `gif`, `webp`, `pdf`, `eps`)
 
 ### Services
 

@@ -1,3 +1,9 @@
+---
+type: test-matrix
+category: warehouse
+tags: [func-logic, purchase, warehouse, production, sales, ai]
+---
+
 ﻿# Checklist nghiệm thu (UAT) — Mua · Bán · Kho (End-to-End)
 
 **Mục đích:** Một chỗ cho QA/PM nghiệm thu luồng ERP (procurement, sales, đa kho, trả hàng) và module Warehouse.  

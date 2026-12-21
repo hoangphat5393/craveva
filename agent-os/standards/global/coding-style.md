@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, purchase, hr, ai, frontend, project-rules]
+---
+
 ## Coding style best practices
 
 - **Consistent Naming Conventions**: Establish and follow naming conventions for variables, functions, classes, and files across the codebase

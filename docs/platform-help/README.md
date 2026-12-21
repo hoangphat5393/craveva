@@ -1,3 +1,9 @@
+---
+type: index
+category: platform-help
+tags: [docs, purchase, warehouse, sales, ai, security]
+---
+
 # Platform Help — Craveva ERP (closed English corpus)
 
 **Self-contained knowledge base** for agents, chatbot, and help desk. Everything needed to explain the ERP UI is under this folder in **English**.

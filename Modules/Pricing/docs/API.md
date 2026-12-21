@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: architecture
+tags: [laravel-module, pricing, purchase, crm, security, frontend]
+---
+
 # Contract Pricing API Documentation
 
 ## Endpoints

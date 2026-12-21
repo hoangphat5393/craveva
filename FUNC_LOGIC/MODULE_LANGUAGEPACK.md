@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: integrations
+tags: [func-logic, languagepack, purchase, ai, webhooks, einvoice]
+---
+
 ﻿# LanguagePack Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu với source code thực tế trong `Modules/LanguagePack/`.
 
 ## Module Metadata
 
@@ -13,11 +19,12 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 Quản lý gói ngôn ngữ, bản dịch module và thiết lập language pack.
 
-## Main Business Flow Draft
+## Main Business Flow (Verified)
 
-- Cấu hình language pack.
-- Quản lý file dịch app/module.
-- Áp dụng bản dịch cho UI và module.
+- Cấu hình và quản lý gói ngôn ngữ (`LanguagePackSetting`) gắn trực tiếp vào UI cài đặt ngôn ngữ của core app (`LanguagePackController` không có trang `index` độc lập, chỉ cung cấp 3 POST endpoints: `publishAll`, `publish`, `syncKeys`).
+- Hỗ trợ đồng bộ và publish bản dịch qua 2 Artisan commands:
+  - `PublishTranslationCommand` (`languagepack:publish-translation`)
+  - `SyncKeysCommand` (`languagepack:sync-keys`)
 
 ## Code Evidence
 
@@ -34,7 +41,12 @@ Quản lý gói ngôn ngữ, bản dịch module và thiết lập language pack
 
 ### Controllers
 
-- Modules/LanguagePack/Http/Controllers/LanguagePackController.php
+- Modules/LanguagePack/Http/Controllers/LanguagePackController.php (chỉ gồm 3 POST endpoints `publishAll`, `publish`, `syncKeys`, nhúng vào core language settings UI; không có `index` page riêng)
+
+### Artisan Commands
+
+- `PublishTranslationCommand` (`languagepack:publish-translation`)
+- `SyncKeysCommand` (`languagepack:sync-keys`)
 
 ### Entities / Models
 

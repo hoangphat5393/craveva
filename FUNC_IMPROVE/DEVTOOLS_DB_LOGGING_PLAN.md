@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, performance, ai, frontend, erp-business, improvement-plan]
+---
+
 # KẾ HOẠCH PHÁT TRIỂN TÍNH NĂNG LOGGING CHI TIẾT CHO MODULE DEVELOPERTOOLS
 
 **Dự án:** Craveva ERP - DeveloperTools Module

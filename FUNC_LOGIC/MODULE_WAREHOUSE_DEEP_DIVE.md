@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: warehouse
+tags: [func-logic, warehouse, purchase, production, sales, ai]
+---
+
 ﻿# Warehouse — Luồng nghiệp vụ & giải thích (tiếng Việt)
 
 **Cập nhật:** 2026-03-28  

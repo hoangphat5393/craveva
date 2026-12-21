@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, biometric, hr, crm, sales]
+---
+
 # Attendances
 
 URL: /account/attendances

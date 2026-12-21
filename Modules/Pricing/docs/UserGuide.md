@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: architecture
+tags: [laravel-module, pricing, purchase, crm, ai, frontend]
+---
+
 # Contract Pricing User Guide
 
 ## Overview

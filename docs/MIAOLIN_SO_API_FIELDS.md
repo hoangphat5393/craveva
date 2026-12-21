@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: maolin
+tags: [docs, purchase, warehouse, crm, sales, ai]
+---
+
 ﻿# Miaolin — Sales Order API: database fields
 
 **Mapping:** Header = `orders` (`App\Models\Order`); lines = `order_items` (`App\Models\OrderItems`).  

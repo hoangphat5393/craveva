@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: pricing
+tags: [func-improve, dev, purchase, pricing, crm, security]
+---
+
 ﻿# Pricing Module — Actionable Development Tasks
 
 ## Trạng thái rà soát (2026-06-14)

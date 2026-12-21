@@ -1,3 +1,9 @@
+---
+type: index
+category: erp-business
+tags: [func-logic, purchase, warehouse, production, pricing, crm]
+---
+
 ﻿# FUNC_LOGIC — logic nghiệp vụ & lưu ý vận hành
 
 **Điểm vào doc toàn repo:** [`../START_HERE.md`](../START_HERE.md)

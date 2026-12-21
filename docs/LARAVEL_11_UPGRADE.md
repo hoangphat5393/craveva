@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: devops
+tags: [docs, purchase, ai, einvoice, devops, frontend]
+---
+
 # Hướng dẫn nâng cấp Laravel 10 → 11 (thực tế)
 
 Tài liệu này tập trung vào **thay đổi gây vỡ** và **việc cần làm cụ thể**, không lặp lại toàn bộ changelog chính thức.

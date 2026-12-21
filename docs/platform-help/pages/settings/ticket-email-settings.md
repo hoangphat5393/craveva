@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, hr, crm, sales, ai]
+---
+
 # Ticket Email Settings
 
 URL: /account/settings/ticket-email-settings

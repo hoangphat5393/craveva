@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: biomixing
+tags: [biomixing, warehouse, production, pricing, hr, crm]
+---
+
 ﻿# Biomixing ERP Demo Script: "From Order to Delivery" (ERP + AI Split View)
 
 **Client:** Biomixing (Agri-tech/Biotech)

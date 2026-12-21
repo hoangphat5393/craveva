@@ -1,3 +1,9 @@
+---
+type: business-flow
+category: platform-help
+tags: [docs, purchase, warehouse, hr, ai, security]
+---
+
 # Flow: Modules, roles, and permissions
 
 ## URLs

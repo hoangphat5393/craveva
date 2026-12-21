@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: platform-modules
+tags: [func-logic, affiliate, purchase, sales, ai, einvoice]
+---
+
 ﻿# Affiliate Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu source code thực tế trong `Modules/Affiliate/`.
 
 ## Module Metadata
 
@@ -11,13 +17,15 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Quản lý affiliate, referral và payout hoa hồng.
+Quản lý affiliate, referral, tính hoa hồng theo cấu hình (khi đăng ký hoặc khi thanh toán hóa đơn) và payout hoa hồng có trừ số dư.
 
 ## Main Business Flow Draft
 
-- Admin cấu hình affiliate setting.
-- Affiliate/referral được ghi nhận.
-- Payout được tạo và theo dõi trạng thái thanh toán.
+- Admin cấu hình `AffiliateSetting` (`commission_enabled`, `payout_type`, `commission_type`, `commission_cap`, `payout_time`).
+- **Referral session**: Public route `GET /affiliates/{referral}` (`AffiliatePublicController::redirectReferral`) lưu `referralCode` vào session, kiểm tra `Affiliate` có `status = Status::Active` và redirect tới `front.signup.index`.
+- **Signup commission**: Khi tạo company mới (`NewCompanyCreatedEvent`), `CompanyCreatedListener` kiểm tra `session('referralCode')`, tạo `Referral`, và nếu `commission_enabled === YesNo::Yes`, `payout_type === PayoutType::OnSignUp`, `commission_type === CommissionType::Fixed` thì cộng `commission_cap` vào `Affiliate->balance` và `Referral->commissions`, rồi xóa `referralCode` khỏi session.
+- **Invoice commission**: `GlobalInvoiceObserver` (`created` & `updated`) xử lý khi `GlobalInvoice->status === 'active'` và gói không miễn phí (`!$invoice->package->is_free`), với điều kiện `commission_enabled === YesNo::Yes` và `payout_type === PayoutType::AfterSignUp`. Hoa hồng tính theo `Fixed` (`commission_cap`) hoặc `Percent` (`invoice->total * commission_cap / 100`), áp dụng `PayoutTime::OneTime` (chỉ tính ở invoice thứ 2 của company) hoặc `PayoutTime::EveryTime` (mọi invoice), cộng vào `Affiliate->balance` và `Referral->commissions`.
+- **Payout lifecycle**: `PayoutController::store()` tạo `Payout` trạng thái `PaymentStatus::Pending` (chặn nếu đã có payout `Pending` trước đó). Khi `PayoutController::changeStatus()` chuyển sang `PaymentStatus::Paid`, hệ thống kiểm tra `affiliate->balance >= amount_requested`, trừ `amount_requested` khỏi `affiliate->balance` và lưu `paid_at`, `transaction_id`, `memo`.
 
 ## Code Evidence
 
@@ -57,6 +65,12 @@ Quản lý affiliate, referral và payout hoa hồng.
 - Modules/Affiliate/Entities/Payout.php
 - Modules/Affiliate/Entities/Referral.php
 - Modules/Affiliate/Entities/User.php
+
+### Enums, Listeners & Observers
+
+- Enums: `Status` (`active`/`inactive`), `PaymentStatus` (`paid`/`pending`/`canceled`), `PayoutMethod` (`bank account`/`cash`/`paypal`/`stripe`/`other`), `CommissionType` (`fixed`/`percent`), `PayoutType` (`on signup`/`after signup`), `PayoutTime` (`one time`/`every time`), `YesNo` (`yes`/`no`).
+- Modules/Affiliate/Listeners/CompanyCreatedListener.php
+- Modules/Affiliate/Observers/GlobalInvoiceObserver.php
 
 ### Services
 

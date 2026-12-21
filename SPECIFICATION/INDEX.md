@@ -1,3 +1,9 @@
+---
+type: index
+category: architecture
+tags: [specification, devops, architecture, index]
+---
+
 # SPECIFICATION — Index
 
 Tài liệu đặc tả, audit luồng, và snapshot hạ tầng (không thay cho `docs/` runbook).

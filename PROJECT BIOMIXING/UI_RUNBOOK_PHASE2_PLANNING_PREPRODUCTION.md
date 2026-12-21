@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: biomixing
+tags: [biomixing, warehouse, production, sales, ai, devops]
+---
+
 ﻿# Hướng dẫn thao tác UI — Phase 2 (Lập kế hoạch & Tiền sản xuất sau Sales Order)
 
 **Phạm vi nghiệp vụ (Biomixing):** sau khi đã có **Sales Order** — lập kế hoạch sản xuất/giao hàng, kiểm BOM & tồn, mua bổ sung nếu thiếu, nhận nguyên liệu, tạo công việc (task), chuẩn bị nhãn/lô — khớp `PHASE2_PLANNING_PREPRODUCTION.mmd` và subgraph **P2** trong `PHASE1_TO_3_END_TO_END_FLOW.mmd`.

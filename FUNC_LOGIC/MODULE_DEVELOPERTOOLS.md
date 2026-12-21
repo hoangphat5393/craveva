@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: platform-modules
+tags: [func-logic, developertools, purchase, hr, ai, webhooks]
+---
+
 ﻿# DeveloperTools Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu source code thực tế trong `Modules/DeveloperTools/`.
 
 ## Module Metadata
 
@@ -11,13 +17,17 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Công cụ nội bộ để theo dõi file, dependency, mapping user DB, credential và log truy cập DB.
+Công cụ nội bộ cấp phát gateway DB credential cô lập theo tenant (qua MySQL database + scoped views), quét/export codemap (`funcnews`) và ghi log truy cập DB.
 
 ## Main Business Flow Draft
 
-- Khai báo credential/chính sách truy cập.
-- Quét hoặc lưu file/dependency.
-- Ghi log truy cập DB để audit.
+- **Access gating**: Mọi action trong `DeveloperToolsController` kiểm tra `user_can_access_developertools_module()` (yêu cầu user đăng nhập, có `company` context, package còn hiệu lực có module `developertools`, `ModuleSetting` active & `is_allowed = 1`, và user có role admin hoặc quyền `manage_module_setting`).
+- **Gateway DB Credential Provisioning (`DbAccessPolicy` + `DeveloperToolsController`)**:
+  - `previewTables()`: dùng `DbAccessPolicy` truy vấn `information_schema.TABLES` để lọc danh sách bảng hợp lệ theo module được chọn (áp dụng `deny_tables`, `exclude_tables`, `exclude_table_patterns`, `sensitive_tables`).
+  - `store()`: tạo gateway database riêng (`CREATE DATABASE IF NOT EXISTS`), kiểm tra `information_schema.COLUMNS` để tạo `VIEW` cho từng bảng được phép (lọc theo `company_id = company->id`, `global_tables`, hoặc `join_views`), tạo MySQL user (`CREATE USER ...` + `GRANT ALL PRIVILEGES ON gatewayDb.*`), lưu `DbUserMapping`, `DeveloperToolsCredential`, và ghi `DbAccessLog` (`success`/`failed`). Mật khẩu DB mới chỉ flash 1 lần vào session.
+  - `destroy()`: chạy `DROP USER IF EXISTS`, xóa `DbUserMapping` và `DeveloperToolsCredential`.
+- **CodeMap & `funcnews` alias (`FileScanner`)**:
+  - Route `/account/funcnews` và `/account/funcnews/export` là alias của `developertools/codemap/view` (`codeMap`) và `developertools/codemap/export` (`exportCodeMap`), sử dụng `FileScanner` để quét và lưu `FileRecord` / `FileDependency`.
 
 ## Code Evidence
 

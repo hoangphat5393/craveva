@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: purchase
+tags: [func-logic, purchase, warehouse, sales, devops, module-spec]
+---
+
 ﻿# Trả hàng mua (Vendor Credit) và tồn kho
 
 **Vị trí trong quy trình tổng:** [`MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md`](MODULE_PURCHASE_SALES_WAREHOUSE_FLOW.md) §2.4.

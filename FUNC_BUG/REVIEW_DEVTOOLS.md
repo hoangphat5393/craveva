@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: troubleshooting
+tags: [func-bug, purchase, hr, ai, devops, security]
+---
+
 # Developer Tools Module – Kiểm tra toàn bộ
 
 ## 1. Tổng quan

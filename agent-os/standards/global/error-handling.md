@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, purchase, ai, sms, frontend, project-rules]
+---
+
 ## Error handling best practices
 
 - **User-Friendly Messages**: Provide clear, actionable error messages to users without exposing technical details or security information

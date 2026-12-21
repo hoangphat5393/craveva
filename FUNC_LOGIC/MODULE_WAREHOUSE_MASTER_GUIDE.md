@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: warehouse
+tags: [func-logic, warehouse, purchase, production, crm, sales]
+---
+
 ﻿# Warehouse Master Guide
 
 **Doc hub:** Nghiệp vụ & luồng -> [`MODULE_WAREHOUSE_DEEP_DIVE.md`](MODULE_WAREHOUSE_DEEP_DIVE.md) · Runbook & WUP -> [`../FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md`](../FUNC_IMPROVE/04_WH_RUNBOOK_UPGRADE.md) · Trạng thái PM/QA -> [`MODULE_WAREHOUSE.md`](MODULE_WAREHOUSE.md) · UAT E2E -> [`MODULE_PURCHASE_WAREHOUSE_UAT.md`](MODULE_PURCHASE_WAREHOUSE_UAT.md).

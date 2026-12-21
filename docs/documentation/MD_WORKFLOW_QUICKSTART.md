@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [docs, purchase, warehouse, pricing, crm, ai]
+---
+
 # Markdown Workflow Quickstart
 
 Simple workflow to keep markdown docs organized and low-token for AI work.

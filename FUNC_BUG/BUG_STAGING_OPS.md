@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: devops
+tags: [func-bug, purchase, recruit, einvoice, devops, bug-report]
+---
+
 # Staging — tra cứu nhanh
 
 **Ưu tiên vận hành:** [`docs/SERVER_RUNBOOK.md`](../docs/SERVER_RUNBOOK.md) · [`docs/STAGING_OPERATIONS.md`](../docs/STAGING_OPERATIONS.md)

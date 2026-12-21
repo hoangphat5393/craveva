@@ -1,3 +1,9 @@
+---
+type: migration-guide
+category: devops
+tags: [docs, purchase, production, ai, einvoice, devops]
+---
+
 # Full easyAjax -> axios migration plan
 
 **Created:** 2026-06-23  

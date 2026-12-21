@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, warehouse, hr, crm, sales]
+---
+
 # Estimates
 
 URL: /account/estimates

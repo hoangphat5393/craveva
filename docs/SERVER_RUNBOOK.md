@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: devops
+tags: [docs, purchase, warehouse, ai, devops, security]
+---
+
 # Runbook server — Staging & Hub go-live (Craveva)
 
 **Mục đích:** một chỗ cho deploy **hub (live)** và **staging**, quyền `storage`, queue worker, và **các bẫy đã gặp** — tránh lặp lỗi cũ (Permission denied import, hai worker, `sudo php artisan`, DNS IP, v.v.).

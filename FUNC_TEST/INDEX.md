@@ -1,3 +1,9 @@
+---
+type: index
+category: qa-testing
+tags: [func-test, purchase, production, sales, ai, biomixing]
+---
+
 # FUNC_TEST Index
 
 Navigation index for test strategy, test cases, and UAT execution evidence.

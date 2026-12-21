@@ -1,3 +1,9 @@
+---
+type: business-flow
+category: platform-help
+tags: [docs, purchase, warehouse, production, sales, ai]
+---
+
 # Troubleshooting — access and UI
 
 ## 403 / missing menu

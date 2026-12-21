@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: troubleshooting
+tags: [func-bug, purchase, crm, sales, ai, frontend]
+---
+
 # Tối ưu hiệu năng DataTable Client (100 dòng load chậm)
 
 **Triệu chứng:** Trang danh sách Client load ~100 dòng nhưng thời gian phản hồi khá lâu.

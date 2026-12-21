@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: architecture
+tags: [docs, purchase, warehouse, production, hr, crm]
+---
+
 # Purge dữ liệu vận hành theo `company_id`
 
 **Cập nhật:** 2026-07-04  

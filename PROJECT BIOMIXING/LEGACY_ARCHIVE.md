@@ -1,3 +1,9 @@
+---
+type: index
+category: biomixing
+tags: [biomixing, purchase, production, crm, ai, devops]
+---
+
 # PROJECT BIOMIXING — Legacy index (pass 8, 2026-05-27)
 
 File đã xóa — nội dung gộp vào living doc hoặc `git log`. **Giữ** SOP, `.mmd`/`.html`, PDF proposal, UI runbook, `PM_YEU_CAU_TONG_HOP.md`.

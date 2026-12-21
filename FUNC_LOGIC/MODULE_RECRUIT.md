@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: hr
+tags: [func-logic, recruit, purchase, hr, ai, zoom]
+---
+
 ﻿# Recruit Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21)
 
 ## Module Metadata
 
@@ -13,18 +19,17 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 Quản lý tuyển dụng: job, application, candidate database, interview, offer letter và cấu hình.
 
-## Main Business Flow Draft
+## Main Business Flow (Audited)
 
-- Tạo job và cấu hình pipeline/status/source.
-- Nhận candidate/application.
-- Quản lý interview/evaluation, offer letter và báo cáo tuyển dụng.
+- **Public Career Portal (`FrontJobController`)**: Hiển thị danh sách job (`careers`, `job-opening`, `fetch-job`), chi tiết job (`job-detail`, `job-detail-page`), nhận hồ sơ ứng tuyển (`save-application`), đăng ký/hủy job alert (`job-alert`, `job-alert-save`, `job-alert-unsubscribe`), xem/tải/chấp nhận offer letter (`jobOffer`, `job-offer-download`, `jobOffer-accept`, `accept-offer`).
+- **Internal ATS**: Quản lý tin tuyển dụng `RecruitJob` (trạng thái `open`), hồ sơ ứng viên (`JobApplication`, `JobApplicationBoard`, `CandidateDatabase`), lịch phỏng vấn (`InterviewScheduleController`, tích hợp `ZoomMeeting`), đánh giá (`EvaluationController`), và thư mời nhận việc `RecruitJobOfferLetter` (trạng thái `pending`, hủy offer qua `withdrawOffer`, chuyển thành nhân viên qua `createEmployee`).
 
 ## Code Evidence
 
 ### Routes
 
-- Modules/Recruit/Routes/api.php
-- Modules/Recruit/Routes/web.php
+- `Modules/Recruit/Routes/api.php`: Chỉ có route closure mặc định `auth:api` `/recruit` (không có API endpoint nghiệp vụ).
+- `Modules/Recruit/Routes/web.php`: 214 lines, chia làm Public Career Portal (`FrontJobController`) và Internal ATS (jobs, job-applications, candidate-database, interview-schedule, job-offer-letter, reports, settings).
 
 ### Route Entry Points Snapshot
 
@@ -165,6 +170,12 @@ Quản lý tuyển dụng: job, application, candidate database, interview, offe
 - Modules/Recruit/Resources/views/interview-schedule/ajax/show.blade.php
 - Modules/Recruit/Resources/views/interview-schedule/evaluation/create.blade.php
 - Modules/Recruit/Resources/views/interview-schedule/evaluation/edit.blade.php
+
+## Verified Statuses & Integrations
+
+- **`RecruitJob` status**: `open`.
+- **`RecruitJobOfferLetter`**: Trạng thái `pending`; hỗ trợ thu hồi offer (`withdrawOffer`) và tạo hồ sơ nhân viên chính thức (`createEmployee`).
+- **Zoom integration**: `InterviewScheduleController` / `RecruitInterviewSchedule` tích hợp `ZoomMeeting` cho phỏng vấn trực tuyến.
 
 ## Business Rules To Confirm
 

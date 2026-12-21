@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: devops
+tags: [docs, purchase, ai, einvoice, languagepack, devops]
+---
+
 # Staging — tác vụ dài & rehearsal (Craveva)
 
 **Runbook chính (deploy hub/staging, quyền, queue, bẫy go-live):** [`SERVER_RUNBOOK.md`](SERVER_RUNBOOK.md)

@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: biomixing
+tags: [func-improve, purchase, warehouse, production, crm, sales]
+---
+
 # Biomixing P0 — Các bước tiếp theo (hàng đợi)
 
 **Cập nhật:** 2026-06-16

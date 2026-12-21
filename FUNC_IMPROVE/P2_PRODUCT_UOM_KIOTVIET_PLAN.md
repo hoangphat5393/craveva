@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, purchase, warehouse, production, crm, sales]
+---
+
 ﻿# P2-UOM — đa đơn vị + UOM price
 
 **Cập nhật:** 2026-06-17

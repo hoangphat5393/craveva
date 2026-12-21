@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: architecture
+tags: [specification, purchase, payroll, biometric, hr, crm]
+---
+
 # Vì sao nhiều route bị lỗi "not defined" và cách xử lý
 
 ## 1. Flow gây lỗi

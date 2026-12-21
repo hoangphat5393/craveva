@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: integrations
+tags: [func-logic, einvoice, purchase, crm, sales, ai]
+---
+
 ﻿# EInvoice Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Đã đối chiếu với source code thực tế trong `Modules/EInvoice/`.
 
 ## Module Metadata
 
@@ -11,13 +17,13 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 ## Business Purpose
 
-Cấu hình hóa đơn điện tử cấp hệ thống và cấp công ty.
+Cấu hình hóa đơn điện tử cấp công ty (`EInvoiceCompanySetting`), thông tin địa chỉ điện tử của khách hàng và xuất file XML chuẩn UBL 2.1 theo yêu cầu (on-demand).
 
-## Main Business Flow Draft
+## Main Business Flow (Verified)
 
-- Cấu hình e-invoice.
-- Thiết lập e-invoice theo công ty.
-- Các luồng invoice dùng setting này khi phát hành hóa đơn điện tử.
+- **Không có UI cấu hình cấp hệ thống (system-level settings UI)**: chỉ có cấu hình cấp công ty qua `EInvoiceCompanySetting` và thông tin khách hàng trên `ClientDetails` (`electronic_address`, `electronic_address_scheme`).
+- Xuất UBL 2.1 XML **on-demand** thông qua `EInvoiceController::exportXml($id)` sử dụng `Romania::generate($invoice)` (không tự động phát sinh/gửi XML khi phát hành invoice).
+- Phân quyền & gating: yêu cầu module `'invoices'` được bật cùng các quyền `view_invoices` và `manage_finance_setting`.
 
 ## Code Evidence
 

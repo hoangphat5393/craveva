@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: frontend
+tags: [docs, purchase, ai, einvoice, security, frontend]
+---
+
 # Frontend UI — Layouts & Loaded JS (Local Notes)
 
 _Tên file: `UI_FRONTEND_LAYOUT_JS.md` (trước đây: `FRONTEND_UI.md`)._

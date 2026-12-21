@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: warehouse
+tags: [func-logic, warehouse, purchase, production, sales, ai]
+---
+
 ﻿# Warehouse Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21). Tài liệu này đã đối chiếu với source code `Modules/Warehouse/`.
 
 ## Module Metadata
 
@@ -64,34 +70,30 @@ Quản lý warehouse, stock, batch, movement, transfer, reservation và flow set
 
 - Modules/Warehouse/Entities/InvoiceWarehouseStockPosting.php
 - Modules/Warehouse/Entities/ProductUnitConversion.php
-- Modules/Warehouse/Entities/StockReservation.php
-- Modules/Warehouse/Entities/Warehouse.php
-- Modules/Warehouse/Entities/WarehouseCompanyFlowSetting.php
+- Modules/Warehouse/Entities/StockReservation.php — giữ chỗ tồn kho theo `warehouse_id`, `product_id`, `batch_number`, `expiration_date`, `reference_type`, `reference_id`, `status`.
+- Modules/Warehouse/Entities/Warehouse.php — kho hàng theo company với `warehouse_type`, `is_default`, `status`, `sort_order`.
+- Modules/Warehouse/Entities/WarehouseCompanyFlowSetting.php — cấu hình flow kho theo `company_id` gồm các flag: `allow_negative_stock`, `strict_unit_conversion`, `inbound_from_purchase_order_delivered`, `inbound_from_delivery_order_received`, `sales_outbound_enabled`, `sales_outbound_mode`, `ai_order_webhook_check_stock`.
 - Modules/Warehouse/Entities/WarehouseProductBatch.php
 - Modules/Warehouse/Entities/WarehouseProductStock.php
 - Modules/Warehouse/Entities/WarehouseSyncReconciliationLog.php
 
-### Services
+### Services (19 services)
 
-- Modules/Warehouse/Services/AllowAllSalesReturnInboundGate.php
-- Modules/Warehouse/Services/CreditNoteWarehouseStockService.php
-- Modules/Warehouse/Services/EnsureDefaultWarehouseService.php
-- Modules/Warehouse/Services/InvoiceWarehouseStockService.php
-- Modules/Warehouse/Services/OrderCompletionShippedSalesDoGate.php
-- Modules/Warehouse/Services/ProductSellableUnitsService.php
-- Modules/Warehouse/Services/ProductUnitConversionSyncService.php
-- Modules/Warehouse/Services/ProductUnitPriceResolver.php
-- Modules/Warehouse/Services/ProductUnitQuantityHintService.php
-- Modules/Warehouse/Services/SalesShipmentStockService.php
-- Modules/Warehouse/Services/StockMovementService.php
-- Modules/Warehouse/Services/StockReservationService.php
-- Modules/Warehouse/Services/VendorCreditWarehouseStockService.php
-- Modules/Warehouse/Services/WarehouseAvailabilityService.php
-- Modules/Warehouse/Services/WarehouseFlowConfigService.php
-- Modules/Warehouse/Services/WarehouseFlowPolicyService.php
-- Modules/Warehouse/Services/WarehouseQueryService.php
-- Modules/Warehouse/Services/WarehouseReconciliationService.php
-- Modules/Warehouse/Services/WarehouseUnitConversionService.php
+- `StockMovementService` — ghi nhận nhập/xuất/điều chuyển tồn kho và cập nhật `WarehouseProductStock` / `WarehouseProductBatch`.
+- `StockReservationService` — tạo, cập nhật và giải phóng `StockReservation` cho đơn hàng / Sales DO / sản xuất.
+- `SalesShipmentStockService` — đảm bảo reservation và xuất kho outbound (hoặc hoàn tác) cho Sales DO/Shipment.
+- `InvoiceWarehouseStockService` — xử lý xuất kho từ Invoice theo cấu hình `sales_outbound_mode` và ghi `InvoiceWarehouseStockPosting`.
+- `CreditNoteWarehouseStockService` — nhập lại kho khi phát sinh Credit Note (trả hàng bán).
+- `VendorCreditWarehouseStockService` — xuất kho khi phát sinh Vendor Credit (trả hàng mua).
+- `OrderCompletionShippedSalesDoGate` — kiểm tra điều kiện Sales DO đã `shipped`/`delivered` trước khi hoàn tất đơn hàng.
+- `AllowAllSalesReturnInboundGate` — gate cho phép nhập kho trả hàng bán.
+- `WarehouseReconciliationService` — đối chiếu tồn kho giữa Warehouse và Purchase Inventory (`WarehouseSyncReconciliationLog`).
+- `ProductUnitConversionSyncService` — đồng bộ quy đổi đơn vị sản phẩm (`ProductUnitConversion`).
+- `WarehouseAvailabilityService` — tính toán tồn khả dụng (on-hand trừ reserved).
+- `EnsureDefaultWarehouseService` — đảm bảo công ty luôn có warehouse mặc định (`is_default`).
+- `WarehouseFlowConfigService` & `WarehouseFlowPolicyService` — đọc cấu hình và thực thi policy flow kho theo công ty.
+- `WarehouseQueryService` — truy vấn tổng hợp tồn kho, batch, movement.
+- `WarehouseUnitConversionService`, `ProductSellableUnitsService`, `ProductUnitPriceResolver`, `ProductUnitQuantityHintService` — xử lý đơn vị bán, quy đổi số lượng và giá theo đơn vị.
 
 ### Views Snapshot
 

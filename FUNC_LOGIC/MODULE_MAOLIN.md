@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: maolin
+tags: [func-logic, maolin, purchase, warehouse, production, pricing]
+---
+
 ﻿# MAOLIN Master Guide (Single source of truth)
 
 **Mục tiêu:** Gộp các ghi chú MAOLIN/Miaolin rải rác thành **1 tài liệu dễ đọc**. Hệ thống hiện đã có **multi-warehouse** nên phần kho/lô/HSD ưu tiên theo **core DB**, hạn chế custom fields.

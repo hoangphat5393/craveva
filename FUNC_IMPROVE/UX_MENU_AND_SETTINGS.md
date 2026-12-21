@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: erp-business
+tags: [func-improve, purchase, production, hr, crm, sales]
+---
+
 # UX — Menu Settings & App sidebar (ERP)
 
 **Cập nhật:** 2026-06-16 (sync trạng thái UX-001 Production BOM + UX-006 Client Listing)

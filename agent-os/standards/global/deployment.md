@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, production, ai, devops, project-rules, project-rule]
+---
+
 # Deployment & File Upload Standards — Craveva ERP
 
 This document defines how AI must assist with

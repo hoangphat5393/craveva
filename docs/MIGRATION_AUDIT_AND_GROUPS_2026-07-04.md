@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: devops
+tags: [docs, purchase, warehouse, production, crm, sales]
+---
+
 # Migration Audit and Related File Groups
 
 **Date:** 2026-07-04  

@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: devops
+tags: [docs, ai, devops, security, frontend, technical-guide]
+---
+
 # Migration Consolidation Plan
 
 > **Historical / superseded on 2026-07-04.** The consolidated `2000_*`

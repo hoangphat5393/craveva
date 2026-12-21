@@ -1,6 +1,12 @@
+---
+type: module-spec
+category: hr
+tags: [func-logic, biometric, purchase, hr, ai, module-spec]
+---
+
 ﻿# Biometric Business Logic
 
-Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo để BA/CTO tiếp tục xác nhận nghiệp vụ, không phải đặc tả đã khóa.
+Status: Audited (2026-12-21)
 
 ## Module Metadata
 
@@ -13,11 +19,12 @@ Status: Draft từ source code scan 2026-07-04. File này là bản khởi tạo
 
 Quản lý máy chấm công sinh trắc học, nhân viên đồng bộ và dữ liệu attendance.
 
-## Main Business Flow Draft
+## Main Business Flow (Audited)
 
-- Khai báo thiết bị sinh trắc học.
-- Đồng bộ hoặc map nhân viên với thiết bị.
-- Nhận attendance/command và đưa vào luồng chấm công.
+- Khai báo và quản lý thiết bị `BiometricDevice` (trạng thái: `pending`, `online`, `offline`).
+- Giao tiếp với máy chấm công qua **ZKTeco ADMS/iclock API** (`ZKTecoController`: `/iclock/cdata`, `/iclock/getrequest`, `/iclock/devicecmd`, `/iclock/ping`, `/iclock/test`).
+- Hàng đợi lệnh thiết bị `BiometricCommands` (trạng thái: `pending`, `sent`, `executed`, `failed`).
+- Đồng bộ nhân viên và dữ liệu chấm công giữa thiết bị và hệ thống qua `BiometricEmployee::markAttendanceToDeviceAndApplication()`.
 
 ## Code Evidence
 
@@ -34,7 +41,7 @@ Quản lý máy chấm công sinh trắc học, nhân viên đồng bộ và d�
 - Modules/Biometric/Routes/api.php:12 Route::post('/iclock/devicecmd', [ZKTecoController::class, 'handleDeviceCommand']);
 - Modules/Biometric/Routes/api.php:13 Route::get('/iclock/getrequest', [ZKTecoController::class, 'handleGetRequest']);
 - Modules/Biometric/Routes/api.php:14 Route::get('/iclock/ping', [ZKTecoController::class, 'handlePing']);
-- Modules/Biometric/Routes/web.php:22 Route::post('biometric-devices/change-status', [BiometricDeviceController::class, 'changeStatus'])->name('biometric-devices.change-status');
+- **[BROKEN ROUTE]** Modules/Biometric/Routes/web.php:22 Route::post('biometric-devices/change-status', [BiometricDeviceController::class, 'changeStatus'])->name('biometric-devices.change-status'); (Method `BiometricDeviceController@changeStatus` không tồn tại trong controller)
 - Modules/Biometric/Routes/web.php:23 Route::post('biometric-devices/sync-employees', [BiometricDeviceController::class, 'syncEmployees'])->name('biometric-devices.sync-employees');
 - Modules/Biometric/Routes/web.php:24 Route::get('biometric-employees/get-employees-to-sync', [BiometricEmployeeController::class, 'getEmployeesToSync'])->name('biometric-employees.get-employees-to-sync');
 - Modules/Biometric/Routes/web.php:25 Route::delete('biometric-employees/{id}/remove-from-device', [BiometricEmployeeController::class, 'removeFromDevice'])->name('biometric-employees.remove-from-device');
@@ -49,7 +56,7 @@ Quản lý máy chấm công sinh trắc học, nhân viên đồng bộ và d�
 ### Controllers
 
 - Modules/Biometric/Http/Controllers/BiometricAttendanceController.php
-- Modules/Biometric/Http/Controllers/BiometricController.php
+- Modules/Biometric/Http/Controllers/BiometricController.php *(unrouted — không có route nào trỏ vào controller này)*
 - Modules/Biometric/Http/Controllers/BiometricDeviceController.php
 - Modules/Biometric/Http/Controllers/BiometricEmployeeController.php
 - Modules/Biometric/Http/Controllers/ZKTecoController.php
@@ -77,6 +84,16 @@ Quản lý máy chấm công sinh trắc học, nhân viên đồng bộ và d�
 - Modules/Biometric/Resources/views/devices/index.blade.php
 - Modules/Biometric/Resources/views/employee/edit.blade.php
 - Modules/Biometric/Resources/views/sections/sidebar.blade.php
+
+## Verified Statuses, API & Known Issues
+
+- **ZKTeco ADMS/iclock API**: `/iclock/cdata` (GET handshake & POST attendance data), `/iclock/getrequest`, `/iclock/devicecmd`, `/iclock/ping`, `/iclock/test`.
+- **`BiometricDevice` statuses**: `pending`, `online`, `offline`.
+- **`BiometricCommands` statuses**: `pending`, `sent`, `executed`, `failed`.
+- **Attendance sync**: Xử lý qua `BiometricEmployee::markAttendanceToDeviceAndApplication()`.
+- **Known issues**:
+  - Route `POST biometric-devices/change-status` trỏ tới `BiometricDeviceController@changeStatus` nhưng method này không tồn tại.
+  - `BiometricController.php` không được gắn route nào.
 
 ## Business Rules To Confirm
 

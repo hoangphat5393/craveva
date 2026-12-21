@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: devops
+tags: [specification, warehouse, production, pricing, ai, devops]
+---
+
 # GCP & Cloud SQL — snapshot tài nguyên (gộp)
 
 > **Gộp (2026-05-12):** `GCP_RESOURCE_INVENTORY_2026-04-06.md` + `CLOUDSQL_HUB_STAGING_FIREWALL_SETTINGS.md`. Snapshot **lịch sử** — đối chiếu GCP Console / `gcloud` khi nghi ngờ lệch.

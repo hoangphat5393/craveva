@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, production, frontend, project-rules, project-rule]
+---
+
 ## Tech Stack
 
 ## Backend

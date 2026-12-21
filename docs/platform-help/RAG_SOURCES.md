@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, hr, ai, security, frontend]
+---
+
 # RAG source policy (ERP)
 
 **Status:** ERP repo has no `process-all-website-content-rag.js` yet. Rules below apply when indexing is added.

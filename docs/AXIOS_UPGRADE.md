@@ -1,3 +1,9 @@
+---
+type: technical-guide
+category: frontend
+tags: [docs, purchase, warehouse, ai, einvoice, devops]
+---
+
 # Kế hoạch nâng axios (0.21 → 1.x) — an toàn, không làm vỡ gọi HTTP
 
 Mục tiêu: nâng `axios` trên **build Laravel Mix** (`package.json` gốc) lên **1.x** để giảm rủi ro bảo mật, đồng thời giữ ổn định mọi luồng gọi API phía trình duyệt.

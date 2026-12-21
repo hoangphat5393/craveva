@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: architecture
+tags: [laravel-module, pricing, purchase, performance, hr, crm]
+---
+
 # Troubleshooting System Hangs
 
 If the system experiences hangs or performance degradation, follow this guide to identify the root cause.

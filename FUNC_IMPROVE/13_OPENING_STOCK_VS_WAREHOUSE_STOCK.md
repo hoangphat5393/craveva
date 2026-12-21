@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: warehouse
+tags: [func-improve, purchase, warehouse, production, hr, sales]
+---
+
 ﻿# Opening stock vs tồn kho Warehouse — backlog cải tiến
 
 **Ngày ghi:** 2026-05-20 (cập nhật 2026-06-14)  

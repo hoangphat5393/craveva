@@ -1,3 +1,9 @@
+---
+type: project-rule
+category: project-rules
+tags: [agent-os, purchase, ai, frontend, project-rules, project-rule]
+---
+
 ## UI component best practices
 
 - **Single Responsibility**: Each component should have one clear purpose and do it well

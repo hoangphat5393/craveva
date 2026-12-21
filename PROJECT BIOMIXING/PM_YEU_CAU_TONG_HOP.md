@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: biomixing
+tags: [biomixing, production, crm, sales, ai, project-collateral]
+---
+
 ﻿# Yêu cầu PM Biomixing — Bản gộp tiếng Việt
 
 _Tài liệu chính thức gộp từ spec Gary + Phase 1 báo giá OEM. **Đã bỏ** mọi bước AI / AI Agent trong bản gộp._

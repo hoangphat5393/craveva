@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: biomixing
+tags: [biomixing, production, pricing, onboarding, crm, sales]
+---
+
 # Ví dụ báo giá gia công — Oldtown & FreshTea
 
 _File này gộp hai ví dụ onboarding dev/BA/PM về **báo giá gia công + công thức (BOM) + dòng bán B2B** trên cùng một Estimate._

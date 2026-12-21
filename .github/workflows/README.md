@@ -1,3 +1,9 @@
+---
+type: index
+category: project-rules
+tags: [devops, project-rules, index]
+---
+
 # Workflows GitHub Actions
 
 | File                         | Mô tả                                                                                                                                      |

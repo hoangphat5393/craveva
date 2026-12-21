@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, crm, ai, einvoice, devops]
+---
+
 # UI conventions (Hub / account screens)
 
 Applies to most list and form screens under `/account/`.

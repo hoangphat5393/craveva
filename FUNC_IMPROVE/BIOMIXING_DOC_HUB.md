@@ -1,3 +1,9 @@
+---
+type: index
+category: biomixing
+tags: [func-improve, production, ai, biomixing, devops, frontend]
+---
+
 ﻿# Biomixing — Doc hub (đọc trước / đồng bộ tài liệu)
 
 **Cập nhật:** 2026-07-10 (pass START_HERE + link chết)  

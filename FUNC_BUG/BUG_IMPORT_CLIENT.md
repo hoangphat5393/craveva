@@ -1,3 +1,9 @@
+---
+type: bug-report
+category: troubleshooting
+tags: [func-bug, purchase, crm, ai, einvoice, devops]
+---
+
 ﻿# Import khách hàng — lỗi thường gặp
 
 **Sổ lỗi:** [SO_LOI.md](SO_LOI.md) (mã `IMPORT-CLIENT`)  

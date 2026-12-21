@@ -1,3 +1,9 @@
+---
+type: migration-guide
+category: frontend
+tags: [docs, purchase, production, crm, ai, einvoice]
+---
+
 # Prompt (copy-paste) — migrate toàn bộ sang axios + gom logic tái sử dụng
 
 Dùng prompt dưới đây trong Cursor / ChatGPT khi bạn muốn agent thực hiện migration **theo đúng chuẩn repo** `craveva-staging`.

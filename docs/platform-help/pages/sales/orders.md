@@ -1,3 +1,9 @@
+---
+type: help-doc
+category: platform-help
+tags: [docs, purchase, warehouse, pricing, hr, crm]
+---
+
 # Orders
 
 URL: /account/orders

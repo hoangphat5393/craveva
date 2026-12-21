@@ -1,3 +1,9 @@
+---
+type: improvement-plan
+category: purchase
+tags: [func-improve, purchase, warehouse, sales, devops, security]
+---
+
 # Refactor SO → DO → Invoice & PO → GRN → Bill — tracker (rút gọn pass 8)
 
 **Cập nhật:** 2026-06-16 (doc-to-code reconciliation — current schema đã cutover; Phase 5 chỉ còn cleanup grace-period có điều kiện access-log/sign-off; lịch sử đầy đủ: `git log -- FUNC_IMPROVE/05_SO_DO_PO_GRN_REFACTOR.md`)

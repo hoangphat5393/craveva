@@ -1,3 +1,9 @@
+---
+type: project-collateral
+category: biomixing
+tags: [biomixing, purchase, warehouse, hr, crm, sales]
+---
+
 # Biomixing Digital Transformation Proposal: Craveva Unified Cognitive ERP
 
 **Prepared for:** Biomixing (Agri-tech/Biotech)

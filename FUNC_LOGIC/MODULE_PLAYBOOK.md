@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: erp-business
+tags: [func-logic, playbook, purchase, warehouse, production, pricing]
+---
+
 ﻿# Business Logic Module Playbook
 
 Status: Active draft, created 2026-07-04.

@@ -1,3 +1,9 @@
+---
+type: module-spec
+category: integrations
+tags: [laravel-module, webhooks, purchase, warehouse, pricing, payroll]
+---
+
 # Báo Cáo Kích Hoạt Webhook Cho Craveva ERP
 
 ## 1. Tổng Quan

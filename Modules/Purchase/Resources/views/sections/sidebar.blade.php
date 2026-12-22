@@ -22,7 +22,7 @@
         ? in_array('orders', user_modules()) && user()->permission('add_order') == 'all' && isset($sidebarUserPermissions['view_product']) && !in_array($sidebarUserPermissions['view_product'], [5, 'none'])
         : in_array('products', user_modules()) && isset($sidebarUserPermissions['view_product']) && !in_array($sidebarUserPermissions['view_product'], [5, 'none']);
     $viewProductionOrders = user()->permission('view_production_orders');
-    $canViewProductionOrders = \Modules\Production\Support\ProductionTenantAccess::tenantMayUseProduction() && isset($viewProductionOrders) && $viewProductionOrders != 'none' && $viewProductionOrders != '';
+    $canViewProductionOrders = app(\App\Contracts\ProductionIntegrationContract::class)->isTenantAllowed() && isset($viewProductionOrders) && $viewProductionOrders != 'none' && $viewProductionOrders != '';
 
     $showProcurementMenu =
         ($purchaseViewVendorPermission != 'none' && $purchaseViewVendorPermission != '') ||

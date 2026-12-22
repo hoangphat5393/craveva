@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\PayrollEmployeeContract;
 use App\DataTables\EmployeesDataTable;
 use App\DataTables\LeaveDataTable;
 use App\DataTables\ProjectsDataTable;
@@ -56,10 +57,14 @@ use App\Scopes\ActiveScope;
 use App\Scopes\CompanyScope;
 use App\Traits\ImportExcel;
 use Carbon\Carbon;
+use Froiden\RestAPI\Exceptions\RelatedResourceNotFoundException;
+use Illuminate\Contracts\Filesystem\FileNotFoundException;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
-use Modules\Payroll\Entities\EmployeeMonthlySalary;
-use Modules\Payroll\Entities\PayrollSetting;
 use Symfony\Component\Mailer\Exception\TransportException;
 
 class EmployeeController extends AccountBaseController
@@ -103,7 +108,7 @@ class EmployeeController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
@@ -209,7 +214,7 @@ class EmployeeController extends AccountBaseController
     /**
      * @return array
      *
-     * @throws \Froiden\RestAPI\Exceptions\RelatedResourceNotFoundException
+     * @throws RelatedResourceNotFoundException
      */
     public function store(StoreRequest $request)
     {
@@ -413,7 +418,7 @@ class EmployeeController extends AccountBaseController
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -487,8 +492,8 @@ class EmployeeController extends AccountBaseController
      * @param  int  $id
      * @return array
      *
-     * @throws \Froiden\RestAPI\Exceptions\RelatedResourceNotFoundException
-     * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
+     * @throws RelatedResourceNotFoundException
+     * @throws FileNotFoundException
      */
     public function update(UpdateRequest $request, $id)
     {
@@ -665,7 +670,7 @@ class EmployeeController extends AccountBaseController
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -946,31 +951,12 @@ class EmployeeController extends AccountBaseController
                 ];
             });
 
-        if (module_enabled('Payroll') && in_array('payroll', user_modules())) {
-            $increments = EmployeeMonthlySalary::employeeIncrements($id)
-                ->map(function ($increment, $index) use ($id) {
-
-                    $netSalaryData = EmployeeMonthlySalary::employeeNetSalary($id, $increment->date);
-                    $isFirst = ($index === 0);
-                    $netSalary = $isFirst ? $netSalaryData['initialSalary'] : $netSalaryData['netSalary'];
-                    $incrementAmount = $increment->amount;
-                    $percentIncrement = ($netSalary > 0) ? round(($incrementAmount / $netSalary) * 100) : 0;
-
-                    return [
-                        'type' => 'increment',
-                        'date' => $increment->date,
-                        'data' => $increment,
-                        'netSalary' => $netSalary,
-                        'percentage' => $percentIncrement,
-                    ];
-                });
-
-            $payrollCurrency = PayrollSetting::with('currency')->first();
-            $this->currency = $payrollCurrency->currency ? $payrollCurrency->currency->id : '';
-        } else {
-            $increments = collect([]);
-            $this->currency = $this->company->currency_id;
-        }
+        $payrollData = app(PayrollEmployeeContract::class)->getEmployeeIncrementsAndCurrency(
+            (int) $id,
+            $this->company->currency_id
+        );
+        $increments = $payrollData['increments'];
+        $this->currency = $payrollData['currency'];
 
         $this->careerProgress = $promotions->concat($increments)
             ->sortByDesc('date')->values();
@@ -1182,7 +1168,7 @@ class EmployeeController extends AccountBaseController
     }
 
     /**
-     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
+     * @return Application|Factory|View
      */
     public function inviteMember()
     {
@@ -1194,7 +1180,7 @@ class EmployeeController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function sendInvite(InviteEmailRequest $request)
     {
@@ -1218,7 +1204,7 @@ class EmployeeController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function createLink(CreateInviteLinkRequest $request)
     {

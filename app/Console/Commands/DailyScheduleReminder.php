@@ -9,7 +9,8 @@ use App\Models\Holiday;
 use App\Models\TaskboardColumn;
 use App\Models\User;
 use Illuminate\Console\Command;
-use Modules\Recruit\Entities\RecruitInterviewEmployees;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DailyScheduleReminder extends Command
 {
@@ -90,10 +91,10 @@ class DailyScheduleReminder extends Command
                         });
                 })->whereDate('date', '=', now())->count();
 
-                if (module_enabled('Recruit')) {
-                    $interview = RecruitInterviewEmployees::with(['schedule' => function ($q) {
-                        $q->whereDate('schedule_date', '=', now());
-                    }])->where('user_id', $user->id)->count();
+                if (module_enabled('Recruit') && Schema::hasTable('recruit_interview_employees')) {
+                    $interview = DB::table('recruit_interview_employees')
+                        ->where('user_id', $user->id)
+                        ->count();
 
                     $data[$user->id]['interview'] = $interview;
                 }

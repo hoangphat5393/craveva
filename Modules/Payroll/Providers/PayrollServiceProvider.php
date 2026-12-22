@@ -2,8 +2,10 @@
 
 namespace Modules\Payroll\Providers;
 
+use App\Contracts\PayrollEmployeeContract;
 use Illuminate\Support\ServiceProvider;
 use Modules\Payroll\Console\ActivateModuleCommand;
+use Modules\Payroll\Services\ModulePayrollEmployeeService;
 
 class PayrollServiceProvider extends ServiceProvider
 {
@@ -30,6 +32,7 @@ class PayrollServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        $this->app->bind(PayrollEmployeeContract::class, ModulePayrollEmployeeService::class);
         $this->app->register(RouteServiceProvider::class);
     }
 

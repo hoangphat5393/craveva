@@ -2,13 +2,13 @@
 
 namespace Modules\Purchase\DataTables;
 
+use App\Contracts\PricingResolverContract;
 use App\DataTables\BaseDataTable;
 use App\Enums\ProductType;
 use App\Models\CustomField;
 use App\Models\CustomFieldGroup;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Pricing\Services\PricingService;
 use Modules\Purchase\Entities\PurchaseProduct;
 use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
@@ -191,14 +191,13 @@ class PurchaseProductsDataTable extends BaseDataTable
         $datatables->editColumn('price', function ($row) {
             $price = $row->price;
 
-            if (in_array('client', user_roles()) && class_exists(PricingService::class)) {
-                try {
-                    $pricingService = new PricingService;
-                    $calculated = $pricingService->calculate($row->id, user()->id, 1);
-                    $price = $calculated['unit_price'];
-                } catch (\Exception $e) {
-                    // Fallback to base price
-                }
+            if (in_array('client', user_roles()) && $price !== '' && $price !== null) {
+                $price = app(PricingResolverContract::class)->resolveUnitPrice(
+                    (int) $row->id,
+                    (int) user()->id,
+                    1.0,
+                    (float) $price
+                );
             }
 
             if ($price != '') {

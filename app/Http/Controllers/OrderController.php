@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\ProductionIntegrationContract;
 use App\DataTables\OrdersDataTable;
 use App\Events\NewInvoiceEvent;
 use App\Events\NewOrderEvent;
@@ -46,7 +47,6 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
-use Modules\Production\Support\ProductionTenantAccess;
 use Modules\Warehouse\Services\OrderCompletionShippedSalesDoGate;
 use Stripe\Customer;
 use Stripe\PaymentIntent;
@@ -722,8 +722,7 @@ class OrderController extends AccountBaseController
 
         $this->createProductionOrderUrl = null;
         if (
-            class_exists(ProductionTenantAccess::class)
-            && ProductionTenantAccess::tenantMayUseProduction()
+            app(ProductionIntegrationContract::class)->isTenantAllowed()
             && in_array(user()->permission('add_production_orders'), ['all', 'added', 'owned', 'both'], true)
             && $this->order->newQuery()->whereKey($this->order->id)->eligibleForProductionOrderLink()->exists()
         ) {

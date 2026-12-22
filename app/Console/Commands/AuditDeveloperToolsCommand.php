@@ -7,8 +7,8 @@ use App\Models\ModuleSetting;
 use App\Observers\CompanyObserver;
 use App\Scopes\CompanyScope;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Modules\DeveloperTools\Entities\DeveloperToolsCredential;
 use Nwidart\Modules\Facades\Module as NwidartModule;
 
 class AuditDeveloperToolsCommand extends Command
@@ -62,7 +62,7 @@ class AuditDeveloperToolsCommand extends Command
         }
 
         if (Schema::hasTable('developer_tools_credentials')) {
-            $credCount = DeveloperToolsCredential::query()->count();
+            $credCount = DB::table('developer_tools_credentials')->count();
             $this->line('developer_tools_credentials rows: '.$credCount);
         }
 

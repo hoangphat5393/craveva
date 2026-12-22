@@ -176,26 +176,26 @@
             $canManageCompanySetting = isset($sidebarUserPermissions['manage_company_setting']) && $sidebarUserPermissions['manage_company_setting'] == 4;
             $isAdminRole = in_array('admin', user_roles());
 
-            $canViewAsset = !in_array('client', user_roles()) && user()->permission('view_asset') != 'none' && in_array(\Modules\Asset\Entities\AssetSetting::MODULE_NAME, user_modules());
+            $canViewAsset = !in_array('client', user_roles()) && user()->permission('view_asset') != 'none' && in_array('asset', user_modules());
 
-            $canViewPolicy = user()->permission('view_policy') != 'none' && in_array(\Modules\Policy\Entities\PolicySetting::MODULE_NAME, user_modules());
+            $canViewPolicy = user()->permission('view_policy') != 'none' && in_array('policy', user_modules());
 
-            $canViewQrCode = !in_array('client', user_roles()) && user()->permission('view_qrcode') != 'none' && in_array(\Modules\QRCode\Entities\QRCodeSetting::MODULE_NAME, user_modules());
+            $canViewQrCode = !in_array('client', user_roles()) && user()->permission('view_qrcode') != 'none' && in_array('qrcode', user_modules());
 
-            $canViewBiolinks = in_array(\Modules\Biolinks\Entities\BiolinksGlobalSetting::MODULE_NAME, user_modules()) && user()->permission('view_biolinks') != 'none';
+            $canViewBiolinks = in_array('biolinks', user_modules()) && user()->permission('view_biolinks') != 'none';
 
-            $canViewBiometric = in_array(\Modules\Biometric\Entities\BiometricGlobalSetting::MODULE_NAME, user_modules()) && user()->permission('manage_biometric_settings') != 'none';
+            $canViewBiometric = in_array('biometric', user_modules()) && user()->permission('manage_biometric_settings') != 'none';
 
-            $canViewWebhooks = in_array(\Modules\Webhooks\Entities\WebhooksGlobalSetting::MODULE_NAME, user_modules()) && (user()->permission('view_webhooks') == 'all' || user()->permission('view_webhooks_logs') == 'all');
+            $canViewWebhooks = in_array('webhooks', user_modules()) && (user()->permission('view_webhooks') == 'all' || user()->permission('view_webhooks_logs') == 'all');
 
             $hostingViewPermission = user()->permission('view_hosting');
             $domainViewPermission = user()->permission('view_domain');
             $providerViewPermission = user()->permission('view_provider');
 
-            $canViewServerManager = !in_array('client', user_roles()) && in_array(\Modules\ServerManager\Entities\ServerSetting::MODULE_NAME, user_modules()) && ($hostingViewPermission != 'none' || $domainViewPermission != 'none' || $providerViewPermission != 'none');
+            $canViewServerManager = !in_array('client', user_roles()) && in_array('servermanager', user_modules()) && ($hostingViewPermission != 'none' || $domainViewPermission != 'none' || $providerViewPermission != 'none');
 
             $viewZoomPermission = user()->permission('view_zoom_meetings');
-            $canViewZoom = in_array(\Modules\Zoom\Entities\ZoomSetting::MODULE_NAME, user_modules()) && in_array($viewZoomPermission, ['all', 'added', 'owned', 'both']);
+            $canViewZoom = in_array('zoom', user_modules()) && in_array($viewZoomPermission, ['all', 'added', 'owned', 'both']);
 
             $showAdminIt = $canManageCompanySetting || $isAdminRole || $canViewAsset || $canViewPolicy || $canViewQrCode || $canViewBiolinks || $canViewBiometric || $canViewWebhooks || $canViewServerManager || $canViewZoom;
         @endphp

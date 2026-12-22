@@ -2,12 +2,12 @@
 
 namespace Modules\Purchase\Services;
 
+use App\Contracts\ProductionIntegrationContract;
 use App\Models\Order;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Modules\Production\Support\ProductionTenantAccess;
 use Modules\Purchase\Support\SalesDoRuntime;
 use Modules\Warehouse\Entities\Warehouse;
 use Modules\Warehouse\Services\SalesShipmentStockService;
@@ -144,7 +144,7 @@ class SalesDoService
 
         if (
             Schema::hasTable('module_settings')
-            && ! ProductionTenantAccess::productionEnabledForCompanyId($companyId)
+            && ! app(ProductionIntegrationContract::class)->isEnabledForCompanyId($companyId)
         ) {
             return null;
         }

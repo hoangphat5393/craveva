@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Purchase\Services;
 
+use App\Contracts\ProductionIntegrationContract;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
-use Modules\Production\Entities\ProductionBatchOutput;
 use Modules\Purchase\Entities\PurchaseInventory;
 use Modules\Purchase\Entities\PurchaseStockAdjustment;
 use Modules\Warehouse\Entities\WarehouseProductBatch;
@@ -28,7 +29,7 @@ class ProductionFgInventoryLedgerSync
      * Create or refresh purchase_stock_adjustments for product + warehouse after FG post.
      * Does not post warehouse movements (FG receipt already did).
      */
-    public function ensureLedgerLineAfterFgReceipt(ProductionBatchOutput $output): void
+    public function ensureLedgerLineAfterFgReceipt(Model $output): void
     {
         if (! $this->canSync() || $output->posted_at === null) {
             return;
@@ -127,11 +128,7 @@ class ProductionFgInventoryLedgerSync
             return [];
         }
 
-        $outputs = ProductionBatchOutput::withoutGlobalScopes()
-            ->where('company_id', $companyId)
-            ->whereNotNull('posted_at')
-            ->orderBy('id')
-            ->get();
+        $outputs = app(ProductionIntegrationContract::class)->getPostedBatchOutputsForCompany($companyId);
 
         $results = [];
 
@@ -148,7 +145,7 @@ class ProductionFgInventoryLedgerSync
                     'product_id' => (int) $output->output_product_id,
                     'warehouse_id' => (int) $output->warehouse_id,
                     'action' => $exists ? 'would_refresh' : 'would_create',
-                    'note' => 'Ledger line for product #' . $output->output_product_id . ' @ warehouse #' . $output->warehouse_id,
+                    'note' => 'Ledger line for product #'.$output->output_product_id.' @ warehouse #'.$output->warehouse_id,
                 ];
 
                 continue;
@@ -200,8 +197,8 @@ class ProductionFgInventoryLedgerSync
         return 0.0;
     }
 
-    protected function referenceNumberForOutput(ProductionBatchOutput $output): string
+    protected function referenceNumberForOutput(Model $output): string
     {
-        return 'PROD-OUT-' . $output->id;
+        return 'PROD-OUT-'.$output->id;
     }
 }

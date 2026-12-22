@@ -1,5 +1,5 @@
 @php
-    /** @var \Illuminate\Support\Collection<int, \Modules\Production\Entities\ProductionBom> $productionBoms */
+    /** @var \Illuminate\Support\Collection<int, object> $productionBoms */
     $productionBoms = $productionBoms ?? collect();
 @endphp
 @if (estimates_phase1_review_enabled() && \App\Services\Estimates\EstimateProductionBomCopier::moduleAvailable() && $productionBoms->isNotEmpty())

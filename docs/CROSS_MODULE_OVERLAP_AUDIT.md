@@ -6,38 +6,66 @@ tags: [docs, architecture, overlap-audit, modules, coupling, refactor]
 
 # Báo cáo Kiểm toán Chồng chéo & Phụ thuộc chéo (`app/` ↔ `Modules/`)
 
-**Ngày kiểm toán:** 2026-12-21  
+**Ngày kiểm toán:** 2026-12-21 _(Cập nhật tiến độ: 2026-12-22)_  
 **Phạm vi quét:** Toàn bộ `app/`, `resources/views/`, và 26 module trong `Modules/` (loại trừ `vendor/`, `node_modules/`, `packages/`).
 
 ---
 
-## 1. Tổng hợp số liệu chồng chéo toàn hệ thống
+## Khái niệm: "Core" và `Modules/` trong dự án này
 
-| Loại chồng chéo / phụ thuộc chéo                                          | Số lượng đo được                                                                                                                                                                                                                                                         | Mức độ nghiêm trọng                                               |
-| :------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------- |
-| **1. Core (`app/` & `resources/views/`) phụ thuộc ngược vào `Modules/*`** | **35+ file Core** trỏ vào **17 module** _(19 file → `Warehouse`, 11 file → `Purchase`, 4 file → `Production`, 3 file → `Pricing`, 2 file → `Payroll`, 1 file → `Gitlab` không tồn tại…)_                                                                                 | **Cao** — tắt module có thể gây lỗi Core                          |
-| **2. Vòng lặp phụ thuộc 2 chiều giữa các Module (Circular Dependencies)** | **3 cặp vòng lặp** (`Purchase ↔ Warehouse`, `Production ↔ Warehouse`, `Production ↔ Purchase`)                                                                                                                                                                           | **Rất cao** — không thể tách rời hay tắt độc lập 1 trong 3 module |
-| **3. Phụ thuộc chéo 1 chiều giữa các Module**                             | **20 cạnh phụ thuộc** (`Purchase → Pricing`, `Recruit → Zoom/Payroll`, `Onboarding → Recruit`, `Letter → Webhooks`, `Webhooks → 11 modules`)                                                                                                                             | **Trung bình**                                                    |
-| **4. Bảng/Model Core bị ≥ 2 Module cùng đọc/ghi trực tiếp**               | **35 Core Models** _(nặng nhất: `Project` 9 module, `EmployeeDetails` 7 module, `Product` / `Order` / `ClientDetails` 5 module, `Invoice` / `Expense` / `Task` 4 module)_                                                                                                | **Cao** — dễ xung đột dữ liệu & vỡ schema                         |
-| **5. Trùng Controller / Model đặt sai tầng**                              | **4 điểm rõ rệt** (`ProductController` vs `PurchaseProductController`; `App\Models\Grn` & `DeliveryOrder` ở Core nhưng xử lý ở `Modules/Purchase`; `App\Models\StockMovement` ở Core nhưng thuộc `Warehouse`/`Production`; tham chiếu ma `Modules\Gitlab` không tồn tại) | **Trung bình – Cao**                                              |
+- **Core (Phần lõi):** Toàn bộ bộ khung chính của dự án nằm ở thư mục `app/`, `resources/views/`, và `routes/` ở ngoài cùng — tức là những phần **luôn luôn tồn tại** như Đăng nhập, Công ty, Nhân viên (`Employee`), Khách hàng (`Client`), Sản phẩm (`Product`), Đơn hàng (`Order`), Báo giá (`Estimate`), Hóa đơn (`Invoice`), Dự án (`Project`), Sidebar, Cài đặt...
+- **`Modules/` (26 module cắm thêm):** Các phân hệ mở rộng (`Pricing`, `Payroll`, `Production`, `Purchase`, `Warehouse`, `Zoom`, `QRCode`…) — những thứ **có thể bật hoặc tắt** theo từng gói cước khách hàng mua.
+- **Nguyên tắc chuẩn:**
+  - `Modules/` → gọi vào `Core`: **Đúng** (ví dụ `Payroll` đọc danh sách Nhân viên từ `Core`).
+  - `Core` → gọi cứng ngược vào `Modules/`: **Nên tránh** (vì nếu tắt hoặc gỡ 1 module đi mà `Core` vẫn import trực tiếp class bên trong module đó, các màn hình gốc sẽ có nguy cơ bị lỗi).
+
+---
+
+## 0. Tiến độ gỡ rối đã hoàn thành (Cập nhật 2026-12-22)
+
+| Hạng mục | Trước | Sau | Trạng thái | Ghi chú |
+| :--- | :---: | :---: | :---: | :--- |
+| **`Core → Modules/Pricing`** | 3 file | **0 file** | ✅ **Đã gỡ xong** | Tách qua `App\Contracts\PricingResolverContract` (`DefaultPricingResolver` / `ModulePricingResolver`); kiểm tra đúng gói `pricing` của tenant. |
+| **`Core → Modules/Payroll`** | 2 file | **0 file** | ✅ **Đã gỡ xong** | Tách `EmployeeController` qua `App\Contracts\PayrollEmployeeContract` và bỏ tham chiếu cứng `PayrollSetting::MODULE_NAME` ở `people-sidebar-accordions.blade.php`. |
+| **`Core → Modules/Production`** | 4 file | **0 file** | ✅ **Đã gỡ xong** | Tách `OrderController`, `EstimateController`, `EstimateProductionBomCopier`, `copy-production-bom.blade.php` qua `App\Contracts\ProductionIntegrationContract`. |
+| **`Core → Modules/Performance`** | 1 file | **0 file** | ✅ **Đã gỡ xong** | Bỏ tham chiếu cứng `PerformanceSetting::MODULE_NAME` ở `people-sidebar-accordions.blade.php`. |
+| **`Core → 10 add-on modules khác`** | 3 file (`menu.blade.php`, `AuditDeveloperToolsCommand`, `DailyScheduleReminder`) | **0 file** | ✅ **Đã gỡ xong** | Gỡ sạch tham chiếu cứng tới `Asset`, `Policy`, `QRCode`, `Biolinks`, `Biometric`, `Webhooks`, `ServerManager`, `Zoom`, `DeveloperTools`, `Recruit` khỏi Core. |
+| **`Purchase → Modules/Pricing`** | 1 file | **0 file** | ✅ **Đã gỡ xong** | Chuyển `PurchaseProductsDataTable.php` sang `App\Contracts\PricingResolverContract` (đồng thời đảm bảo check đúng gói `pricing` của tenant). |
+| **Vòng lặp `Warehouse ↔ Production`** | 1 file ngược | **0 file ngược** | ✅ **Đã cắt đứt** | Bỏ `use Modules\Production\Entities\ProductionBatch` trong `WarehouseProductBatchController.php`. |
+| **Vòng lặp `Production ↔ Purchase`** | 3 file `Purchase → Production` | **0 file** | ✅ **Đã cắt đứt** | Chuyển `sidebar.blade.php`, `SalesDoService`, `ProductionFgInventoryLedgerSync` sang dùng `App\Contracts\ProductionIntegrationContract`. |
+| **`Warehouse → Purchase`** | 7 file | **6 file** | 🔄 **Đang gỡ** | Đã gỡ `ProductUnitConversionSyncService.php`; còn 6 file (4 service tồn kho + 2 console command). |
+| **Logic bán gói (`Packages`)** | Lộn xộn / 3 bug | **Đã chuẩn hóa** | ✅ **Đã sửa xong** | Ẩn `developertools`, `languagepack`, `cybersecurity`, `lineintegration`; tự động bật module phụ thuộc; sửa bug `is_recommended => 0` và xóa cache `user_modules_*`. |
+| **`Core → Modules/Gitlab`** | 1 file | **1 file** | ⏸️ **Giữ nguyên** | Giữ theo yêu cầu để dự phòng tích hợp GitLab sau này (đã bọc `module_enabled('Gitlab')`, không gây lỗi). |
+
+---
+
+## 1. Tổng hợp số liệu chồng chéo hiện tại (Sau đợt gỡ Ưu tiên 1–2 & dọn Core — 2026-12-22)
+
+| Loại chồng chéo / phụ thuộc chéo | Số lượng hiện tại | Mức độ nghiêm trọng |
+| :--- | :--- | :--- |
+| **1. Core (`app/` & `resources/views/`) phụ thuộc ngược vào `Modules/*`** | **Chỉ còn 3 module** (`Warehouse` 19 file, `Purchase` 11 file, `Gitlab` 1 file giữ lại) — _đã gỡ sạch toàn bộ 14 add-on module còn lại (`Pricing`, `Payroll`, `Production`, `Performance`, `Asset`, `Policy`, `QRCode`, `Biolinks`, `Biometric`, `Webhooks`, `ServerManager`, `Zoom`, `DeveloperTools`, `Recruit`) ✅_ | **Trung bình – Cao** |
+| **2. Vòng lặp phụ thuộc 2 chiều giữa các Module (Circular Dependencies)** | **1 cặp vòng lặp còn lại** (`Purchase ↔ Warehouse`) — _đã cắt đứt `Production ↔ Warehouse` ✅ và `Production ↔ Purchase` ✅_ | **Cao** |
+| **3. Phụ thuộc chéo 1 chiều giữa các Module** | **19 cạnh phụ thuộc** _(đã gỡ `Purchase → Pricing` ✅; còn `Recruit → Zoom/Payroll`, `Onboarding → Recruit`, `Letter → Webhooks`, `Webhooks → 11 modules`)_ | **Trung bình** |
+| **4. Bảng/Model Core bị ≥ 2 Module cùng đọc/ghi trực tiếp** | **35 Core Models** _(nặng nhất: `Project` 9 module, `EmployeeDetails` 7 module, `Product` / `Order` / `ClientDetails` 5 module, `Invoice` / `Expense` / `Task` 4 module)_ | **Cao** |
+| **5. Trùng Controller / Model đặt sai tầng** | **3 điểm còn lại** (`ProductController` vs `PurchaseProductController`; `App\Models\Grn` & `DeliveryOrder` ở Core nhưng xử lý ở `Modules/Purchase`; `App\Models\StockMovement` ở Core nhưng thuộc `Warehouse`/`Production`) | **Trung bình – Cao** |
 
 ---
 
 ## 2. Chi tiết từng nhóm chồng chéo
 
-### Nhóm A — 3 Vòng lặp phụ thuộc 2 chiều (Tam giác dính chặt `Purchase ↔ Warehouse ↔ Production`)
+### Nhóm A — Vòng lặp phụ thuộc 2 chiều (Còn 1/3 cặp)
 
 Đây là nút thắt kiến trúc lớn nhất của toàn bộ ERP:
 
-1. **`Purchase` ↔ `Warehouse`**:
+1. **`Purchase` ↔ `Warehouse`** _(đang còn)_:
    - `Purchase → Warehouse`: **23 file** dùng 13 symbol (`Warehouse`, `WarehouseProductStock`, `WarehouseProductBatch`, `WarehouseMovementsDataTable`, `SalesShipmentStockService`…).
-   - `Warehouse → Purchase`: **7 file** dùng 9 symbol (`PurchaseBill`, `PurchaseProduct`, `PurchaseVendorCredit`, `PurchaseVendorItem`…).
-2. **`Production` ↔ `Warehouse`**:
-   - `Production → Warehouse`: **16 file** dùng 10 symbol (`Warehouse`, `WarehouseProductStock`, `WarehouseProductBatch`, `StockReservation`…).
-   - `Warehouse → Production`: **1 file** (`ProductionBatch`).
-3. **`Production` ↔ `Purchase`**:
-   - `Production → Purchase`: **2 file** (`PurchaseManagementSetting`, `ProductionFgInventoryLedgerSync`).
-   - `Purchase → Production`: **3 file** (`ProductionBatchOutput`, `ProductionTenantAccess`).
+   - `Warehouse → Purchase`: **6 file** _(đã gỡ `ProductUnitConversionSyncService.php` ✅; còn 4 service tồn kho `SalesShipmentStockService`, `VendorCreditWarehouseStockService`, `CreditNoteWarehouseStockService`, `OrderCompletionShippedSalesDoGate` + 2 console command)_.
+2. ~~**`Production` ↔ `Warehouse`**~~ → ✅ **ĐÃ CẮT ĐỨT (2026-12-22)**:
+   - `Production → Warehouse`: **16 file** (1 chiều chuẩn).
+   - `Warehouse → Production`: **0 file** _(đã gỡ khỏi `WarehouseProductBatchController.php`)_.
+3. ~~**`Production` ↔ `Purchase`**~~ → ✅ **ĐÃ CẮT ĐỨT (2026-12-22)**:
+   - `Production → Purchase`: **2 file** (1 chiều: `PurchaseManagementSetting`, `ProductionFgInventoryLedgerSync`).
+   - `Purchase → Production`: **0 file** _(đã chuyển `sidebar.blade.php`, `SalesDoService.php`, `ProductionFgInventoryLedgerSync.php` sang `ProductionIntegrationContract`)_.
 
 ---
 
@@ -45,19 +73,19 @@ tags: [docs, architecture, overlap-audit, modules, coupling, refactor]
 
 Theo nguyên tắc modular, **Module được gọi Core**, nhưng **Core không được import thẳng class bên trong Module**. Hiện tại Core đang gọi ngược:
 
+- ~~**`Core → Modules/Pricing`**~~ → ✅ **ĐÃ GỠ SẠCH (2026-12-22)**: **0 file** (dùng `App\Contracts\PricingResolverContract`).
+- ~~**`Core → Modules/Production`**~~ → ✅ **ĐÃ GỠ SẠCH (2026-12-22)**: **0 file** (dùng `App\Contracts\ProductionIntegrationContract`).
+- ~~**`Core → Modules/Payroll`**~~ → ✅ **ĐÃ GỠ SẠCH (2026-12-22)**: **0 file** (dùng `App\Contracts\PayrollEmployeeContract`).
+- ~~**`Core → 11 add-on modules nhỏ`** (`Asset`, `Biolinks`, `Biometric`, `DeveloperTools`, `Performance`, `Policy`, `QRCode`, `Recruit`, `ServerManager`, `Webhooks`, `Zoom`)~~ → ✅ **ĐÃ GỠ SẠCH (2026-12-22)**: **0 file**.
 - **`Core → Modules/Warehouse` (19 file Core):** `Warehouse`, `WarehouseImport`, `WarehouseBusinessException`…
 - **`Core → Modules/Purchase` (11 file Core):** `PurchaseOrder`, `PurchaseInventory`, `DeliveryOrderItem`, `PurchaseManagementSetting`…
-- **`Core → Modules/Production` (4 file Core):** `ProductionBom`, `ProductionBomLineCostCalculator`, `ProductionTenantAccess`.
-- **`Core → Modules/Pricing` (3 file Core):** `PricingService`, `PricingTier`, `ClientProductPricing` (ví dụ `ClientsDataTable` ở Core `leftJoin('pricing_tiers')` và query `client_product_pricing`).
-- **`Core → Modules/Payroll` (2 file Core):** `EmployeeMonthlySalary`, `PayrollSetting`.
-- **`Core → Modules/Gitlab` (1 file Core — Dead Reference):** Tham chiếu `Modules\Gitlab\Entities\GitlabProject/GitlabSetting/GitlabTask` dù `Modules/Gitlab/` không tồn tại trong dự án.
-- Các module khác bị Core gọi 1 file (thường là check `*Setting` / `*GlobalSetting`): `Asset`, `Biolinks`, `Biometric`, `DeveloperTools`, `Performance`, `Policy`, `QRCode`, `Recruit`, `ServerManager`, `Webhooks`, `Zoom`.
+- **`Core → Modules/Gitlab` (1 file Core — Giữ lại có chủ đích):** Tham chiếu `Modules\Gitlab\Entities\GitlabProject/GitlabSetting/GitlabTask` (bọc trong `if (module_enabled('Gitlab'))`, giữ lại để dự phòng phát triển tích hợp GitLab sau này).
 
 ---
 
 ### Nhóm C — Phụ thuộc chéo 1 chiều giữa các Module
 
-- **`Purchase → Pricing`** (1 file): dùng `PricingService`.
+- ~~**`Purchase → Pricing`**~~ → ✅ **ĐÃ GỠ SẠCH (2026-12-22)**: **0 file** (`PurchaseProductsDataTable` dùng `App\Contracts\PricingResolverContract`).
 - **`Recruit → Zoom`** (5 file): tạo lịch phỏng vấn Zoom (`ZoomMeeting`, `ZoomSetting`).
 - **`Recruit → Payroll`** (1 file): gọi `SalaryComponent` & `EmployeeMonthlySalaryController`.
 - **`Onboarding → Recruit`** (1 file): dùng `OnboardingStartEvent`.

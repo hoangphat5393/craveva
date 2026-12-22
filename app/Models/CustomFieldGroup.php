@@ -7,8 +7,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
-use Modules\Purchase\Entities\PurchaseInventory;
-use Modules\Purchase\Entities\PurchaseOrder;
 
 /**
  * App\Models\CustomFieldGroup
@@ -50,9 +48,9 @@ class CustomFieldGroup extends BaseModel
         ['name' => 'Deal', 'model' => Deal::CUSTOM_FIELD_MODEL],
         ['name' => 'Product', 'model' => Product::CUSTOM_FIELD_MODEL],
         ['name' => 'Order', 'model' => Order::CUSTOM_FIELD_MODEL],
-        ['name' => 'Purchase Order', 'model' => PurchaseOrder::CUSTOM_FIELD_MODEL],
+        ['name' => 'Purchase Order', 'model' => 'Modules\\Purchase\\Entities\\PurchaseOrder'],
         ['name' => 'Delivery Order', 'model' => DeliveryOrder::CUSTOM_FIELD_MODEL],
-        ['name' => 'Inventory', 'model' => PurchaseInventory::CUSTOM_FIELD_MODEL],
+        ['name' => 'Inventory', 'model' => 'Modules\\Purchase\\Entities\\PurchaseInventory'],
         ['name' => 'Event', 'model' => Event::CUSTOM_FIELD_MODEL],
         ['name' => 'Ticket', 'model' => Ticket::CUSTOM_FIELD_MODEL],
         ['name' => 'Time Log', 'model' => ProjectTimeLog::CUSTOM_FIELD_MODEL],
@@ -80,7 +78,7 @@ class CustomFieldGroup extends BaseModel
             return __('app.quotation_ui.singular');
         }
 
-        return __('app.' . Str::camel($groupName));
+        return __('app.'.Str::camel($groupName));
     }
 
     public static function customFieldsDataMerge($model)

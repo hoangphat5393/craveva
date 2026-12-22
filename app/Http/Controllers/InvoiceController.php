@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\PurchaseIntegrationContract;
 use App\DataTables\InvoicesDataTable;
 use App\Events\NewInvoiceEvent;
 use App\Events\NewPaymentEvent;
@@ -47,12 +48,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use Modules\Purchase\Entities\PurchaseProduct;
-use Modules\Purchase\Entities\PurchaseStockAdjustment;
-use Modules\Purchase\Entities\SalesDo;
-use Modules\Purchase\Services\SalesDoInvoiceGuardService;
-use Modules\Purchase\Support\SalesDoRuntime;
 use Modules\Warehouse\Services\InvoiceWarehouseStockService;
 use Modules\Warehouse\Services\WarehouseFlowConfigService;
 use Stripe\Customer;
@@ -129,47 +124,21 @@ class InvoiceController extends AccountBaseController
         $this->prefillInvoiceSourceNo = null;
         $this->prefillInvoiceLines = collect();
 
-        if ($requestedSalesDoId > 0 && module_enabled('Purchase') && in_array('purchase', user_modules())) {
-            $salesDo = SalesDo::with(['order.client.clientDetails', 'order.project', 'items.orderItem'])
-                ->find($requestedSalesDoId);
+        if ($requestedSalesDoId > 0) {
+            $salesDoPrefill = app(PurchaseIntegrationContract::class)->getShippedSalesDoPrefill($requestedSalesDoId);
 
-            if ($salesDo && in_array($salesDo->status, ['shipped', 'delivered'], true)) {
-                $requestedOrderId = $salesDo->order_id ?: $requestedOrderId;
+            if ($salesDoPrefill !== null) {
+                $requestedOrderId = $salesDoPrefill['order_id'] ?: $requestedOrderId;
                 $this->prefillInvoiceSource = 'sales_do';
-                $this->prefillInvoiceSourceNo = $salesDo->do_number ?: ('#'.$salesDo->id);
+                $this->prefillInvoiceSourceNo = $salesDoPrefill['source_no'];
+                $this->prefillInvoiceLines = $salesDoPrefill['lines'];
 
-                $this->prefillInvoiceLines = $salesDo->items
-                    ->reduce(function ($carry, $line) {
-                        $productId = (int) ($line->orderItem?->product_id ?: $line->product_id);
-                        $qty = (float) $line->quantity_shipped;
-
-                        if ($productId < 1 || $qty <= 0) {
-                            return $carry;
-                        }
-
-                        if (! isset($carry[$productId])) {
-                            $carry[$productId] = [
-                                'product_id' => $productId,
-                                'quantity' => 0,
-                                'unit_price' => (float) ($line->orderItem?->unit_price ?: 0),
-                                'item_name' => (string) ($line->orderItem?->item_name ?: ''),
-                                'item_summary' => (string) ($line->orderItem?->item_summary ?: ''),
-                            ];
-                        }
-
-                        $carry[$productId]['quantity'] += $qty;
-
-                        return $carry;
-                    }, []);
-
-                $this->prefillInvoiceLines = collect(array_values($this->prefillInvoiceLines));
-
-                if (! isset($this->client) && $salesDo->order?->client) {
-                    $this->client = $salesDo->order->client;
+                if (! isset($this->client) && $salesDoPrefill['client']) {
+                    $this->client = $salesDoPrefill['client'];
                 }
 
-                if (! $this->project && $salesDo->order?->project) {
-                    $this->project = $salesDo->order->project;
+                if (! $this->project && $salesDoPrefill['project']) {
+                    $this->project = $salesDoPrefill['project'];
                 }
             }
         }
@@ -343,7 +312,7 @@ class InvoiceController extends AccountBaseController
                         return $value->product_id == $index;
                     })->sum('quantity');
 
-                    $quantity = PurchaseStockAdjustment::where('product_id', $index)->sum('net_quantity');
+                    $quantity = app(PurchaseIntegrationContract::class)->getNetStockAdjustmentForProduct((int) $index);
 
                     if (($quantity - $commitedStock) < $quantityCount) {
                         $check[] = $index;
@@ -369,7 +338,7 @@ class InvoiceController extends AccountBaseController
                 return Reply::error($invoiceBlockMessage);
             }
 
-            $overInvoicedProducts = app(SalesDoInvoiceGuardService::class)->exceededProducts(
+            $overInvoicedProducts = app(PurchaseIntegrationContract::class)->getOverInvoicedSalesDoProducts(
                 (int) company()->id,
                 $orderId,
                 (array) $request->input('product_id', []),
@@ -549,10 +518,6 @@ class InvoiceController extends AccountBaseController
             return null;
         }
 
-        if (! Schema::hasTable(SalesDoRuntime::headerTable())) {
-            return null;
-        }
-
         $orderExistsInCompany = Order::query()
             ->where('id', $orderId)
             ->where('company_id', $companyId)
@@ -564,14 +529,9 @@ class InvoiceController extends AccountBaseController
                 : __('messages.invalidRequest');
         }
 
-        $salesDoHeaderModelClass = SalesDoRuntime::headerModelClass();
-        $hasShippedDo = $salesDoHeaderModelClass::query()
-            ->where('company_id', $companyId)
-            ->where('order_id', $orderId)
-            ->whereIn('status', ['shipped', 'delivered'])
-            ->exists();
+        $hasShippedDo = app(PurchaseIntegrationContract::class)->hasShippedSalesDoForOrder($companyId, $orderId);
 
-        if ($hasShippedDo) {
+        if ($hasShippedDo === null || $hasShippedDo === true) {
             return null;
         }
 
@@ -582,7 +542,7 @@ class InvoiceController extends AccountBaseController
     {
         $productIds = $request->products;
         $productIDsArray = explode(',', $productIds);
-        $this->products = PurchaseProduct::whereIn('id', $productIDsArray)->get();
+        $this->products = app(PurchaseIntegrationContract::class)->getProductsByIds($productIDsArray);
 
         return view('invoices.ajax.comitted_model', $this->data);
     }
@@ -1017,7 +977,7 @@ class InvoiceController extends AccountBaseController
                     return $value->product_id == $index;
                 })->sum('quantity');
 
-                $qty = PurchaseStockAdjustment::where('product_id', $index)->sum('net_quantity');
+                $qty = app(PurchaseIntegrationContract::class)->getNetStockAdjustmentForProduct((int) $index);
                 $productQuantity = InvoiceItems::select('quantity')->where('invoice_id', $id)->first();
                 $productQty = $productQuantity ? $productQuantity->quantity : 0;
                 $remainingStock = $commitedStock - $productQty;

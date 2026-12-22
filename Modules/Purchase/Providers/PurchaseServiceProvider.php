@@ -2,6 +2,7 @@
 
 namespace Modules\Purchase\Providers;
 
+use App\Contracts\PurchaseIntegrationContract;
 use Illuminate\Support\ServiceProvider;
 use Modules\Purchase\Console\ActivateModuleCommand;
 use Modules\Purchase\Console\BackfillProductionFgInventoryLedgerCommand;
@@ -12,6 +13,7 @@ use Modules\Purchase\Console\SalesDoMigrateRollbackCommand;
 use Modules\Purchase\Console\SalesDoMigrationRehearsalCommand;
 use Modules\Purchase\Console\SalesDoReconciliationReportCommand;
 use Modules\Purchase\Console\VerifyCutoverSchemaCommand;
+use Modules\Purchase\Services\ModulePurchaseIntegration;
 use Nwidart\Modules\Facades\Module;
 
 class PurchaseServiceProvider extends ServiceProvider
@@ -33,7 +35,7 @@ class PurchaseServiceProvider extends ServiceProvider
         $this->registerTranslations();
         $this->registerConfig();
         $this->registerViews();
-        $this->loadMigrationsFrom(__DIR__ . '/../Database/Migrations');
+        $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
         $this->registerCommands();
     }
 
@@ -44,6 +46,7 @@ class PurchaseServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        $this->app->bind(PurchaseIntegrationContract::class, ModulePurchaseIntegration::class);
         $this->app->register(RouteServiceProvider::class);
     }
 
@@ -55,11 +58,11 @@ class PurchaseServiceProvider extends ServiceProvider
     protected function registerConfig()
     {
         $this->publishes([
-            __DIR__ . '/../Config/config.php' => config_path('purchase.php'),
+            __DIR__.'/../Config/config.php' => config_path('purchase.php'),
         ]);
 
         $this->mergeConfigFrom(
-            __DIR__ . '/../Config/config.php',
+            __DIR__.'/../Config/config.php',
             'purchase'
         );
 
@@ -78,7 +81,7 @@ class PurchaseServiceProvider extends ServiceProvider
     {
         $viewPath = base_path('resources/views/modules/purchase');
 
-        $sourcePath = __DIR__ . '/../Resources/views';
+        $sourcePath = __DIR__.'/../Resources/views';
 
         $this->publishes([
             $sourcePath => $viewPath,
@@ -94,7 +97,7 @@ class PurchaseServiceProvider extends ServiceProvider
      */
     public function registerTranslations()
     {
-        $moduleLangPath = __DIR__ . '/../Resources/lang';
+        $moduleLangPath = __DIR__.'/../Resources/lang';
         $publishedPath = base_path('resources/lang/modules/purchase');
 
         // LanguagePack source first; module/published paths override (see AppServiceProvider app merge).
@@ -126,7 +129,7 @@ class PurchaseServiceProvider extends ServiceProvider
     {
         if (! app()->environment('production') && $this->app->runningInConsole()) {
             if (class_exists('Illuminate\Database\Eloquent\Factory')) {
-                app()->make('Illuminate\Database\Eloquent\Factory')->load(__DIR__ . '/../Database/factories');
+                app()->make('Illuminate\Database\Eloquent\Factory')->load(__DIR__.'/../Database/factories');
             }
         }
     }

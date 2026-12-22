@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Contracts\PurchaseIntegrationContract;
 use App\Helper\Files;
 use App\Imports\ChunkReadFilter;
 use App\Imports\ClientImport;
@@ -17,7 +18,6 @@ use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\HeadingRowImport;
 use Maatwebsite\Excel\Imports\HeadingRowFormatter;
-use Modules\Purchase\Imports\InventoryImport;
 use Modules\Warehouse\Imports\WarehouseImport;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use ReflectionClass;
@@ -51,6 +51,11 @@ trait ImportExcel
         };
     }
 
+    private function inventoryImportClass(): ?string
+    {
+        return app(PurchaseIntegrationContract::class)->inventoryImportClass();
+    }
+
     /**
      * First-sheet light map (no full Excel::import on upload step).
      *
@@ -58,13 +63,15 @@ trait ImportExcel
      */
     private function importClassUsesLightMap(string $importClass): bool
     {
-        return in_array($importClass, [
+        $classes = array_filter([
             SalesHistoryImport::class,
             ClientImport::class,
             ProductImport::class,
-            InventoryImport::class,
+            $this->inventoryImportClass(),
             EstimateImport::class,
-        ], true);
+        ]);
+
+        return in_array($importClass, $classes, true);
     }
 
     private function boostImportRuntimeLimits(): void
@@ -126,9 +133,17 @@ trait ImportExcel
         $this->heading = [];
         $this->fileHeading = [];
 
+        $inventoryImportClass = $this->inventoryImportClass();
+        $deferredDynamicImportClasses = array_filter([
+            ClientImport::class,
+            ProductImport::class,
+            $inventoryImportClass,
+            EstimateImport::class,
+        ]);
+
         $this->columns = $importClass::fields();
         // Client / Product / Inventory: merge dynamic columns inside the light-read branch (full targets before heading match).
-        if (method_exists($importClass, 'mergeDynamicColumns') && ! in_array($importClass, [ClientImport::class, ProductImport::class, InventoryImport::class, EstimateImport::class], true)) {
+        if (method_exists($importClass, 'mergeDynamicColumns') && ! in_array($importClass, $deferredDynamicImportClasses, true)) {
             $this->columns = $importClass::mergeDynamicColumns($this->columns);
         }
         $this->importMatchedColumns = [];
@@ -142,8 +157,8 @@ trait ImportExcel
             if ($importClass === ClientImport::class) {
                 $this->columns = ClientImport::mergeDynamicColumns(ClientImport::fields());
             }
-            if ($importClass === InventoryImport::class) {
-                $this->columns = InventoryImport::mergeDynamicColumns(InventoryImport::fields());
+            if ($inventoryImportClass !== null && $importClass === $inventoryImportClass) {
+                $this->columns = $inventoryImportClass::mergeDynamicColumns($inventoryImportClass::fields());
             }
             if ($importClass === ProductImport::class) {
                 $this->columns = ProductImport::mergeDynamicColumns(ProductImport::fields());
@@ -547,7 +562,15 @@ trait ImportExcel
         $hasSkipFooter = $request->boolean('has_skip_footer');
 
         $excelData = null;
-        if (in_array($importClass, [ClientImport::class, ProductImport::class, InventoryImport::class, SalesHistoryImport::class, WarehouseImport::class, EstimateImport::class], true)) {
+        $firstSheetRangeClasses = array_filter([
+            ClientImport::class,
+            ProductImport::class,
+            $this->inventoryImportClass(),
+            SalesHistoryImport::class,
+            WarehouseImport::class,
+            EstimateImport::class,
+        ]);
+        if (in_array($importClass, $firstSheetRangeClasses, true)) {
             $excelData = $this->loadFirstSheetDataRowsByRowRange($filePath, $hasHeading, $hasSkipFooter);
         }
 
@@ -635,7 +658,15 @@ trait ImportExcel
         $hasHeading = $request->boolean('has_heading');
         $hasSkipFooter = $request->boolean('has_skip_footer');
 
-        if (in_array($importClass, [ClientImport::class, ProductImport::class, InventoryImport::class, SalesHistoryImport::class, WarehouseImport::class, EstimateImport::class], true)) {
+        $firstSheetRangeClasses = array_filter([
+            ClientImport::class,
+            ProductImport::class,
+            $this->inventoryImportClass(),
+            SalesHistoryImport::class,
+            WarehouseImport::class,
+            EstimateImport::class,
+        ]);
+        if (in_array($importClass, $firstSheetRangeClasses, true)) {
             $excelData = $this->loadFirstSheetDataRowsByRowRange($filePath, $hasHeading, $hasSkipFooter);
         }
 

@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\InvoiceSetting;
-use Modules\Purchase\Entities\PurchaseSetting;
 
 class CompanyDocumentTerms
 {
@@ -22,12 +21,12 @@ class CompanyDocumentTerms
         return trim((string) ($invoiceSetting->invoice_terms ?? ''));
     }
 
-    public static function resolveGrnTerms(?PurchaseSetting $purchaseSetting): string
+    public static function resolveGrnTerms(?object $purchaseSetting): string
     {
         return self::resolvePurchaseOrderTerms($purchaseSetting);
     }
 
-    public static function resolvePurchaseOrderTerms(?PurchaseSetting $purchaseSetting): string
+    public static function resolvePurchaseOrderTerms(?object $purchaseSetting): string
     {
         if ($purchaseSetting === null) {
             return '';

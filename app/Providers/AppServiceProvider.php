@@ -5,10 +5,12 @@ namespace App\Providers;
 use App\Contracts\PayrollEmployeeContract;
 use App\Contracts\PricingResolverContract;
 use App\Contracts\ProductionIntegrationContract;
+use App\Contracts\PurchaseIntegrationContract;
 use App\Models\Company;
 use App\Services\DefaultPayrollEmployeeService;
 use App\Services\DefaultPricingResolver;
 use App\Services\DefaultProductionIntegration;
+use App\Services\DefaultPurchaseIntegration;
 use Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Facades\Schema;
@@ -29,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bindIf(PricingResolverContract::class, DefaultPricingResolver::class);
         $this->app->bindIf(PayrollEmployeeContract::class, DefaultPayrollEmployeeService::class);
         $this->app->bindIf(ProductionIntegrationContract::class, DefaultProductionIntegration::class);
+        $this->app->bindIf(PurchaseIntegrationContract::class, DefaultPurchaseIntegration::class);
 
         // Cashier 15+ / Sanctum 4+: migrations are opt-in via `php artisan vendor:publish` (no ignoreMigrations API).
 

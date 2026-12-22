@@ -13,7 +13,7 @@
 @php
     $editOrderPermission = user()->permission('edit_order');
     $deleteOrderPermission = user()->permission('delete_order');
-    $canCreateSalesDo = \Modules\Purchase\Support\FlowPermission::allowsAlias('sales_do.create');
+    $canCreateSalesDo = app(\App\Contracts\PurchaseIntegrationContract::class)->canCreateSalesDo();
     $flowNamingMode = config('purchase.flow_naming_mode', 'compat_v2');
     $salesDoRouteName = $flowNamingMode === 'legacy' ? 'sales-shipments.create' : 'sales-do.create';
     $orderCompleteShipmentGateBlocked = $orderCompleteShipmentGateBlocked ?? false;
@@ -46,7 +46,7 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
                 <i class="fa fa-info-circle mr-1"></i> {{ $orderCompleteShipmentGateMessage }}
-                @if ($canCreateSalesDo && in_array(\Modules\Purchase\Entities\PurchaseManagementSetting::MODULE_NAME, user_modules()))
+                @if ($canCreateSalesDo)
                     <a class="alert-link openRightModal" href="{{ route($salesDoRouteName, ['order_id' => $order->id]) }}">@lang('purchase::app.createDeliveryOrder')</a>
                 @endif
             </div>
@@ -430,7 +430,7 @@
                             </li>
                         @endif
 
-                        @if ($canCreateSalesDo && in_array(\Modules\Purchase\Entities\PurchaseManagementSetting::MODULE_NAME, user_modules()))
+                        @if ($canCreateSalesDo)
                             <li>
                                 <a class="dropdown-item f-14 text-dark openRightModal" href="{{ route($salesDoRouteName, ['order_id' => $order->id]) }}">
                                     <i class="fa fa-truck-loading mr-2"></i> @lang('purchase::app.createDeliveryOrder')

@@ -733,12 +733,16 @@ class GlobalSetting extends BaseModel
 
     public function hasAiWorkspaceEmbedCode(): bool
     {
-        return filled(trim((string) $this->ai_workspace_embed_code));
+        $code = trim((string) $this->ai_workspace_embed_code);
+
+        return filled($code) && ! $this->containsRetiredAiHost($code);
     }
 
     public function hasAiAssistantWidgetEmbedCode(): bool
     {
-        return filled(trim((string) $this->ai_assistant_widget_embed_code));
+        $code = trim((string) $this->ai_assistant_widget_embed_code);
+
+        return filled($code) && ! $this->containsRetiredAiHost($code);
     }
 
     public function hasAiWorkspaceIntegration(): bool
@@ -790,12 +794,17 @@ class GlobalSetting extends BaseModel
 
     public function aiAgentWidgetScriptUrl(?string $agentId, ?string $apiBase): ?string
     {
-        if (empty($agentId) || empty($apiBase)) {
+        if (empty($agentId) || empty($apiBase) || $this->containsRetiredAiHost($apiBase)) {
             return null;
         }
 
         $base = rtrim((string) $apiBase, '/');
 
         return $base.'/api/v1/agents/'.$agentId.'/widget.js';
+    }
+
+    private function containsRetiredAiHost(?string $value): bool
+    {
+        return $value !== null && stripos($value, 'ai.craveva.com') !== false;
     }
 }

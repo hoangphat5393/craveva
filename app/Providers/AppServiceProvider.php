@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\PricingResolverContract;
 use App\Models\Company;
+use App\Services\DefaultPricingResolver;
 use Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Facades\Schema;
@@ -20,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        $this->app->bindIf(PricingResolverContract::class, DefaultPricingResolver::class);
+
         // Cashier 15+ / Sanctum 4+: migrations are opt-in via `php artisan vendor:publish` (no ignoreMigrations API).
 
         if (config('app.redirect_https')) {

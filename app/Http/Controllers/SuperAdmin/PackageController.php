@@ -9,7 +9,6 @@ use App\Http\Requests\SuperAdmin\Packages\StoreRequest;
 use App\Http\Requests\SuperAdmin\Packages\UpdateRequest;
 use App\Models\Company;
 use App\Models\GlobalSetting;
-use App\Models\Module;
 use App\Models\SuperAdmin\GlobalCurrency;
 use App\Models\SuperAdmin\GlobalInvoice;
 use App\Models\SuperAdmin\GlobalPaymentGatewayCredentials;
@@ -57,15 +56,7 @@ class PackageController extends AccountBaseController
         $this->pageTitle = __('superadmin.packages.create');
         $this->position = Package::count();
 
-        $this->packageModules = Module::where('module_name', '<>', 'settings')
-            ->where('module_name', '<>', 'dashboards')
-            ->where('module_name', '<>', 'restApi')
-            ->where('module_name', '<>', 'discount')
-            ->whereNotIn('module_name', Module::disabledModuleArray())
-            ->orderBy('module_name')
-            ->get()
-            ->unique('module_name')
-            ->values();
+        $this->packageModules = Package::sellableModules();
 
         $this->currencies = GlobalCurrency::all();
 
@@ -98,7 +89,7 @@ class PackageController extends AccountBaseController
         }
 
         if ($request->has('is_recommended') && $request->is_recommended == 'on') {
-            Package::where('is_recommended', 1)->update(['is_recommended' => 1]);
+            Package::where('is_recommended', 1)->update(['is_recommended' => 0]);
         }
 
         $data = $this->modifyRequest($request);
@@ -131,15 +122,7 @@ class PackageController extends AccountBaseController
             }
         }
 
-        $this->packageModules = Module::where('module_name', '<>', 'settings')
-            ->where('module_name', '<>', 'dashboards')
-            ->where('module_name', '<>', 'restApi')
-            ->where('module_name', '<>', 'discount')
-            ->whereNotIn('module_name', Module::disabledModuleArray())
-            ->orderBy('module_name')
-            ->get()
-            ->unique('module_name')
-            ->values();
+        $this->packageModules = Package::sellableModules();
 
         $this->paymentGateway = GlobalPaymentGatewayCredentials::first();
         $this->currencies = GlobalCurrency::all();
@@ -178,7 +161,7 @@ class PackageController extends AccountBaseController
         }
 
         if ($request->has('is_recommended') && $request->is_recommended == 'on') {
-            Package::where('is_recommended', 1)->update(['is_recommended' => 1]);
+            Package::where('is_recommended', 1)->update(['is_recommended' => 0]);
         }
 
         $package = Package::with('companies')->find($id);
@@ -245,7 +228,8 @@ class PackageController extends AccountBaseController
     {
 
         $data = $request->all();
-        $data['module_in_package'] = json_encode($request->module_in_package);
+        $modulesWithDependencies = Package::enforceModuleDependencies((array) $request->module_in_package);
+        $data['module_in_package'] = json_encode($modulesWithDependencies);
         $data['is_private'] = $request->has('is_private') && $request->is_private == 'true' ? 1 : 0;
         $data['is_recommended'] = $request->has('is_recommended') && $request->is_recommended == 'on' ? 1 : 0;
 

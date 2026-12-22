@@ -7,6 +7,8 @@ use App\Http\Controllers\AccountBaseController;
 use App\Models\Product;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 use Modules\Pricing\Entities\PricingTier;
 use Modules\Pricing\Entities\PricingTierItem;
 use Modules\Pricing\Http\Controllers\Concerns\ValidatesBulkRowIds;
@@ -35,9 +37,57 @@ class PricingTierController extends AccountBaseController
         $viewPermission = user()->permission('view_pricing_tiers');
         abort_403($viewPermission == 'none');
 
+        if (config('ui.vue_modules.pricing') && ! request()->ajax()) {
+            return $this->renderVueIndex();
+        }
+
         $this->tiers = PricingTier::orderBy('id', 'desc')->get();
 
         return view('pricing::tiers.index', $this->data);
+    }
+
+    /**
+     * Render Inertia Vue 3 Pricing Tiers page when feature flag is enabled.
+     */
+    private function renderVueIndex(): Response
+    {
+        $search = trim((string) request('search', ''));
+
+        $tiers = PricingTier::withCount('items')
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->orderByDesc('id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(function (PricingTier $tier) {
+                $discount = '--';
+                if ($tier->discount_value !== null && $tier->discount_type) {
+                    $discount = $tier->discount_type === 'percentage'
+                        ? $tier->discount_value.'%'
+                        : (string) $tier->discount_value;
+                }
+                $from = $tier->valid_from ? (string) $tier->valid_from : null;
+                $to = $tier->valid_to ? (string) $tier->valid_to : null;
+
+                return [
+                    'id' => $tier->id,
+                    'name' => $tier->name,
+                    'discount_summary' => $discount,
+                    'priority' => $tier->priority ?? '--',
+                    'validity' => ($from || $to) ? trim(($from ?? '...').' → '.($to ?? '...')) : 'Always',
+                    'items_count' => (int) $tier->items_count,
+                    'is_active' => (bool) $tier->is_active,
+                ];
+            });
+
+        return Inertia::render('Pricing/TiersIndex', [
+            'tiers' => $tiers,
+            'filters' => [
+                'search' => $search,
+            ],
+            'permissions' => [
+                'can_add' => user()->permission('add_pricing_tiers') !== 'none',
+            ],
+        ]);
     }
 
     public function create()

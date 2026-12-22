@@ -257,6 +257,22 @@
             }
         });
 
+        const packageModuleDependencies = @json(\App\Models\SuperAdmin\Package::MODULE_DEPENDENCIES);
+        $('.module_checkbox').on('change', function() {
+            if (!$(this).is(':checked')) {
+                return;
+            }
+            const moduleKey = String($(this).val() || '').toLowerCase();
+            const deps = packageModuleDependencies[moduleKey] || [];
+            deps.forEach(function(dep) {
+                $('.module_checkbox').each(function() {
+                    if (String($(this).val() || '').toLowerCase() === dep) {
+                        $(this).prop('checked', true);
+                    }
+                });
+            });
+        });
+
         $('input[type=radio][name=package_type]').change(function() {
             let packageType = $('#package_type').val();
 

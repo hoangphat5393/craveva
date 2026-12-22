@@ -7,6 +7,8 @@ use App\Models\EmployeeDetails;
 use App\Models\Leave;
 use App\Models\LeaveSetting;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Column;
 
 class LeaveDataTable extends BaseDataTable
@@ -41,7 +43,7 @@ class LeaveDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -260,7 +262,7 @@ class LeaveDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(Leave $model)
     {
@@ -275,7 +277,7 @@ class LeaveDataTable extends BaseDataTable
             ->selectRaw(
                 'leaves.*, leave_types.color, leave_types.type_name, ( select count("lvs.id") from leaves as lvs where lvs.unique_id = leaves.unique_id and lvs.duration = \'multiple\') as count_multiple_leaves',
             )
-            ->groupByRaw('ifnull(leaves.unique_id, leaves.id)');
+            ->groupByRaw('COALESCE(leaves.unique_id, leaves.id)');
 
         if (! is_null(request()->startDate)) {
             $startDate = Carbon::createFromFormat($this->company->date_format, request()->startDate)->toDateString();

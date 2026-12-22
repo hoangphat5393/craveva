@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\PricingResolverContract;
 use App\DataTables\ClientContactsDataTable;
 use App\DataTables\ClientGDPRDataTable;
 use App\DataTables\ClientNotesDataTable;
@@ -54,8 +55,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Modules\Pricing\Entities\ClientProductPricing;
-use Modules\Pricing\Entities\PricingTier;
+use Inertia\Inertia;
 use Modules\Warehouse\Entities\Warehouse;
 
 class ClientController extends AccountBaseController
@@ -86,6 +86,10 @@ class ClientController extends AccountBaseController
 
         abort_403(! in_array($viewPermission, ['all', 'added', 'both']));
 
+        if (config('ui.vue_modules.client') && ! request()->ajax()) {
+            return $this->renderVueIndex($viewPermission);
+        }
+
         if (! request()->ajax()) {
             $this->totalClients = User::allClients(active: false, execute: false)->count();
             $this->subcategories = ClientSubCategory::all();
@@ -96,6 +100,84 @@ class ClientController extends AccountBaseController
         }
 
         return $dataTable->render('clients.index', $this->data);
+    }
+
+    /**
+     * Render the Inertia Vue 3 client index page when feature flag is enabled.
+     */
+    private function renderVueIndex(string $viewPermission): \Inertia\Response
+    {
+        $search = trim((string) request('search', ''));
+        $status = trim((string) request('status', ''));
+        $categoryId = trim((string) request('category_id', ''));
+
+        $company = function_exists('company') ? company() : null;
+        $today = now($company && $company->timezone ? $company->timezone : config('app.timezone'))->toDateString();
+
+        $clientsQuery = User::withoutGlobalScope(ActiveScope::class)
+            ->join('role_user', 'role_user.user_id', '=', 'users.id')
+            ->join('roles', 'roles.id', '=', 'role_user.role_id')
+            ->leftJoin('client_details', 'users.id', '=', 'client_details.user_id')
+            ->leftJoin('client_categories', 'client_details.category_id', '=', 'client_categories.id')
+            ->where('roles.name', 'client')
+            ->select(
+                'users.id',
+                'users.name',
+                'users.email',
+                'users.mobile',
+                'users.country_phonecode',
+                'users.status',
+                'client_details.client_code',
+                'client_details.company_name',
+                'client_categories.category_name as cat_name'
+            );
+
+        app(PricingResolverContract::class)->applyClientListQuery($clientsQuery, $company?->id, $today, false);
+
+        $clients = $clientsQuery
+            ->when(in_array($viewPermission, ['added', 'both']), fn ($q) => $q->where('client_details.added_by', user()->id))
+            ->when($status !== '', fn ($q) => $q->where('users.status', $status))
+            ->when($categoryId !== '', fn ($q) => $q->where('client_details.category_id', $categoryId))
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('users.name', 'like', "%{$search}%")
+                        ->orWhere('users.email', 'like', "%{$search}%")
+                        ->orWhere('client_details.company_name', 'like', "%{$search}%")
+                        ->orWhere('client_details.client_code', 'like', "%{$search}%");
+                });
+            })
+            ->orderByDesc('users.id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(function (User $row) {
+                $mobile = trim((string) ($row->mobile ?? ''));
+                $prefix = $row->country_phonecode !== null && $row->country_phonecode !== '' ? '+'.$row->country_phonecode.' ' : '';
+
+                return [
+                    'id' => $row->id,
+                    'client_code' => $row->client_code ?? '--',
+                    'name' => $row->name,
+                    'company_name' => $row->company_name ?? '--',
+                    'email' => $row->email ?? '--',
+                    'mobile' => $mobile !== '' ? $prefix.$mobile : '--',
+                    'category_name' => $row->cat_name ?? '--',
+                    'pricing_tier_name' => $row->pricing_tier_name ?? '--',
+                    'status' => $row->status,
+                ];
+            });
+
+        return Inertia::render('Clients/Index', [
+            'clients' => $clients,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+                'category_id' => $categoryId,
+            ],
+            'categories' => ClientCategory::all(['id', 'category_name']),
+            'permissions' => [
+                'can_add' => in_array($this->addClientPermission, User::ALL_ADDED_BOTH),
+            ],
+        ]);
     }
 
     /**
@@ -921,39 +1003,18 @@ class ClientController extends AccountBaseController
         $tab = request('tab');
         $this->activeTab = $tab ?: 'profile';
         $this->view = 'clients.ajax.pricing';
-        $this->pricingTier = null;
-        $this->contractPricingRows = collect();
-        $this->contractPricingTotal = 0;
-        $this->contractPricingActiveTotal = 0;
+        $summary = app(PricingResolverContract::class)->getClientPricingSummary(
+            (int) $this->client->id,
+            (int) company()->id,
+            $this->client->clientDetails?->pricing_tier_id ? (int) $this->client->clientDetails->pricing_tier_id : null,
+            $viewClientPricingPermission != 'none',
+            now(company()->timezone)->toDateString()
+        );
 
-        if ($this->client->clientDetails?->pricing_tier_id) {
-            $this->pricingTier = PricingTier::query()
-                ->where('company_id', company()->id)
-                ->find($this->client->clientDetails->pricing_tier_id);
-        }
-
-        if ($viewClientPricingPermission != 'none') {
-            $today = now(company()->timezone)->toDateString();
-
-            $baseContractPricing = ClientProductPricing::query()
-                ->with('product:id,name,sku')
-                ->where('company_id', company()->id)
-                ->where('client_id', $this->client->id);
-
-            $this->contractPricingTotal = (clone $baseContractPricing)->count();
-            $this->contractPricingActiveTotal = (clone $baseContractPricing)
-                ->where('is_active', true)
-                ->whereDate('start_date', '<=', $today)
-                ->where(function ($query) use ($today) {
-                    $query->whereNull('end_date')
-                        ->orWhereDate('end_date', '>=', $today);
-                })
-                ->count();
-            $this->contractPricingRows = (clone $baseContractPricing)
-                ->latest('id')
-                ->limit(10)
-                ->get();
-        }
+        $this->pricingTier = $summary['pricingTier'];
+        $this->contractPricingRows = $summary['contractPricingRows'];
+        $this->contractPricingTotal = $summary['contractPricingTotal'];
+        $this->contractPricingActiveTotal = $summary['contractPricingActiveTotal'];
 
         if (request()->ajax()) {
             return $this->returnAjax($this->view);

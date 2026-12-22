@@ -87,6 +87,26 @@
             --fc-today-bg-color: #f2f4f7;
         }
 
+        /* Unified single-layer loading: disable full-screen white preloader & modernize DataTables processing pill */
+        .preloader-container {
+            display: none !important;
+        }
+
+        div.dataTables_wrapper div.dataTables_processing {
+            padding: 8px 16px !important;
+            width: auto !important;
+            margin-left: 0 !important;
+            transform: translate(-50%, -50%);
+            border-radius: 999px !important;
+            background: rgba(15, 23, 42, 0.88) !important;
+            color: #ffffff !important;
+            font-size: 12px !important;
+            font-weight: 500 !important;
+            border: none !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15) !important;
+            z-index: 20 !important;
+        }
+
         .fc a[data-navlink] {
             color: #99a5b5;
         }
@@ -395,10 +415,10 @@
     @stack('scripts')
 
     <script>
-        $(window).on('load', function() {
-            // Animate loader off screen
+        $(function() {
+            // Hide preloader immediately on DOM ready so slow external assets never block the UI
             init();
-            $(".preloader-container").fadeOut("slow", function() {
+            $(".preloader-container").fadeOut("fast", function() {
                 $(this).removeClass("d-flex");
             });
         });

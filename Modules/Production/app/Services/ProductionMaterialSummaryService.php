@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Production\App\Services;
+namespace Modules\Production\app\Services;
 
 use Modules\Production\Services\ProductionMaterialSummaryService as BaseProductionMaterialSummaryService;
 

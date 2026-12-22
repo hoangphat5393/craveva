@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Modules\Warehouse\Services;
 
 use App\Enums\ProductType;
-use App\Models\Product;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
-use Modules\Purchase\Entities\PurchaseProduct;
 use Modules\Warehouse\Entities\ProductUnitConversion;
 
 class ProductUnitConversionSyncService
@@ -80,9 +79,9 @@ class ProductUnitConversionSyncService
      * @param  list<array{unit_id:int, factor_to_base:float, selling_price:?float, cost_price:?float, for_sale:bool, sort_order:int}>  $rows
      */
     /**
-     * @param  Product|PurchaseProduct  $product  Same `products` row; Purchase module uses PurchaseProduct.
+     * @param  Model  $product  Same `products` row (Product or PurchaseProduct).
      */
-    public function sync(Product|PurchaseProduct $product, array $rows): void
+    public function sync(Model $product, array $rows): void
     {
         if (! Schema::hasTable('product_unit_conversions')) {
             return;
@@ -117,7 +116,7 @@ class ProductUnitConversionSyncService
         });
     }
 
-    public function syncFromRequest(Product|PurchaseProduct $product, Request $request): void
+    public function syncFromRequest(Model $product, Request $request): void
     {
         $type = (string) ($product->type ?? $request->input('type', ''));
 
@@ -135,7 +134,7 @@ class ProductUnitConversionSyncService
     /**
      * @return array{0: int, 1: int}
      */
-    private function productScopeIds(Product|PurchaseProduct $product): array
+    private function productScopeIds(Model $product): array
     {
         if (! $product->id || ! $product->company_id) {
             throw new InvalidArgumentException('Product must be saved before syncing unit conversions.');

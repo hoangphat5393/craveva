@@ -12,6 +12,7 @@ use App\Http\Middleware\EmailVerified;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\EnsureAiOrderIntegrationMethodAllowed;
 use App\Http\Middleware\EnsureTranslationToken;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\MultiCompanySelect;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
@@ -68,6 +69,7 @@ class Kernel extends HttpKernel
             VerifyCsrfToken::class,
             SubstituteBindings::class,
             ThrottleRequests::class.':web',
+            HandleInertiaRequests::class,
         ],
 
         'api' => [

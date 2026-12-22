@@ -7,7 +7,6 @@ use App\Models\StockMovement;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Modules\Production\Entities\ProductionBatch;
 use Modules\Warehouse\DataTables\WarehouseProductBatchesDataTable;
 use Modules\Warehouse\Entities\Warehouse;
 use Modules\Warehouse\Entities\WarehouseProductBatch;
@@ -90,7 +89,7 @@ class WarehouseProductBatchController extends AccountBaseController
 
         $movements = $movementsQuery->orderByDesc('id')->limit(100)->get();
 
-        $productionBatchReferenceType = ProductionBatch::class;
+        $productionBatchReferenceType = 'Modules\\Production\\Entities\\ProductionBatch';
 
         $this->pageTitle = 'warehouse::app.warehouseBatchDetail';
         $this->pageIcon = 'ti-layout';

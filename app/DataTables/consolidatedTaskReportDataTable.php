@@ -51,7 +51,7 @@ class consolidatedTaskReportDataTable extends BaseDataTable
                 'tasks.heading',
                 'tasks.estimate_hours',
                 'tasks.estimate_minutes',
-                DB::raw('IFNULL(SUM(project_time_logs.total_minutes), 0) - IFNULL(SUM(project_time_log_breaks.total_minutes), 0) AS spent_minutes'),
+                DB::raw('COALESCE(SUM(project_time_logs.total_minutes), 0) - COALESCE(SUM(project_time_log_breaks.total_minutes), 0) AS spent_minutes'),
             );
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {

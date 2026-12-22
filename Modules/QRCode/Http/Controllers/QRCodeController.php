@@ -7,6 +7,8 @@ use App\Helper\Reply;
 use App\Http\Controllers\AccountBaseController;
 use App\Models\Currency;
 use Illuminate\Support\Carbon;
+use Inertia\Inertia;
+use Inertia\Response;
 use Modules\QRCode\DataTables\QRCodeDataTable;
 use Modules\QRCode\Entities\QrCodeData;
 use Modules\QRCode\Entities\QRCodeSetting;
@@ -37,7 +39,46 @@ class QRCodeController extends AccountBaseController
 
         abort_403($this->viewQrCodePermission == 'none');
 
+        if (config('ui.vue_modules.qrcode') && ! request()->ajax()) {
+            return $this->renderVueIndex();
+        }
+
         return $dataTable->render('qrcode::qrcode.index', $this->data);
+    }
+
+    /**
+     * Render Inertia Vue 3 QR Code list when feature flag is enabled.
+     */
+    private function renderVueIndex(): Response
+    {
+        $search = trim((string) request('search', ''));
+        $type = trim((string) request('type', ''));
+
+        $qrCodes = QrCodeData::query()
+            ->when($search !== '', fn ($q) => $q->where('title', 'like', "%{$search}%"))
+            ->when($type !== '', fn ($q) => $q->where('type', $type))
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (QrCodeData $row) => [
+                'id' => $row->id,
+                'title' => $row->title ?? '--',
+                'type' => $row->type instanceof Type ? $row->type->value : (string) ($row->type ?? 'text'),
+                'size' => $row->size,
+                'created_at' => $row->created_at?->format('Y-m-d'),
+            ]);
+
+        return Inertia::render('QRCode/Index', [
+            'qrCodes' => $qrCodes,
+            'filters' => [
+                'search' => $search,
+                'type' => $type,
+            ],
+            'types' => array_map(fn (Type $case) => $case->value, Type::cases()),
+            'permissions' => [
+                'can_add' => user()->permission('add_qrcode') === 'all',
+            ],
+        ]);
     }
 
     /**

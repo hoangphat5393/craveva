@@ -4,6 +4,7 @@ namespace App\Models\SuperAdmin;
 
 use App\Models\BaseModel;
 use App\Models\Company;
+use App\Models\Module;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
@@ -92,9 +93,98 @@ class Package extends BaseModel
         'formatted_monthly_price',
     ];
 
+    /**
+     * System-only or unimplemented modules excluded from customer-facing package selection.
+     *
+     * @var list<string>
+     */
+    public const EXCLUDED_PACKAGE_MODULES = [
+        'settings',
+        'dashboards',
+        'restApi',
+        'discount',
+        'developertools',
+        'languagepack',
+        'cybersecurity',
+        'lineintegration',
+    ];
+
+    /**
+     * Required module dependencies (lowercased module_name => required lowercased module_names).
+     *
+     * @var array<string, list<string>>
+     */
+    public const MODULE_DEPENDENCIES = [
+        'production' => ['warehouse', 'products'],
+        'purchase' => ['warehouse', 'products'],
+        'pricing' => ['products', 'clients'],
+        'projectroadmap' => ['projects'],
+        'einvoice' => ['invoices'],
+    ];
+
     public function companies()
     {
         return $this->hasMany(Company::class);
+    }
+
+    /**
+     * Sellable modules displayed in Super Admin package create/edit/list screens.
+     *
+     * @return \Illuminate\Support\Collection<int, Module>
+     */
+    public static function sellableModules()
+    {
+        $excludedLower = array_map('strtolower', self::EXCLUDED_PACKAGE_MODULES);
+
+        return Module::query()
+            ->whereNotIn('module_name', Module::disabledModuleArray())
+            ->orderBy('module_name')
+            ->get()
+            ->reject(fn (Module $module) => in_array(strtolower((string) $module->module_name), $excludedLower, true))
+            ->unique(fn (Module $module) => strtolower((string) $module->module_name))
+            ->values();
+    }
+
+    /**
+     * Ensure required dependency modules are included whenever a dependent module is selected.
+     *
+     * @param  array<int|string, string>  $selectedModules
+     * @return array<int|string, string>
+     */
+    public static function enforceModuleDependencies(array $selectedModules): array
+    {
+        $selectedLower = [];
+        foreach ($selectedModules as $name) {
+            if (is_string($name) && $name !== '') {
+                $selectedLower[strtolower($name)] = true;
+            }
+        }
+
+        $missingDeps = [];
+        foreach (self::MODULE_DEPENDENCIES as $module => $dependencies) {
+            if (isset($selectedLower[$module])) {
+                foreach ($dependencies as $dependency) {
+                    if (! isset($selectedLower[$dependency])) {
+                        $missingDeps[$dependency] = true;
+                    }
+                }
+            }
+        }
+
+        if ($missingDeps === []) {
+            return $selectedModules;
+        }
+
+        $availableModules = Module::query()->get(['id', 'module_name']);
+        foreach ($availableModules as $module) {
+            $lower = strtolower((string) $module->module_name);
+            if (isset($missingDeps[$lower])) {
+                $selectedModules[$module->id] = $module->module_name;
+                unset($missingDeps[$lower]);
+            }
+        }
+
+        return $selectedModules;
     }
 
     /**

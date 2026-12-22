@@ -13,6 +13,7 @@ use App\Models\DashboardWidget;
 use App\Models\Deal;
 use App\Models\DealFollowUp;
 use App\Models\EmployeeDetails;
+use App\Models\EmployeeDocumentExpiry;
 use App\Models\EmployeeShift;
 use App\Models\EmployeeShiftSchedule;
 use App\Models\Event;
@@ -162,7 +163,7 @@ trait EmployeeDashboard
 
         $this->counts = User::without(['clientDetails', 'employeeDetail', 'roles', 'session'])->withCount([
             'timeLogs as totalHoursLogged' => function ($query) {
-                $query->select(DB::raw('IFNULL(sum(total_minutes), 0)'))
+                $query->select(DB::raw('COALESCE(sum(total_minutes), 0)'))
                     ->where('user_id', $this->user->id);
             },
             'tasks as totalCompletedTasks' => function ($query) use ($completedTaskColumn) {
@@ -537,7 +538,7 @@ trait EmployeeDashboard
 
         // Document Expiries for current year
         $currentYear = now(company()->timezone)->year;
-        $this->upcomingDocumentExpiries = \App\Models\EmployeeDocumentExpiry::with('user')
+        $this->upcomingDocumentExpiries = EmployeeDocumentExpiry::with('user')
             ->where('user_id', $this->user->id)
             ->where('alert_enabled', true)
             ->whereYear('expiry_date', $currentYear)

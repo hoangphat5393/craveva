@@ -16,6 +16,8 @@ use App\Models\User;
 use App\Traits\ImportExcel;
 use App\Traits\ProjectProgress;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
 use Modules\ProjectRoadmap\DataTables\ProjectRoadmapDataTable;
 use Modules\ProjectRoadmap\DataTables\ProjectTasksDataTable;
 
@@ -43,6 +45,10 @@ class ProjectRoadmapController extends AccountBaseController
     {
         $viewPermission = user()->permission('view_projects');
         abort_403((! in_array($viewPermission, ['all', 'added', 'owned', 'both'])));
+
+        if (config('ui.vue_modules.projectroadmap') && ! request()->ajax()) {
+            return $this->renderVueIndex($viewPermission);
+        }
 
         if (! request()->ajax()) {
 
@@ -153,8 +159,92 @@ class ProjectRoadmapController extends AccountBaseController
 
         $this->view = 'projectroadmap::ajax.tasks';
 
+        if (config('ui.vue_modules.projectroadmap') && ! request()->ajax()) {
+            return Inertia::render('ProjectRoadmap/Show', [
+                'project' => [
+                    'id' => $this->project->id,
+                    'project_name' => $this->project->project_name,
+                    'project_short_code' => $this->project->project_short_code,
+                    'status' => $this->project->status,
+                    'completion_percent' => $this->project->completion_percent,
+                    'client_name' => $this->project->client?->name,
+                ],
+                'milestoneChart' => $this->milestoneChart,
+                'taskChart' => $this->taskChart,
+                'members' => $this->project->members->map(function ($member) use ($taskCounts, $completedTaskCounts, $lateTaskCounts, $totalHours) {
+                    $uid = $member->user_id;
+
+                    return [
+                        'id' => $uid,
+                        'name' => $member->user?->name ?? '-',
+                        'assigned_tasks' => (int) ($taskCounts[$uid] ?? 0),
+                        'completed_tasks' => (int) ($completedTaskCounts[$uid] ?? 0),
+                        'late_tasks' => (int) ($lateTaskCounts[$uid] ?? 0),
+                        'total_hours' => round((float) ($totalHours[$uid] ?? 0), 2),
+                    ];
+                })->values(),
+            ]);
+        }
+
         return $dataTable->render('projectroadmap::show', $this->data);
 
+    }
+
+    /**
+     * Render the Inertia Vue 3 index page for ProjectRoadmap when feature flag is enabled.
+     */
+    private function renderVueIndex(string $viewPermission): Response
+    {
+        $user = user();
+        $roles = user_roles();
+        $search = trim((string) request('search', ''));
+        $status = trim((string) request('status', ''));
+
+        $projects = Project::with('client')
+            ->when($viewPermission === 'added', fn ($q) => $q->where('added_by', $user->id))
+            ->when($viewPermission === 'owned' && in_array('client', $roles), fn ($q) => $q->where('client_id', $user->id))
+            ->when($viewPermission === 'owned' && in_array('employee', $roles), function ($q) use ($user) {
+                $q->whereHas('members', fn ($m) => $m->where('user_id', $user->id));
+            })
+            ->when($viewPermission === 'both', function ($q) use ($user, $roles) {
+                $q->where(function ($sub) use ($user, $roles) {
+                    $sub->where('added_by', $user->id);
+                    if (in_array('client', $roles)) {
+                        $sub->orWhere('client_id', $user->id);
+                    }
+                    if (in_array('employee', $roles)) {
+                        $sub->orWhereHas('members', fn ($m) => $m->where('user_id', $user->id));
+                    }
+                });
+            })
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('project_name', 'like', "%{$search}%")
+                        ->orWhere('project_short_code', 'like', "%{$search}%");
+                });
+            })
+            ->when($status !== '', fn ($q) => $q->where('status', $status))
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString()
+            ->through(fn (Project $project) => [
+                'id' => $project->id,
+                'project_short_code' => $project->project_short_code,
+                'project_name' => $project->project_name,
+                'client_name' => $project->client?->name,
+                'deadline' => $project->deadline ? $project->deadline->format('Y-m-d') : null,
+                'completion_percent' => $project->completion_percent,
+                'status' => $project->status,
+            ]);
+
+        return Inertia::render('ProjectRoadmap/Index', [
+            'projects' => $projects,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+            ],
+            'statuses' => ProjectStatusSetting::where('status', 'active')->get(['status_name']),
+        ]);
     }
 
     /**

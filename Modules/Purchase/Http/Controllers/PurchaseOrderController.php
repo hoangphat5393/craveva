@@ -19,6 +19,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Inertia\Inertia;
+use Inertia\Response;
 use Modules\Purchase\DataTables\PurchaseOrderDataTable;
 use Modules\Purchase\Entities\PurchaseItem;
 use Modules\Purchase\Entities\PurchaseItemImage;
@@ -60,7 +62,70 @@ class PurchaseOrderController extends AccountBaseController
         abort_403(! in_array($viewPermission, ['all', 'added', 'owned', 'both']));
         $this->pageTitle = 'purchase::app.menu.purchaseOrder';
 
+        if (config('ui.vue_modules.purchase') && ! request()->ajax()) {
+            return $this->renderVueIndex($viewPermission);
+        }
+
         return $dataTable->render('purchase::purchase-order.index', $this->data);
+    }
+
+    /**
+     * Render Inertia Vue 3 Purchase Orders index when feature flag is enabled.
+     */
+    private function renderVueIndex(string $viewPermission): Response
+    {
+        $search = trim((string) request('search', ''));
+        $billedStatus = trim((string) request('billed_status', ''));
+        $deliveryStatus = trim((string) request('delivery_status', ''));
+
+        $orders = PurchaseOrder::query()
+            ->join('purchase_vendors', 'purchase_vendors.id', '=', 'purchase_orders.vendor_id')
+            ->select(
+                'purchase_orders.id',
+                'purchase_orders.purchase_order_number',
+                'purchase_orders.purchase_date',
+                'purchase_orders.expected_delivery_date',
+                'purchase_orders.total',
+                'purchase_orders.billed_status',
+                'purchase_orders.delivery_status',
+                'purchase_orders.added_by',
+                'purchase_vendors.primary_name as vendor_name',
+                'purchase_vendors.currency_id'
+            )
+            ->when($viewPermission === 'added', fn ($q) => $q->where('purchase_orders.added_by', user()->id))
+            ->when($billedStatus !== '', fn ($q) => $q->where('purchase_orders.billed_status', $billedStatus))
+            ->when($deliveryStatus !== '', fn ($q) => $q->where('purchase_orders.delivery_status', $deliveryStatus))
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('purchase_orders.purchase_order_number', 'like', "%{$search}%")
+                        ->orWhere('purchase_vendors.primary_name', 'like', "%{$search}%");
+                });
+            })
+            ->orderByDesc('purchase_orders.id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (PurchaseOrder $row) => [
+                'id' => $row->id,
+                'purchase_order_number' => $row->purchase_order_number,
+                'vendor_name' => $row->vendor_name ?? '--',
+                'purchase_date' => $row->purchase_date ? $row->purchase_date->format('Y-m-d') : '--',
+                'expected_delivery_date' => $row->expected_delivery_date ? $row->expected_delivery_date->format('Y-m-d') : '--',
+                'total_formatted' => currency_format($row->total, $row->currency_id ?? ''),
+                'billed_status' => $row->billed_status,
+                'delivery_status' => $row->delivery_status,
+            ]);
+
+        return Inertia::render('Purchase/OrdersIndex', [
+            'orders' => $orders,
+            'filters' => [
+                'search' => $search,
+                'billed_status' => $billedStatus,
+                'delivery_status' => $deliveryStatus,
+            ],
+            'permissions' => [
+                'can_add' => in_array(user()->permission('add_purchase_order'), ['all', 'added']),
+            ],
+        ]);
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Observers\SuperAdmin;
 
 use App\Models\PackageUpdateNotify;
 use App\Models\SuperAdmin\Package;
+use App\Models\User;
 use App\Observers\CompanyObserver;
 
 class PackageObserver
@@ -21,6 +22,13 @@ class PackageObserver
         $package->companies->each(function ($company) use ($package) {
             if ($package->isDirty('module_in_package')) {
                 (new CompanyObserver)->updateModuleSettings($company);
+
+                User::withoutGlobalScopes()
+                    ->where('company_id', $company->id)
+                    ->pluck('id')
+                    ->each(static function ($userId): void {
+                        cache()->forget('user_modules_'.$userId);
+                    });
             }
 
             $companyEmployeesCount = $company->employees()->count();

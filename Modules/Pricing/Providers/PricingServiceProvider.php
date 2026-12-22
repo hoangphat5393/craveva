@@ -2,7 +2,9 @@
 
 namespace Modules\Pricing\Providers;
 
+use App\Contracts\PricingResolverContract;
 use Illuminate\Support\ServiceProvider;
+use Modules\Pricing\Services\ModulePricingResolver;
 
 class PricingServiceProvider extends ServiceProvider
 {
@@ -18,6 +20,7 @@ class PricingServiceProvider extends ServiceProvider
 
     public function register()
     {
+        $this->app->bind(PricingResolverContract::class, ModulePricingResolver::class);
         $this->app->register(RouteServiceProvider::class);
     }
 

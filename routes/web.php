@@ -239,6 +239,7 @@ use App\Http\Controllers\RecurringInvoiceController;
 use App\Http\Controllers\TicketCustomFormController;
 use App\Http\Controllers\TimelogWeeklyApprovalController;
 use App\Http\Controllers\WeeklyTimesheetController;
+use Inertia\Inertia;
 
 Route::group(['middleware' => ['auth', 'multi-company-select', 'email_verified'], 'prefix' => 'account'], function () {
     Route::post('image/upload', [ImageController::class, 'store'])->name('image.store');
@@ -246,6 +247,13 @@ Route::group(['middleware' => ['auth', 'multi-company-select', 'email_verified']
     Route::get('account-unverified', [DashboardController::class, 'accountUnverified'])->name('account_unverified');
     Route::get('checklist', [DashboardController::class, 'checklist'])->name('checklist');
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('vue-healthcheck', function () {
+        return Inertia::render('HealthCheck', [
+            'appName' => config('app.name'),
+            'laravelVersion' => app()->version(),
+            'vueModules' => config('ui.vue_modules', []),
+        ]);
+    })->name('vue.healthcheck');
     Route::get('ai-workspace', [AiWorkspaceController::class, 'index'])->name('ai-workspace.index');
     Route::get('dashboard-advanced', [DashboardController::class, 'advancedDashboard'])->name('dashboard.advanced');
     Route::post('dashboard/widget/{dashboardType}', [DashboardController::class, 'widget'])->name('dashboard.widget');

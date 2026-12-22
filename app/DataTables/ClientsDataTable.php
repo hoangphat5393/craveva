@@ -2,6 +2,8 @@
 
 namespace App\DataTables;
 
+use App\Contracts\PricingResolverContract;
+use App\Contracts\PricingResolverContract;
 use App\Helper\Common;
 use App\Models\ClientDetails;
 use App\Models\CustomField;
@@ -201,11 +203,9 @@ class ClientsDataTable extends BaseDataTable
             ->join('role_user', 'role_user.user_id', '=', 'users.id')
             ->leftJoin('client_details', 'users.id', '=', 'client_details.user_id')
             ->leftJoin('client_categories', 'client_details.category_id', '=', 'client_categories.id')
-            ->leftJoin('pricing_tiers', 'client_details.pricing_tier_id', '=', 'pricing_tiers.id')
             ->join('roles', 'roles.id', '=', 'role_user.role_id')
             ->select(
                 'client_categories.category_name as cat_name',
-                'pricing_tiers.name as pricing_tier_name',
                 'users.id',
                 'client_details.client_code as client_code',
                 'users.salutation',
@@ -226,19 +226,6 @@ class ClientsDataTable extends BaseDataTable
                 'client_details.business_type',
                 'client_details.business_closure_date'
             )
-            ->selectSub(function ($query) use ($today, $companyId) {
-                $query->from('client_product_pricing')
-                    ->select(DB::raw('1'))
-                    ->whereColumn('client_product_pricing.client_id', 'users.id')
-                    ->where('client_product_pricing.company_id', $companyId)
-                    ->where('client_product_pricing.is_active', true)
-                    ->whereDate('client_product_pricing.start_date', '<=', $today)
-                    ->where(function ($q) use ($today) {
-                        $q->whereNull('client_product_pricing.end_date')
-                            ->orWhereDate('client_product_pricing.end_date', '>=', $today);
-                    })
-                    ->limit(1);
-            }, 'contract_pricing_active')
             ->selectSub(function ($query) use ($companyId) {
                 $payments = DB::table('payments')
                     ->select('invoice_id', DB::raw('SUM(amount) as paid_amount'))
@@ -257,6 +244,8 @@ class ClientsDataTable extends BaseDataTable
             }, 'outstanding_balance')
             ->where('roles.name', 'client')
             ->whereNull('users.is_client_contact');
+
+        app(PricingResolverContract::class)->applyClientListQuery($users, $companyId, $today, true);
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
@@ -375,6 +364,8 @@ class ClientsDataTable extends BaseDataTable
      */
     protected function getColumns()
     {
+        $pricingEnabled = app(PricingResolverContract::class)->isEnabledForCurrentTenant();
+
         $data = [
             'check' => [
                 'title' => '<input type="checkbox" name="select_all_table" id="select-all-table" onclick="selectAllTable(this)">',
@@ -386,8 +377,8 @@ class ClientsDataTable extends BaseDataTable
             __('app.id') => ['data' => 'id', 'name' => 'id', 'title' => __('app.id'), 'visible' => showId()],
             __('app.clientCode') => ['data' => 'client_code', 'name' => 'client_details.client_code', 'title' => __('app.clientCode')],
             __('app.name') => ['data' => 'name', 'name' => 'name', 'exportable' => false, 'title' => __('app.name')],
-            __('pricing::app.pricingTier') => ['data' => 'pricing_tier_name', 'name' => 'pricing_tiers.name', 'title' => __('pricing::app.pricingTier')],
-            __('pricing::app.menu.contractPricing') => ['data' => 'contract_pricing_active', 'name' => 'contract_pricing_active', 'orderable' => false, 'searchable' => false, 'title' => __('pricing::app.menu.contractPricing')],
+            __('pricing::app.pricingTier') => ['data' => 'pricing_tier_name', 'name' => 'pricing_tiers.name', 'visible' => $pricingEnabled, 'orderable' => $pricingEnabled, 'searchable' => $pricingEnabled, 'title' => __('pricing::app.pricingTier')],
+            __('pricing::app.menu.contractPricing') => ['data' => 'contract_pricing_active', 'name' => 'contract_pricing_active', 'visible' => $pricingEnabled, 'orderable' => false, 'searchable' => false, 'title' => __('pricing::app.menu.contractPricing')],
             __('modules.invoices.amountDue') => ['data' => 'outstanding_balance', 'name' => 'outstanding_balance', 'orderable' => false, 'searchable' => false, 'visible' => false, 'title' => __('modules.invoices.amountDue')],
             __('modules.client.salutation') => ['data' => 'client_name', 'name' => 'users.salutation', 'visible' => false, 'title' => __('modules.client.salutation')],
             __('app.email') => ['data' => 'email', 'name' => 'email', 'visible' => false, 'title' => __('app.email')],

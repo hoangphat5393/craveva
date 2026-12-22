@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 use Modules\Production\DataTables\ProductionOrdersDataTable;
 use Modules\Production\Entities\ProductionBatch;
 use Modules\Production\Entities\ProductionBom;
@@ -52,7 +54,72 @@ class ProductionOrderController extends AccountBaseController
 
         $this->pageTitle = __('production::app.menuProductionOrders');
 
+        if (config('ui.vue_modules.production') && ! request()->ajax()) {
+            return $this->renderVueIndex();
+        }
+
         return $dataTable->render('production::orders.index', $this->data);
+    }
+
+    /**
+     * Render Inertia Vue 3 Production Orders index when feature flag is enabled.
+     */
+    private function renderVueIndex(): Response
+    {
+        $search = trim((string) request('search', ''));
+        $status = trim((string) request('status', ''));
+
+        $orders = ProductionOrder::query()
+            ->leftJoin('products as output_products', 'output_products.id', '=', 'production_orders.output_product_id')
+            ->leftJoin('unit_types as output_unit_types', 'output_unit_types.id', '=', 'output_products.unit_id')
+            ->leftJoin('production_boms as boms', 'boms.id', '=', 'production_orders.production_bom_id')
+            ->select(
+                'production_orders.id',
+                'production_orders.status',
+                'production_orders.planned_quantity',
+                'output_products.name as output_product_name',
+                'output_unit_types.unit_type as fg_unit_type',
+                'boms.code as bom_code',
+                'boms.version as bom_version'
+            )
+            ->where('production_orders.company_id', (int) company()->id)
+            ->when($status !== '', fn ($q) => $q->where('production_orders.status', $status))
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('production_orders.id', 'like', "%{$search}%")
+                        ->orWhere('output_products.name', 'like', "%{$search}%")
+                        ->orWhere('boms.code', 'like', "%{$search}%");
+                });
+            })
+            ->orderByDesc('production_orders.id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(function (ProductionOrder $row) {
+                $parts = array_values(array_filter([
+                    trim((string) ($row->bom_code ?? '')),
+                    trim((string) ($row->bom_version ?? '')),
+                ]));
+
+                return [
+                    'id' => $row->id,
+                    'output_product_name' => $row->output_product_name ?: '--',
+                    'bom_label' => $parts !== [] ? implode(' · ', $parts) : '--',
+                    'planned_quantity' => rtrim(rtrim(number_format((float) $row->planned_quantity, 4, '.', ''), '0'), '.') ?: '0',
+                    'fg_unit_type' => $row->fg_unit_type ?: '--',
+                    'status' => $row->status,
+                ];
+            });
+
+        return Inertia::render('Production/OrdersIndex', [
+            'orders' => $orders,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+            ],
+            'permissions' => [
+                'can_add' => in_array((string) user()->permission('add_production_orders'), ['all', 'added', 'owned', 'both'], true),
+            ],
+        ]);
     }
 
     public function create(Request $request): View|array
@@ -245,7 +312,7 @@ class ProductionOrderController extends AccountBaseController
                 $batch = ProductionBatch::query()->create([
                     'company_id' => $order->company_id,
                     'production_order_id' => $order->id,
-                    'batch_code' => 'PB-' . $order->id . '-' . strtoupper(substr(str_replace('.', '', uniqid('', true)), -8)),
+                    'batch_code' => 'PB-'.$order->id.'-'.strtoupper(substr(str_replace('.', '', uniqid('', true)), -8)),
                 ]);
 
                 app(ProductionBatchPlannedLinesApplicator::class)->autoApplyIfConfigured($batch->fresh(['order']));
@@ -317,15 +384,15 @@ class ProductionOrderController extends AccountBaseController
             }
 
             if ($recentSalesOrders->contains(
-                static fn(Order $row): bool => (int) $row->id === (int) $linkedSalesOrder->id
+                static fn (Order $row): bool => (int) $row->id === (int) $linkedSalesOrder->id
             )) {
                 return $recentSalesOrders;
             }
 
             return $recentSalesOrders
                 ->prepend($linkedSalesOrder)
-                ->unique(static fn(Order $row): int => (int) $row->id)
-                ->sortByDesc(static fn(Order $row): int => (int) $row->id)
+                ->unique(static fn (Order $row): int => (int) $row->id)
+                ->sortByDesc(static fn (Order $row): int => (int) $row->id)
                 ->values();
         };
 
@@ -341,10 +408,10 @@ class ProductionOrderController extends AccountBaseController
 
         $this->projects = config('production.ui.show_linked_project_on_order_form')
             ? Project::query()
-            ->where('company_id', $companyId)
-            ->orderByDesc('id')
-            ->limit(250)
-            ->get(['id', 'project_name'])
+                ->where('company_id', $companyId)
+                ->orderByDesc('id')
+                ->limit(250)
+                ->get(['id', 'project_name'])
             : collect();
     }
 

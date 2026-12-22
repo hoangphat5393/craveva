@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\PricingResolverContract;
 use App\DataTables\ProductsDataTable;
 use App\Helper\Files;
 use App\Helper\Reply;
@@ -24,7 +25,7 @@ use Froiden\RestAPI\Exceptions\RelatedResourceNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
-use Modules\Pricing\Services\PricingService;
+use Inertia\Inertia;
 
 class ProductController extends AccountBaseController
 {
@@ -51,6 +52,10 @@ class ProductController extends AccountBaseController
         $viewPermission = user()->permission('view_product');
         abort_403(! in_array($viewPermission, ['all', 'added']));
 
+        if (config('ui.vue_modules.product') && ! request()->ajax()) {
+            return $this->renderVueIndex($viewPermission);
+        }
+
         $productDetails = [];
         $productDetails = OrderCart::all();
         $this->productDetails = $productDetails;
@@ -63,6 +68,49 @@ class ProductController extends AccountBaseController
         $this->unitTypes = UnitType::all();
 
         return $dataTable->render('products.index', $this->data);
+    }
+
+    /**
+     * Render Inertia Vue 3 product index page when feature flag is enabled.
+     */
+    private function renderVueIndex(string $viewPermission): \Inertia\Response
+    {
+        $search = trim((string) request('search', ''));
+        $categoryId = trim((string) request('category_id', ''));
+
+        $products = Product::with(['category:id,category_name', 'unit:id,unit_type'])
+            ->when($viewPermission === 'added', fn ($q) => $q->where('added_by', user()->id))
+            ->when($categoryId !== '', fn ($q) => $q->where('category_id', $categoryId))
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('name', 'like', "%{$search}%")
+                        ->orWhere('sku', 'like', "%{$search}%");
+                });
+            })
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (Product $product) => [
+                'id' => $product->id,
+                'sku' => $product->sku ?: '--',
+                'name' => $product->name,
+                'category_name' => $product->category?->category_name ?? '--',
+                'unit_name' => $product->unit?->unit_type ?? '--',
+                'price' => $product->price,
+                'allow_purchase' => (bool) $product->allow_purchase,
+            ]);
+
+        return Inertia::render('Products/Index', [
+            'products' => $products,
+            'filters' => [
+                'search' => $search,
+                'category_id' => $categoryId,
+            ],
+            'categories' => ProductCategory::all(['id', 'category_name']),
+            'permissions' => [
+                'can_add' => in_array(user()->permission('add_product'), ['all', 'added']),
+            ],
+        ]);
     }
 
     /**
@@ -366,20 +414,13 @@ class ProductController extends AccountBaseController
 
             $unitPrice = $orderCartUpdate->unit_price;
 
-            if (in_array('client', user_roles()) && class_exists(PricingService::class)) {
-                try {
-                    $pricingService = app(PricingService::class);
-                    $calculated = $pricingService->calculate($newItem, user()->id, $quantity);
-
-                    if (isset($calculated['price'])) {
-                        // If PricingService returns total price (including volume discounts), calculate effective unit price
-                        $unitPrice = $quantity > 0 ? $calculated['price'] / $quantity : $calculated['unit_price'];
-                    } else {
-                        $unitPrice = $calculated['unit_price'];
-                    }
-                } catch (\Exception $e) {
-                    // Fallback
-                }
+            if (in_array('client', user_roles())) {
+                $unitPrice = app(PricingResolverContract::class)->resolveUnitPrice(
+                    (int) $newItem,
+                    (int) user()->id,
+                    (float) $quantity,
+                    (float) $unitPrice
+                );
             }
 
             OrderCart::where('product_id', '=', $newItem)->where('client_id', user()->id)->update(
@@ -399,19 +440,13 @@ class ProductController extends AccountBaseController
 
             $price = $productDetails->price ?? 0;
 
-            if (in_array('client', user_roles()) && class_exists(PricingService::class)) {
-                try {
-                    $pricingService = app(PricingService::class);
-                    $calculated = $pricingService->calculate($productDetails->id, user()->id, $quantity);
-
-                    if (isset($calculated['price'])) {
-                        $price = $quantity > 0 ? $calculated['price'] / $quantity : $calculated['unit_price'];
-                    } else {
-                        $price = $calculated['unit_price'];
-                    }
-                } catch (\Exception $e) {
-                    // Fallback to base price
-                }
+            if (in_array('client', user_roles())) {
+                $price = app(PricingResolverContract::class)->resolveUnitPrice(
+                    (int) $productDetails->id,
+                    (int) user()->id,
+                    (float) $quantity,
+                    (float) $price
+                );
             }
 
             $product = new OrderCart;

@@ -31,6 +31,7 @@ tags: [docs, architecture, overlap-audit, modules, coupling, refactor]
 | **`Core → Modules/Performance`** | 1 file | **0 file** | ✅ **Đã gỡ xong** | Bỏ tham chiếu cứng `PerformanceSetting::MODULE_NAME` ở `people-sidebar-accordions.blade.php`. |
 | **`Core → 10 add-on modules khác`** | 3 file (`menu.blade.php`, `AuditDeveloperToolsCommand`, `DailyScheduleReminder`) | **0 file** | ✅ **Đã gỡ xong** | Gỡ sạch tham chiếu cứng tới `Asset`, `Policy`, `QRCode`, `Biolinks`, `Biometric`, `Webhooks`, `ServerManager`, `Zoom`, `DeveloperTools`, `Recruit` khỏi Core. |
 | **`Core → Modules/Purchase`** | 11 file | **6 file Eloquent relation** _(0 Controller/View/Helper/Trait)_ | ✅ **Đã tách lớp thực thi** | Tạo `App\Contracts\PurchaseIntegrationContract` (`DefaultPurchaseIntegration` / `ModulePurchaseIntegration`); gỡ sạch khỏi `InvoiceController`, `ImportExcel`, `CompanyDocumentTerms`, `CustomFieldGroup`, `orders/ajax/show.blade.php`. Giữ nguyên 6 Model relation (`DeliveryOrder`, `Grn`, `Order`, `Product`, `InvoiceItems`, `StockMovement`) để không vỡ eager loading ở v1. |
+| **`Core → Modules/Warehouse`** | 19 file | **5 file Eloquent relation** _(0 Controller/Observer/Service/View/Trait)_ | ✅ **Đã tách lớp thực thi** | Tạo `App\Contracts\WarehouseIntegrationContract` + `App\Exceptions\WarehouseOperationException`; gỡ sạch khỏi 13 file thực thi của Core (`InvoiceController`, `InvoiceObserver`, `OrderController`, `CreditNoteObserver`, `CreditNoteItemObserver`, `ClientController`, `ClientImportProcessor`, `AiIntegrationOrdersController`, `AiOrderWebhookOrderCreationService`, `DocumentLineUnitPricing`, `OrderProductUnitPrice`, `ImportExcel`, `bom-lines.blade.php`). Giữ nguyên 5 Model relation (`ClientDetails`, `CreditNoteItem`, `DeliveryOrder`, `Grn`, `StockMovement`) ở v1. |
 | **`Purchase → Modules/Pricing`** | 1 file | **0 file** | ✅ **Đã gỡ xong** | Chuyển `PurchaseProductsDataTable.php` sang `App\Contracts\PricingResolverContract` (đồng thời đảm bảo check đúng gói `pricing` của tenant). |
 | **Vòng lặp `Warehouse ↔ Production`** | 1 file ngược | **0 file ngược** | ✅ **Đã cắt đứt** | Bỏ `use Modules\Production\Entities\ProductionBatch` trong `WarehouseProductBatchController.php`. |
 | **Vòng lặp `Production ↔ Purchase`** | 3 file `Purchase → Production` | **0 file** | ✅ **Đã cắt đứt** | Chuyển `sidebar.blade.php`, `SalesDoService`, `ProductionFgInventoryLedgerSync` sang dùng `App\Contracts\ProductionIntegrationContract`. |
@@ -44,7 +45,7 @@ tags: [docs, architecture, overlap-audit, modules, coupling, refactor]
 
 | Loại chồng chéo / phụ thuộc chéo | Số lượng hiện tại | Mức độ nghiêm trọng |
 | :--- | :--- | :--- |
-| **1. Core (`app/` & `resources/views/`) phụ thuộc ngược vào `Modules/*`** | **Chỉ còn 2 module chính** (`Warehouse` 19 file; `Purchase` chỉ còn 6 Model Eloquent relation — 0 Controller/View/Helper; `Gitlab` 1 file giữ lại) — _đã gỡ sạch toàn bộ 14 add-on module còn lại (`Pricing`, `Payroll`, `Production`, `Performance`, `Asset`, `Policy`, `QRCode`, `Biolinks`, `Biometric`, `Webhooks`, `ServerManager`, `Zoom`, `DeveloperTools`, `Recruit`) ✅_ | **Trung bình** |
+| **1. Core (`app/` & `resources/views/`) phụ thuộc ngược vào `Modules/*`** | **0 Controller/Observer/Service/View/Trait** gọi trực tiếp bất kỳ add-on module nào _(chỉ còn 6 Model Eloquent relation → `Purchase`, 5 Model Eloquent relation → `Warehouse`, và 1 file `Gitlab` giữ lại có chủ đích)_ ✅ | **Thấp (Đã kiểm soát)** |
 | **2. Vòng lặp phụ thuộc 2 chiều giữa các Module (Circular Dependencies)** | **1 cặp vòng lặp còn lại** (`Purchase ↔ Warehouse`) — _đã cắt đứt `Production ↔ Warehouse` ✅ và `Production ↔ Purchase` ✅_ | **Cao** |
 | **3. Phụ thuộc chéo 1 chiều giữa các Module** | **19 cạnh phụ thuộc** _(đã gỡ `Purchase → Pricing` ✅; còn `Recruit → Zoom/Payroll`, `Onboarding → Recruit`, `Letter → Webhooks`, `Webhooks → 11 modules`)_ | **Trung bình** |
 | **4. Bảng/Model Core bị ≥ 2 Module cùng đọc/ghi trực tiếp** | **35 Core Models** _(nặng nhất: `Project` 9 module, `EmployeeDetails` 7 module, `Product` / `Order` / `ClientDetails` 5 module, `Invoice` / `Expense` / `Task` 4 module)_ | **Cao** |
@@ -78,7 +79,7 @@ Theo nguyên tắc modular, **Module được gọi Core**, nhưng **Core không
 - ~~**`Core → Modules/Production`**~~ → ✅ **ĐÃ GỠ SẠCH (2026-12-22)**: **0 file** (dùng `App\Contracts\ProductionIntegrationContract`).
 - ~~**`Core → Modules/Payroll`**~~ → ✅ **ĐÃ GỠ SẠCH (2026-12-22)**: **0 file** (dùng `App\Contracts\PayrollEmployeeContract`).
 - ~~**`Core → 11 add-on modules nhỏ`** (`Asset`, `Biolinks`, `Biometric`, `DeveloperTools`, `Performance`, `Policy`, `QRCode`, `Recruit`, `ServerManager`, `Webhooks`, `Zoom`)~~ → ✅ **ĐÃ GỠ SẠCH (2026-12-22)**: **0 file**.
-- **`Core → Modules/Warehouse` (19 file Core):** `Warehouse`, `WarehouseImport`, `WarehouseBusinessException`…
+- **`Core → Modules/Warehouse` (5 file Model Eloquent relation — đã gỡ 13/18 file code thực thi ✅):** Đã tách toàn bộ 13 file Controller/Observer/Service/Support/Trait/View qua `App\Contracts\WarehouseIntegrationContract` và `App\Exceptions\WarehouseOperationException`; chỉ giữ lại 5 quan hệ Eloquent (`ClientDetails`, `CreditNoteItem`, `DeliveryOrder`, `Grn`, `StockMovement`) ở v1.
 - **`Core → Modules/Purchase` (6 file Model Eloquent relation — đã gỡ 5/11 file thực thi ✅):** Đã tách `InvoiceController`, `ImportExcel`, `CompanyDocumentTerms`, `CustomFieldGroup`, `orders/ajax/show.blade.php` qua `App\Contracts\PurchaseIntegrationContract`; chỉ giữ lại 6 quan hệ Eloquent (`DeliveryOrder`, `Grn`, `Order`, `Product`, `InvoiceItems`, `StockMovement`) ở v1.
 - **`Core → Modules/Gitlab` (1 file Core — Giữ lại có chủ đích):** Tham chiếu `Modules\Gitlab\Entities\GitlabProject/GitlabSetting/GitlabTask` (bọc trong `if (module_enabled('Gitlab'))`, giữ lại để dự phòng phát triển tích hợp GitLab sau này).
 
@@ -91,7 +92,7 @@ Theo nguyên tắc modular, **Module được gọi Core**, nhưng **Core không
 - **`Recruit → Payroll`** (1 file): gọi `SalaryComponent` & `EmployeeMonthlySalaryController`.
 - **`Onboarding → Recruit`** (1 file): dùng `OnboardingStartEvent`.
 - **`Letter → Webhooks`** (1 file): đọc `WebhooksLog`.
-- **`Webhooks → 11 Modules`** (`Affiliate`, `Asset`, `Biometric`, `Letter`, `Onboarding`, `Payroll`, `Performance`, `Purchase`, `Recruit`, `Warehouse`, `Zoom`): đăng ký Observer/Variable cho từng entity.
+- **`Webhooks → 6 Modules`** (`Asset`, `Letter`, `Purchase`, `Recruit`, `Warehouse`, `Zoom` trong `$modelMap` của `WebhooksServiceProvider.php` — _5 module còn lại chỉ nằm trong `WebhookIntegrationTest.php`_): **An toàn runtime** vì đã bọc `class_exists(...)`, chỉ là điểm cải thiện kiến trúc (không phải bug, không cần gấp trên v1).
 
 ---
 

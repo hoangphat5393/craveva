@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Contracts\WarehouseIntegrationContract;
 use App\Events\InvoiceUpdatedEvent;
 use App\Events\NewInvoiceEvent;
 use App\Helper\Files;
@@ -25,7 +26,6 @@ use App\Traits\UnitTypeSaveTrait;
 use Carbon\Carbon;
 use Exception;
 use Google_Service_Calendar_Event;
-use Modules\Warehouse\Services\InvoiceWarehouseStockService;
 
 class InvoiceObserver
 {
@@ -231,7 +231,7 @@ class InvoiceObserver
         }
 
         if (! isSeedingData()) {
-            app(InvoiceWarehouseStockService::class)->syncInvoiceStock($invoice->fresh(['items', 'clientdetails']));
+            app(WarehouseIntegrationContract::class)->syncInvoiceStock($invoice->fresh(['items', 'clientdetails']));
         }
     }
 
@@ -396,14 +396,14 @@ class InvoiceObserver
         }
 
         if (! isSeedingData()) {
-            app(InvoiceWarehouseStockService::class)->syncInvoiceStock($invoice->fresh(['items', 'clientdetails']));
+            app(WarehouseIntegrationContract::class)->syncInvoiceStock($invoice->fresh(['items', 'clientdetails']));
         }
     }
 
     public function deleting(Invoice $invoice)
     {
         if (! isSeedingData()) {
-            app(InvoiceWarehouseStockService::class)->reverseAllPostings($invoice);
+            app(WarehouseIntegrationContract::class)->reverseAllInvoiceStockPostings($invoice);
         }
 
         $universalSearches = UniversalSearch::where('searchable_id', $invoice->id)->where('module_type', 'invoice')->get();

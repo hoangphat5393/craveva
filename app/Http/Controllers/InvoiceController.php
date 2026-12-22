@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\PurchaseIntegrationContract;
+use App\Contracts\WarehouseIntegrationContract;
 use App\DataTables\InvoicesDataTable;
 use App\Events\NewInvoiceEvent;
 use App\Events\NewPaymentEvent;
@@ -48,8 +49,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
-use Modules\Warehouse\Services\InvoiceWarehouseStockService;
-use Modules\Warehouse\Services\WarehouseFlowConfigService;
 use Stripe\Customer;
 use Stripe\PaymentIntent;
 use Stripe\Stripe;
@@ -277,12 +276,12 @@ class InvoiceController extends AccountBaseController
         $stockAdjustment = [];
         $userId = UserService::getUserId();
 
-        $whStockSvc = app(InvoiceWarehouseStockService::class);
-        if ($request->do_it_later == 'direct' && $whStockSvc->isEnabled()) {
-            if (! $whStockSvc->validateRequestHasResolvableWarehouse($request)) {
+        $whStockSvc = app(WarehouseIntegrationContract::class);
+        if ($request->do_it_later == 'direct' && $whStockSvc->isInvoiceStockEnabled()) {
+            if (! $whStockSvc->validateInvoiceHasResolvableWarehouse($request)) {
                 return Reply::error(__('warehouse::app.err_no_warehouse_for_invoice'));
             }
-            $check = $whStockSvc->validateRequestLinesAgainstWarehouse($request);
+            $check = $whStockSvc->validateInvoiceLinesAgainstWarehouse($request);
             if (! empty($check)) {
                 return Reply::dataOnly(['status' => 'error', 'data' => $check, 'showValue' => true, 'title' => $this->pageTitle]);
             }
@@ -410,7 +409,7 @@ class InvoiceController extends AccountBaseController
         $invoice->bank_account_id = $request->bank_account_id;
         $invoice->payment_status = $request->payment_status == null ? '0' : $request->payment_status;
         $invoice->invoice_payment_id = $request->invoice_payment_id;
-        if ($whStockSvc->isEnabled()) {
+        if ($whStockSvc->isInvoiceStockEnabled()) {
             DB::transaction(function () use ($invoice) {
                 $invoice->save();
             });
@@ -513,7 +512,7 @@ class InvoiceController extends AccountBaseController
             return null;
         }
 
-        $outboundMode = app(WarehouseFlowConfigService::class)->salesOutboundMode($companyId);
+        $outboundMode = app(WarehouseIntegrationContract::class)->salesOutboundMode($companyId);
         if ($outboundMode !== 'shipment') {
             return null;
         }
@@ -939,12 +938,12 @@ class InvoiceController extends AccountBaseController
         $amount = $request->amount;
         $userId = UserService::getUserId();
 
-        $whStockSvc = app(InvoiceWarehouseStockService::class);
-        if ($request->do_it_later == 'direct' && $whStockSvc->isEnabled()) {
-            if (! $whStockSvc->validateRequestHasResolvableWarehouse($request)) {
+        $whStockSvc = app(WarehouseIntegrationContract::class);
+        if ($request->do_it_later == 'direct' && $whStockSvc->isInvoiceStockEnabled()) {
+            if (! $whStockSvc->validateInvoiceHasResolvableWarehouse($request)) {
                 return Reply::error(__('warehouse::app.err_no_warehouse_for_invoice'));
             }
-            $check = $whStockSvc->validateRequestLinesAgainstWarehouse($request, (int) $id);
+            $check = $whStockSvc->validateInvoiceLinesAgainstWarehouse($request, (int) $id);
             if (! empty($check)) {
                 return Reply::dataOnly(['status' => 'error', 'data' => $check, 'showValue' => true, 'title' => $this->pageTitle]);
             }
@@ -1046,7 +1045,7 @@ class InvoiceController extends AccountBaseController
         $invoice->bank_account_id = $request->bank_account_id;
         $invoice->payment_status = $request->payment_status == null ? '0' : $request->payment_status;
         $invoice->invoice_payment_id = $request->invoice_payment_id;
-        if ($whStockSvc->isEnabled()) {
+        if ($whStockSvc->isInvoiceStockEnabled()) {
             DB::transaction(function () use ($invoice) {
                 $invoice->save();
             });

@@ -2,20 +2,21 @@
 
 namespace App\Services;
 
+use App\Contracts\WarehouseIntegrationContract;
+use App\Enums\Salutation;
 use App\Models\ClientDetails;
+use App\Models\Company;
 use App\Models\Country;
 use App\Models\CustomField;
 use App\Models\CustomFieldGroup;
 use App\Models\Role;
 use App\Models\UniversalSearch;
-use App\Enums\Salutation;
 use App\Models\User;
 use App\Models\UserAuth;
 use App\Traits\UniversalSearchTrait;
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Exception;
-use Illuminate\Support\Facades\Schema;
 
 class ClientImportProcessor
 {
@@ -26,9 +27,9 @@ class ClientImportProcessor
      *
      * @param  array  $row  Row data (array of cell values)
      * @param  array  $columns  Map of column index => field id (e.g. [0 => 'name', 1 => 'email'])
-     * @param  \App\Models\Company|null  $company
+     * @param  Company|null  $company
      * @param  array  $options  e.g. ['skip_custom_fields' => true] for bulk insert in chunk job
-     * @return \App\Models\User Created or updated user
+     * @return User Created or updated user
      *
      * @throws Exception
      */
@@ -72,7 +73,7 @@ class ClientImportProcessor
             if ($duplicateByClientCode) {
                 return self::updateExistingClient($user, $existingDetails, $row, $columns, $companyId, $nameTrimmed, $options);
             }
-            $msg = __('messages.duplicateEntryForEmail') . self::getValue($row, $columns, 'email');
+            $msg = __('messages.duplicateEntryForEmail').self::getValue($row, $columns, 'email');
             throw new Exception($msg);
         }
 
@@ -313,7 +314,7 @@ class ClientImportProcessor
             if ($label === $normalized) {
                 return $case;
             }
-            $trans = __('app.' . $case->value);
+            $trans = __('app.'.$case->value);
             if (is_string($trans)) {
                 $transNorm = strtolower(str_replace(['.', ' '], '', trim(strip_tags($trans))));
                 if ($transNorm === $normalized) {
@@ -356,7 +357,7 @@ class ClientImportProcessor
      */
     protected static function applyCoreClientDetailFieldsFromImportRow(ClientDetails $details, array $row, array $columns, $companyId): bool
     {
-        $company = $companyId ? \App\Models\Company::find($companyId) : null;
+        $company = $companyId ? Company::find($companyId) : null;
 
         self::applyMappedDetailString($details, 'payment_terms', $row, $columns);
         self::applyMappedDetailString($details, 'customer_grade', $row, $columns);
@@ -415,7 +416,7 @@ class ClientImportProcessor
      */
     public static function buildCustomFieldRowsForBulk(array $row, array $columns, int $clientDetailsId, $companyId, array $fieldMap): array
     {
-        $company = $companyId ? \App\Models\Company::find($companyId) : null;
+        $company = $companyId ? Company::find($companyId) : null;
         $rows = [];
         foreach (self::getClientCustomFieldNames($companyId) as $name) {
             if (! self::columnExists($columns, $name)) {
@@ -507,7 +508,7 @@ class ClientImportProcessor
             if ($value === null || $value === '') {
                 continue;
             }
-            $data['field_' . $field->id] = $value;
+            $data['field_'.$field->id] = $value;
         }
 
         if (! empty($data)) {
@@ -517,7 +518,7 @@ class ClientImportProcessor
 
     protected static function resolveDefaultWarehouseId(array $row, array $columns, ?int $companyId): ?int
     {
-        if (! $companyId || ! class_exists(\Modules\Warehouse\Entities\Warehouse::class) || ! Schema::hasTable('warehouses')) {
+        if (! $companyId) {
             return null;
         }
 
@@ -532,23 +533,10 @@ class ClientImportProcessor
             return null;
         }
 
-        $query = \Modules\Warehouse\Entities\Warehouse::query()
-            ->where('company_id', $companyId);
-
-        if ($warehouseCode !== '') {
-            $warehouse = (clone $query)->where('code', $warehouseCode)->first();
-            if ($warehouse) {
-                return (int) $warehouse->id;
-            }
-        }
-
-        if ($warehouseName !== '') {
-            $warehouse = (clone $query)->where('name', $warehouseName)->first();
-            if ($warehouse) {
-                return (int) $warehouse->id;
-            }
-        }
-
-        return null;
+        return app(WarehouseIntegrationContract::class)->resolveWarehouseIdByCodeOrName(
+            $companyId,
+            $warehouseCode,
+            $warehouseName
+        );
     }
 }

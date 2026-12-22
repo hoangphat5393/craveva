@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\ProductionIntegrationContract;
+use App\Contracts\WarehouseIntegrationContract;
 use App\DataTables\OrdersDataTable;
 use App\Events\NewInvoiceEvent;
 use App\Events\NewOrderEvent;
@@ -47,7 +48,6 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
-use Modules\Warehouse\Services\OrderCompletionShippedSalesDoGate;
 use Stripe\Customer;
 use Stripe\PaymentIntent;
 use Stripe\Stripe;
@@ -617,7 +617,7 @@ class OrderController extends AccountBaseController
 
         if ($request->has('status') && $request->status == 'completed') {
             $order->refresh()->loadMissing(['items.product']);
-            $gateMessage = app(OrderCompletionShippedSalesDoGate::class)->blockingMessage($order);
+            $gateMessage = app(WarehouseIntegrationContract::class)->orderCompletionBlockingMessage($order);
             if ($gateMessage !== null) {
                 $order->status = $priorStatus;
                 $order->saveQuietly();
@@ -698,7 +698,7 @@ class OrderController extends AccountBaseController
         $this->orderCompleteShipmentGateBlocked = false;
         $this->orderCompleteShipmentGateMessage = '';
         if (in_array($this->order->status, ['pending', 'on-hold', 'failed', 'processing'], true)) {
-            $gateMessage = app(OrderCompletionShippedSalesDoGate::class)->blockingMessage(
+            $gateMessage = app(WarehouseIntegrationContract::class)->orderCompletionBlockingMessage(
                 $this->order->loadMissing(['items.product'])
             );
             if ($gateMessage !== null) {
@@ -863,7 +863,7 @@ class OrderController extends AccountBaseController
     {
         /* Step1 -  Set order status paid */
         $order = Order::with('items.product')->findOrFail($orderId);
-        $gateMessage = app(OrderCompletionShippedSalesDoGate::class)->blockingMessage($order);
+        $gateMessage = app(WarehouseIntegrationContract::class)->orderCompletionBlockingMessage($order);
         if ($gateMessage !== null) {
             return Reply::error($gateMessage);
         }
@@ -939,7 +939,7 @@ class OrderController extends AccountBaseController
         $order = Order::with('items.product')->findOrFail($request->orderId);
 
         if ($request->status == 'completed') {
-            $gateMessage = app(OrderCompletionShippedSalesDoGate::class)->blockingMessage($order);
+            $gateMessage = app(WarehouseIntegrationContract::class)->orderCompletionBlockingMessage($order);
             if ($gateMessage !== null) {
                 return Reply::error($gateMessage);
             }

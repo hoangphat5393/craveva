@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Contracts\WarehouseIntegrationContract;
 use App\Models\Currency;
 use App\Models\Product;
-use Modules\Warehouse\Services\ProductUnitPriceResolver;
 
 class OrderProductUnitPrice
 {
@@ -20,8 +20,7 @@ class OrderProductUnitPrice
         mixed $requestExchangeRate
     ): string {
         $companyId = (int) $product->company_id;
-        $resolver = app(ProductUnitPriceResolver::class);
-        $raw = $resolver->resolveSellingPrice($companyId, (int) $product->id, $unitId) ?? 0.0;
+        $raw = app(WarehouseIntegrationContract::class)->resolveSellingUnitPrice($companyId, (int) $product->id, $unitId) ?? 0.0;
 
         if ($currency !== null && $currency->exchange_rate !== null) {
             $exRate = ($currency->exchange_rate == $requestExchangeRate)

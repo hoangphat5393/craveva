@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\PricingResolverContract;
+use App\Contracts\WarehouseIntegrationContract;
 use App\DataTables\ClientContactsDataTable;
 use App\DataTables\ClientGDPRDataTable;
 use App\DataTables\ClientNotesDataTable;
@@ -54,9 +55,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
-use Modules\Warehouse\Entities\Warehouse;
 
 class ClientController extends AccountBaseController
 {
@@ -208,12 +207,7 @@ class ClientController extends AccountBaseController
         $this->pageTitle = __('app.addClient');
         $this->countries = countries();
         $this->categories = ClientCategory::all();
-        $this->warehouses = collect();
-        if (class_exists(Warehouse::class) && Schema::hasTable('warehouses')) {
-            $this->warehouses = Warehouse::where('company_id', company()->id)
-                ->where('status', 'active')
-                ->get();
-        }
+        $this->warehouses = app(WarehouseIntegrationContract::class)->getActiveWarehousesForCompany((int) company()->id);
         $this->salutations = Salutation::cases();
         $this->languages = LanguageSetting::where('status', 'enabled')->get();
 
@@ -427,12 +421,7 @@ class ClientController extends AccountBaseController
 
         $this->countries = countries();
         $this->categories = ClientCategory::all();
-        $this->warehouses = collect();
-        if (class_exists(Warehouse::class) && Schema::hasTable('warehouses')) {
-            $this->warehouses = Warehouse::where('company_id', company()->id)
-                ->where('status', 'active')
-                ->get();
-        }
+        $this->warehouses = app(WarehouseIntegrationContract::class)->getActiveWarehousesForCompany((int) company()->id);
 
         if ($this->editPermission == 'all') {
             $this->employees = User::allEmployees();

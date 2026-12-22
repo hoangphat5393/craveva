@@ -1,6 +1,6 @@
 @php
+    use App\Contracts\WarehouseIntegrationContract;
     use App\Enums\ProductType;
-    use Modules\Warehouse\Services\ProductUnitQuantityHintService;
 
     /** @var \Illuminate\Support\Collection<int, \App\Models\Product>|null $bomComponentProducts */
     /** @var \App\Models\Estimate|null $estimate */
@@ -90,7 +90,7 @@
                                 $qtyDisplay = trim($line['quantity'] . ' ' . ($unitLabel !== '' ? $unitLabel : ''));
                                 $bomQtyHint = null;
                                 if (is_numeric($line['quantity'] ?? null) && (int) ($line['product_id'] ?? 0) > 0) {
-                                    $bomQtyHint = app(ProductUnitQuantityHintService::class)->hint((int) company()->id, (int) $line['product_id'], (float) $line['quantity'], (int) ($line['unit_id'] ?? 0) > 0 ? (int) $line['unit_id'] : null);
+                                    $bomQtyHint = app(WarehouseIntegrationContract::class)->productUnitQuantityHint((int) company()->id, (int) $line['product_id'], (float) $line['quantity'], (int) ($line['unit_id'] ?? 0) > 0 ? (int) $line['unit_id'] : null);
                                 }
                             @endphp
                             <tr class="f-13">
@@ -149,7 +149,7 @@
                             $computedLineTotal = is_numeric($quantity) && is_numeric($unitCost) ? round((float) $quantity * (float) $unitCost, 4) : '';
                             $bomQtyHint = null;
                             if (is_numeric($quantity) && (int) $productId > 0) {
-                                $bomQtyHint = app(ProductUnitQuantityHintService::class)->hint((int) company()->id, (int) $productId, (float) $quantity, (int) $unitId > 0 ? (int) $unitId : null);
+                                $bomQtyHint = app(WarehouseIntegrationContract::class)->productUnitQuantityHint((int) company()->id, (int) $productId, (float) $quantity, (int) $unitId > 0 ? (int) $unitId : null);
                             }
                         @endphp
                         <tr class="estimate-bom-line-row" data-row-index="{{ $i }}">

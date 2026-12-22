@@ -2,6 +2,7 @@
 
 namespace Modules\Warehouse\Providers;
 
+use App\Contracts\WarehouseIntegrationContract;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
@@ -15,6 +16,7 @@ use Modules\Warehouse\Services\AllowAllSalesReturnInboundGate;
 use Modules\Warehouse\Services\CreditNoteWarehouseStockService;
 use Modules\Warehouse\Services\EnsureDefaultWarehouseService;
 use Modules\Warehouse\Services\InvoiceWarehouseStockService;
+use Modules\Warehouse\Services\ModuleWarehouseIntegration;
 use Modules\Warehouse\Services\ProductSellableUnitsService;
 use Modules\Warehouse\Services\ProductUnitConversionSyncService;
 use Modules\Warehouse\Services\ProductUnitPriceResolver;
@@ -57,6 +59,7 @@ class WarehouseServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(WarehouseIntegrationContract::class, ModuleWarehouseIntegration::class);
         $this->app->singleton(StockMovementService::class);
         $this->app->singleton(InvoiceWarehouseStockService::class);
         $this->app->singleton(CreditNoteWarehouseStockService::class);

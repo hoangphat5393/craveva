@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Contracts\PurchaseIntegrationContract;
+use App\Contracts\WarehouseIntegrationContract;
 use App\Helper\Files;
 use App\Imports\ChunkReadFilter;
 use App\Imports\ClientImport;
@@ -18,7 +19,6 @@ use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\HeadingRowImport;
 use Maatwebsite\Excel\Imports\HeadingRowFormatter;
-use Modules\Warehouse\Imports\WarehouseImport;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use ReflectionClass;
 
@@ -54,6 +54,11 @@ trait ImportExcel
     private function inventoryImportClass(): ?string
     {
         return app(PurchaseIntegrationContract::class)->inventoryImportClass();
+    }
+
+    private function warehouseImportClass(): ?string
+    {
+        return app(WarehouseIntegrationContract::class)->warehouseImportClass();
     }
 
     /**
@@ -567,7 +572,7 @@ trait ImportExcel
             ProductImport::class,
             $this->inventoryImportClass(),
             SalesHistoryImport::class,
-            WarehouseImport::class,
+            $this->warehouseImportClass(),
             EstimateImport::class,
         ]);
         if (in_array($importClass, $firstSheetRangeClasses, true)) {
@@ -663,7 +668,7 @@ trait ImportExcel
             ProductImport::class,
             $this->inventoryImportClass(),
             SalesHistoryImport::class,
-            WarehouseImport::class,
+            $this->warehouseImportClass(),
             EstimateImport::class,
         ]);
         if (in_array($importClass, $firstSheetRangeClasses, true)) {

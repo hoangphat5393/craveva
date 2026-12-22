@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Integrations;
 
+use App\Exceptions\WarehouseOperationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Integrations\StoreAiOrderWebhookRequest;
 use App\Http\Requests\Integrations\UpdateAiIntegrationOrderRequest;
@@ -12,7 +13,6 @@ use App\Services\Integrations\AiOrderWebhookOrderCreationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Modules\Warehouse\Exceptions\WarehouseBusinessException;
 use Throwable;
 
 class AiIntegrationOrdersController extends Controller
@@ -68,7 +68,7 @@ class AiIntegrationOrdersController extends Controller
 
         try {
             $this->orderCreationService->assertStockAllowsOrder((int) $company->id, $items, $warehouseIds, $skipPayloadStockCheck);
-        } catch (WarehouseBusinessException $e) {
+        } catch (WarehouseOperationException $e) {
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),

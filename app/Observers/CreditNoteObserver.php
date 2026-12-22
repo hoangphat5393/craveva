@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Contracts\WarehouseIntegrationContract;
 use App\Events\NewCreditNoteEvent;
 use App\Models\CreditNotes;
 use App\Models\Notification;
@@ -11,7 +12,6 @@ use App\Models\User;
 use App\Scopes\ActiveScope;
 use App\Traits\EmployeeActivityTrait;
 use App\Traits\UnitTypeSaveTrait;
-use Modules\Warehouse\Services\CreditNoteWarehouseStockService;
 
 class CreditNoteObserver
 {
@@ -46,7 +46,7 @@ class CreditNoteObserver
     public function deleting(CreditNotes $creditNote)
     {
         if (! function_exists('isSeedingData') || ! isSeedingData()) {
-            app(CreditNoteWarehouseStockService::class)->reverseInboundForCreditNote($creditNote);
+            app(WarehouseIntegrationContract::class)->reverseInboundForCreditNote($creditNote);
         }
 
         $universalSearches = UniversalSearch::where('searchable_id', $creditNote->id)->where('module_type', 'creditNote')->get();

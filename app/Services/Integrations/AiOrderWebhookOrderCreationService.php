@@ -2,14 +2,13 @@
 
 namespace App\Services\Integrations;
 
+use App\Contracts\WarehouseIntegrationContract;
+use App\Exceptions\WarehouseOperationException;
 use App\Models\Company;
 use App\Models\CompanyAddress;
 use App\Models\Order;
 use App\Models\OrderItems;
 use Illuminate\Support\Facades\DB;
-use Modules\Warehouse\Exceptions\WarehouseBusinessException;
-use Modules\Warehouse\Services\WarehouseAvailabilityService;
-use Modules\Warehouse\Services\WarehouseFlowConfigService;
 
 class AiOrderWebhookOrderCreationService
 {
@@ -90,13 +89,16 @@ class AiOrderWebhookOrderCreationService
     /**
      * @param  array<int, array<string, mixed>>  $items
      *
-     * @throws WarehouseBusinessException
+     * @throws WarehouseOperationException
      */
     public function assertStockAllowsOrder(int $companyId, array $items, array $warehouseIds, bool $skipPayloadStockCheck): void
     {
-        if (app(WarehouseFlowConfigService::class)->aiOrderWebhookCheckStock($companyId) && ! $skipPayloadStockCheck) {
-            app(WarehouseAvailabilityService::class)->validateAiOrderWebhookItems($companyId, $items, $warehouseIds);
-        }
+        app(WarehouseIntegrationContract::class)->assertAiOrderWebhookStockAllowsOrder(
+            $companyId,
+            $items,
+            $warehouseIds,
+            $skipPayloadStockCheck
+        );
     }
 
     public function isDuplicateExternalEvent(int $companyId, string $externalEventId): bool

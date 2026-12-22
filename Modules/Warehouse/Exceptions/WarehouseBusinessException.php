@@ -2,14 +2,14 @@
 
 namespace Modules\Warehouse\Exceptions;
 
-use RuntimeException;
+use App\Exceptions\WarehouseOperationException;
 use Throwable;
 
 /**
  * User-facing warehouse domain error (stock, transfer, company scope).
  * Message must already be translated at throw site.
  */
-class WarehouseBusinessException extends RuntimeException
+class WarehouseBusinessException extends WarehouseOperationException
 {
     /**
      * @param  array<string, mixed>  $logContext

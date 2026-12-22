@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Contracts\WarehouseIntegrationContract;
 use App\Models\Currency;
 use App\Models\Order;
 use App\Models\OrderItems;
 use App\Models\Product;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
-use Modules\Warehouse\Services\ProductSellableUnitsService;
-use Modules\Warehouse\Services\ProductUnitPriceResolver;
 
 class DocumentLineUnitPricing
 {
@@ -24,12 +23,12 @@ class DocumentLineUnitPricing
         mixed $requestExchangeRate,
         bool $forSaleOnly = true
     ): array {
-        if (! Schema::hasTable('product_unit_conversions') || ! class_exists(ProductSellableUnitsService::class)) {
+        if (! Schema::hasTable('product_unit_conversions')) {
             return [];
         }
 
         $companyId = (int) $product->company_id;
-        $rows = app(ProductSellableUnitsService::class)->sellableUnits($companyId, (int) $product->id, $forSaleOnly);
+        $rows = app(WarehouseIntegrationContract::class)->sellableUnits($companyId, (int) $product->id, $forSaleOnly);
         $priced = [];
 
         foreach ($rows as $row) {
@@ -56,16 +55,17 @@ class DocumentLineUnitPricing
         ?Currency $currency,
         mixed $requestExchangeRate
     ): array {
-        if (! Schema::hasTable('product_unit_conversions') || ! class_exists(ProductSellableUnitsService::class)) {
+        if (! Schema::hasTable('product_unit_conversions')) {
             return [];
         }
 
         $companyId = (int) $product->company_id;
-        $rows = app(ProductSellableUnitsService::class)->sellableUnits($companyId, (int) $product->id, false);
+        $warehouse = app(WarehouseIntegrationContract::class);
+        $rows = $warehouse->sellableUnits($companyId, (int) $product->id, false);
         $priced = [];
 
         foreach ($rows as $row) {
-            $raw = app(ProductUnitPriceResolver::class)->resolvePurchasePrice(
+            $raw = $warehouse->resolvePurchaseUnitPrice(
                 $companyId,
                 (int) $product->id,
                 (int) $row['unit_id'],
@@ -109,7 +109,7 @@ class DocumentLineUnitPricing
         ?Currency $currency,
         bool $forSaleOnly = true
     ): array {
-        if (! Schema::hasTable('product_unit_conversions') || ! class_exists(ProductSellableUnitsService::class)) {
+        if (! Schema::hasTable('product_unit_conversions')) {
             return [];
         }
 

@@ -16,6 +16,8 @@ Các thư mục trùng lặp cũ trong `public/saas/vendor/` **KHÔNG bị xóa*
 | :--- | :--- | :--- |
 | `public/saas/vendor/jquery/` | `_legacy_vendor_backup/2026-12-23/public/saas/vendor/jquery/` | `public/vendor/jquery/jquery.min.js` (từ `node_modules/jquery`) |
 | `public/saas/vendor/bootstrap/` | `_legacy_vendor_backup/2026-12-23/public/saas/vendor/bootstrap/` | `public/vendor/bootstrap/css/bootstrap.min.css` & `js/bootstrap.bundle.min.js` (từ `node_modules/bootstrap`) |
+| `public/saas/css/quill.snow.css` | `_legacy_vendor_backup/2026-12-23/public/saas/css/quill.snow.css` | `public/vendor/quill/quill.snow.css` (từ `node_modules/quill`) |
+| `webpack.mix.js` | `_legacy_vendor_backup/2026-12-23/webpack.mix.js` | `vite.config.mjs` + `scripts/sync-vendor-assets.mjs` + `scripts/build-legacy-js.mjs` |
 
 ## Các file Blade đã đổi đường dẫn trỏ về `public/vendor/`
 1. `resources/views/layouts/saas-vue.blade.php`
@@ -28,6 +30,7 @@ Chạy lệnh PowerShell sau tại `e:\web\craveva`:
 ```powershell
 Move-Item _legacy_vendor_backup\2026-12-23\public\saas\vendor\jquery public\saas\vendor\jquery -Force
 Move-Item _legacy_vendor_backup\2026-12-23\public\saas\vendor\bootstrap public\saas\vendor\bootstrap -Force
+Move-Item _legacy_vendor_backup\2026-12-23\public\saas\css\quill.snow.css public\saas\css\quill.snow.css -Force
 ```
 Sau đó đổi lại `vendor/jquery/` và `vendor/bootstrap/` về `saas/vendor/...` trong 4 file Blade nêu trên (hoặc `git checkout -- resources/views/layouts/saas-vue.blade.php resources/views/super-admin/`).
 

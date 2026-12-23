@@ -25,7 +25,7 @@
             }
         </style>
     @endif
-    <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/css/quill.snow.css') }}">
+    <link type="text/css" rel="stylesheet" media="all" href="{{ asset('vendor/quill/quill.snow.css') }}">
 @endpush
 
 @section('content')

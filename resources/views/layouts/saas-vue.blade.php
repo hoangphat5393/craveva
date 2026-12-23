@@ -23,16 +23,16 @@
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/vendor/animate-css/animate.min.css') }}">
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/fonts/flaticon/flaticon.css') }}">
-    <link href="https://use.fontawesome.com/releases/v5.0.8/css/all.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('vendor/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/css/bootstrap-icons.css') }}">
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/css/main.css') }}">
-    <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/vendor/material-design-iconic-font/css/material-design-iconic-font.min.css') }}">
-    <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/css/quill.snow.css') }}">
+    <link type="text/css" rel="stylesheet" media="all"
+        href="{{ asset('saas/vendor/material-design-iconic-font/css/material-design-iconic-font.min.css') }}">
+    <link type="text/css" rel="stylesheet" media="all" href="{{ asset('vendor/quill/quill.snow.css') }}">
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/css/saas-rtl.css') }}">
 
     <style>
-        {!! $frontDetail->custom_css_theme_two ?? '' !!}
-        :root {
+        {!! $frontDetail->custom_css_theme_two ?? '' !!} :root {
             --main-color: {{ $frontDetail->primary_color ?? '#1d82f5' }};
             --main-home-background: {{ $frontDetail->background_color ?? '#ffffff' }};
         }

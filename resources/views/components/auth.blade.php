@@ -127,7 +127,7 @@
     </section>
 
     <!-- Font Awesome -->
-    <script src="{{ asset('vendor/jquery/all.min.js') }}" defer="defer"></script>
+    <!-- FontAwesome CSS already loaded in <head> via vendor/css/all.min.css -->
 
     <!-- Template JS -->
     <script src="{{ asset('vendor/sweetalert/sweetalert2.all.min.js') }}"></script>

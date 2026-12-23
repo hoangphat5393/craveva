@@ -39,6 +39,10 @@ const fileCopies = [
     ['node_modules/dropify/dist/css/dropify.min.css', 'public/vendor/dropify/css/dropify.min.css'],
     ['node_modules/bootstrap-select/dist/js/bootstrap-select.min.js', 'public/vendor/bootstrap-select/js/bootstrap-select.min.js'],
     ['node_modules/bootstrap-select/dist/css/bootstrap-select.min.css', 'public/vendor/bootstrap-select/css/bootstrap-select.min.css'],
+
+    // Moment Timezone & Signature Pad
+    ['node_modules/moment-timezone/builds/moment-timezone-with-data-10-year-range.js', 'public/vendor/moment/moment-timezone-with-data-10-year-range.js'],
+    ['node_modules/signature_pad/dist/signature_pad.umd.min.js', 'public/vendor/jquery/signature_pad.min.js'],
 ];
 
 const dirCopies = [

@@ -588,7 +588,7 @@ class GlobalSetting extends BaseModel
             get: function () {
                 if (is_null($this->logo_front)) {
                     if (is_null($this->logo)) {
-                        return asset('front/img/craveva-logo.png');
+                        return asset('img/craveva-logo.png');
                     }
 
                     return $this->logo_url;
@@ -627,7 +627,7 @@ class GlobalSetting extends BaseModel
     {
         if (is_null($this->logo_front)) {
             if (is_null($this->logo)) {
-                return asset('front/img/craveva-logo.png');
+                return asset('img/craveva-logo.png');
             }
 
             return $this->logo_url;

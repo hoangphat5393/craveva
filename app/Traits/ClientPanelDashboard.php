@@ -26,9 +26,12 @@ trait ClientPanelDashboard
         $id = UserService::getUserId();
 
         $this->modules = user_modules();
+        $companyId = (int) company()->id;
+        $wrap = fn (string $alias): string => DB::getQueryGrammar()->wrap($alias);
+
         $this->counts = User::select(
-            DB::raw('(select count(projects.id) from projects where client_id = '.$id.' and deleted_at IS NULL and projects.company_id = '.company()->id.') as totalProjects'),
-            DB::raw('(select count(tickets.id) from tickets where (status="open" or status="pending") and user_id = '.$id.'  and tickets.company_id = '.company()->id.' and deleted_at IS NULL) as totalUnResolvedTickets')
+            DB::raw("(select count(projects.id) from projects where client_id = {$id} and deleted_at IS NULL and projects.company_id = {$companyId}) as ".$wrap('totalProjects')),
+            DB::raw("(select count(tickets.id) from tickets where (status='open' or status='pending') and user_id = {$id} and tickets.company_id = {$companyId} and deleted_at IS NULL) as ".$wrap('totalUnResolvedTickets'))
         )
             ->first();
 

@@ -1,0 +1,11 @@
+{
+  "resources/js/vue/app.js": {
+    "file": "assets/app-DVldcR15.js",
+    "name": "app",
+    "src": "resources/js/vue/app.js",
+    "isEntry": true,
+    "css": [
+      "assets/app-8d6uhTDi.css"
+    ]
+  }
+}

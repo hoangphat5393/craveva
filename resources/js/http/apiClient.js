@@ -6,7 +6,7 @@
  * get/post/put/patch/postForm/postUrlEncoded/delete return the decoded JSON body (unwrapData), not axios
  * response — use `payload.status` / `payload.data`, never `payload.data.status` for the top-level Reply flag.
  */
-const axios = require('axios');
+import axios from 'axios';
 
 function csrfToken() {
     if (typeof document === 'undefined') {
@@ -210,4 +210,4 @@ if (typeof window !== 'undefined') {
     window.apiHttp = apiHttp;
 }
 
-module.exports = apiHttp;
+export default apiHttp;

@@ -27,7 +27,7 @@
     <meta name="msapplication-TileImage" content="{{ global_setting()->favicon_url }}">
 
     <!-- Bootstrap CSS -->
-    <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/vendor/bootstrap/css/bootstrap.min.css') }}">
+    <link type="text/css" rel="stylesheet" media="all" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/vendor/animate-css/animate.min.css') }}">
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/vendor/slick/slick.css') }}">
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/vendor/slick/slick-theme.css') }}">
@@ -158,12 +158,12 @@
     @include('super-admin.sections.saas.saas_footer')
 
     <!-- Scripts -->
-    <script src="{{ asset('saas/vendor/jquery/jquery.min.js') }}"></script>
-    <script src="{{ asset('saas/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('saas/vendor/slick/slick.min.js') }}"></script>
     <script src="{{ asset('saas/vendor/wowjs/wow.min.js') }}"></script>
     <script src="{{ asset('saas/js/main.js') }}"></script>
-    <script src="{{ asset('front/plugin/helper/helper.js') }}"></script>
+    <script src="{{ asset('vendor/helper/helper.js') }}"></script>
 
     <!-- Global Required JS -->
     @foreach ($frontWidgets as $item)

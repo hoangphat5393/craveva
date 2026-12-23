@@ -1,5 +1,5 @@
-require('./http/apiClient');
-require('./showErrorsLaravel');
+import './http/apiClient';
+import './showErrorsLaravel';
 
 /*******************************************************
                 Accordion Sidebar Menu Start
@@ -269,3 +269,22 @@ function closeClientDetail() {
 /*******************************************************
                     Client Detail End
 *******************************************************/
+
+if (typeof window !== 'undefined') {
+    Object.assign(window, {
+        toggleSidebar,
+        resiz,
+        openMoreFilter,
+        closeMoreFilter,
+        openMobileMenu,
+        closeMobileMenu,
+        openAdminDashboard,
+        closeAdminDashboard,
+        openSettingsSidebar,
+        closeSettingsSidebar,
+        openTicketsSidebar,
+        closeTicketsSidebar,
+        openClientDetailSidebar,
+        closeClientDetail,
+    });
+}

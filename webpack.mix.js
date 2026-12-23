@@ -11,11 +11,9 @@ const mix = require("laravel-mix");
  |
  */
 
-// LƯU Ý: User đã xác nhận có backup, build thẳng vào file production
-mix.js("resources/js/app.js", "public/js/app.js")
-    .js("resources/js/main.js", "public/js/main.js")
-    .js("resources/js/custom.js", "public/js/custom.js")
-    .sass("resources/sass/app.scss", "public/css/app.css");
+// Only build JS bundles actually referenced by Blade layouts (app.css/app.js were unused)
+mix.js("resources/js/main.js", "public/js/main.js")
+    .js("resources/js/custom.js", "public/js/custom.js");
 
 // Uncomment if you have SASS/CSS files to compile
 // mix.sass('resources/sass/app.scss', 'public/css');

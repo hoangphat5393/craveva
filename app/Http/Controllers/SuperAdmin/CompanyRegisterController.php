@@ -42,7 +42,7 @@ class CompanyRegisterController extends FrontBaseController
         $this->seoDetail = SeoDetail::where('page_name', 'home')->first();
         $this->pageTitle = __('app.signup');
 
-        $view = ($this->setting->front_design == 1) ? 'super-admin.saas.register' : 'super-admin.front.register';
+        $view = 'super-admin.saas.register';
 
         if ($this->global->frontend_disable || $this->global->setup_homepage == 'custom') {
             $view = 'super-admin.register';
@@ -112,11 +112,11 @@ class CompanyRegisterController extends FrontBaseController
         } catch (TransportException $e) {
             DB::rollback();
 
-            return Reply::error('Please contact administrator to set SMTP details to add company.<br>' . $e->getMessage(), 'smtp_error');
+            return Reply::error('Please contact administrator to set SMTP details to add company.<br>'.$e->getMessage(), 'smtp_error');
         } catch (\Exception $e) {
             DB::rollback();
 
-            return Reply::error('Some error occurred when inserting the data. Please try again or contact support: ' . $e->getMessage());
+            return Reply::error('Some error occurred when inserting the data. Please try again or contact support: '.$e->getMessage());
         }
 
         return Reply::redirect(getDomainSpecificUrl(route('login'), $company), __('superadmin.signUpThankYou'));

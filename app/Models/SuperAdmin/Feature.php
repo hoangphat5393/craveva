@@ -86,6 +86,6 @@ class Feature extends BaseModel
             return asset('saas/img/pages/app-'.(($this->id) % 6).'.png');
         }
 
-        return ($this->image) ? asset_url_local_s3('front/feature/'.$this->image) : asset('front/img/tools.png');
+        return ($this->image) ? asset_url_local_s3('front/feature/'.$this->image) : asset('saas/img/pages/app-0.png');
     }
 }

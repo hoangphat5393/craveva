@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\AiChatController;
-use App\Http\Controllers\AiWorkspaceController;
 use App\Http\Controllers\AppreciationController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceReportController;
@@ -254,7 +253,6 @@ Route::group(['middleware' => ['auth', 'multi-company-select', 'email_verified']
             'vueModules' => config('ui.vue_modules', []),
         ]);
     })->name('vue.healthcheck');
-    Route::get('ai-workspace', [AiWorkspaceController::class, 'index'])->name('ai-workspace.index');
     Route::get('dashboard-advanced', [DashboardController::class, 'advancedDashboard'])->name('dashboard.advanced');
     Route::post('dashboard/widget/{dashboardType}', [DashboardController::class, 'widget'])->name('dashboard.widget');
     Route::post('dashboard/week-timelog', [DashboardController::class, 'weekTimelog'])->name('dashboard.week_timelog');

@@ -15,12 +15,12 @@
 
     <!-- Bootstrap CSS -->
     <link type="text/css" rel="stylesheet" media="all"
-          href="{{ asset('saas/vendor/bootstrap/css/bootstrap.min.css') }}">
+          href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/vendor/animate-css/animate.min.css') }}">
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/vendor/slick/slick.css') }}">
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/vendor/slick/slick-theme.css') }}">
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/fonts/flaticon/flaticon.css') }}">
-    <link href="{{ asset('front/plugin/helper/helper.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/helper/helper.css') }}" rel="stylesheet">
     <!-- Template CSS -->
     <link type="text/css" rel="stylesheet" media="all" href="{{ asset('saas/css/main.css') }}">
     <!-- Template Font Family  -->
@@ -168,13 +168,12 @@
 
 
 <!-- Scripts -->
-<script src="{{ asset('saas/vendor/jquery/jquery.min.js') }}"></script>
-<script src="{{ asset('saas/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
+<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('saas/vendor/slick/slick.min.js') }}"></script>
 <script src="{{ asset('saas/vendor/wowjs/wow.min.js') }}"></script>
-<script src="{{ asset('front/plugin/helper/helper.js') }}"></script>
+<script src="{{ asset('vendor/helper/helper.js') }}"></script>
 <script src="{{ asset('saas/js/main.js') }}"></script>
-<script src="{{ asset('front/plugin/helper/helper.js') }}"></script>
 <!-- Global Required JS -->
 
 <script>

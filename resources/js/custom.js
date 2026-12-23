@@ -1,4 +1,4 @@
-const initPurchaseProductUnitConversions = require('./purchase-product-unit-conversions');
+import initPurchaseProductUnitConversions from './purchase-product-unit-conversions';
 window.initPurchaseProductUnitConversions = initPurchaseProductUnitConversions;
 
 /**

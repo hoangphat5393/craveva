@@ -98,9 +98,13 @@ trait HRDashboard
             ->orderByDesc('employeeLateCount')
             ->get();
 
+        $companyId = (int) company()->id;
+        $todayUtc = today(company()->timezone)->setTimezone('UTC')->toDateTimeString();
+        $wrap = fn (string $alias): string => DB::getQueryGrammar()->wrap($alias);
+
         $this->counts = User::select(
-            DB::raw('(select count(distinct(attendances.user_id)) from attendances inner join users as atd_user on atd_user.id=attendances.user_id inner join role_user on role_user.user_id=atd_user.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "employee" and attendances.clock_in_time >= "'.today(company()->timezone)->setTimezone('UTC')->toDateTimeString().'" and atd_user.status = "active" AND attendances.company_id = '.company()->id.') as totalTodayAttendance'),
-            DB::raw('(select count(users.id) from users inner join role_user on role_user.user_id=users.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "employee" and users.status = "active" AND users.company_id = '.company()->id.') as totalEmployees')
+            DB::raw("(select count(distinct(attendances.user_id)) from attendances inner join users as atd_user on atd_user.id=attendances.user_id inner join role_user on role_user.user_id=atd_user.id inner join roles on roles.id=role_user.role_id WHERE roles.name = 'employee' and attendances.clock_in_time >= '{$todayUtc}' and atd_user.status = 'active' AND attendances.company_id = {$companyId}) as ".$wrap('totalTodayAttendance')),
+            DB::raw("(select count(users.id) from users inner join role_user on role_user.user_id=users.id inner join roles on roles.id=role_user.role_id WHERE roles.name = 'employee' and users.status = 'active' AND users.company_id = {$companyId}) as ".$wrap('totalEmployees'))
         )
             ->first();
 

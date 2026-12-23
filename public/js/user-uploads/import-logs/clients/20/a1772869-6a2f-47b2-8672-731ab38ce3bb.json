@@ -1,0 +1,18 @@
+{
+    "batch_id": "a1772869-6a2f-47b2-8672-731ab38ce3bb",
+    "company_id": 20,
+    "user_id": 25,
+    "user_name": "Yadah Wang",
+    "type": "client",
+    "original_filename": null,
+    "total_jobs": 177,
+    "processed_jobs": 177,
+    "failed_jobs": 0,
+    "failed_rows": [],
+    "summary": {
+        "total_jobs": 177,
+        "failed_jobs": 0,
+        "processed_jobs": 177
+    },
+    "completed_at": "2026-04-04T19:49:26+00:00"
+}

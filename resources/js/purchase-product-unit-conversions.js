@@ -4,7 +4,7 @@
  *
  * Raw material / semi-finished: base pricing uses cost price; UOM column label = cost (stored in unit_conversion_selling_price).
  */
-module.exports = function initPurchaseProductUnitConversions($root) {
+export default function initPurchaseProductUnitConversions($root) {
     const $rootEl = $root && $root.jquery ? $root : $($root || document);
     const $section = $rootEl.find('#product-unit-conversions-section').first();
 

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Helper\Reply;
 use App\Http\Controllers\Concerns\UpdatesGlobalAiAgentSettings;
 use App\Http\Requests\Admin\App\UpdateAiAssistantWidgetSetting;
-use App\Http\Requests\Admin\App\UpdateAiWorkspaceSetting;
 use App\Models\GlobalSetting;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -35,19 +34,10 @@ class CravevaAiSettingController extends AccountBaseController
      */
     public function index()
     {
-        $tab = request('tab', 'ai-workspace-setting');
-
-        if (in_array($tab, ['ai-workspace-setting', 'ai-assistant-widget-setting'], true) === false) {
-            $tab = 'ai-workspace-setting';
-        }
+        $tab = 'ai-assistant-widget-setting';
 
         $this->activeSettingMenu = 'craveva_ai_settings';
-
-        $this->view = match ($tab) {
-            'ai-assistant-widget-setting' => 'app-settings.ajax.ai-assistant-widget-setting',
-            default => 'app-settings.ajax.ai-workspace-setting',
-        };
-
+        $this->view = 'app-settings.ajax.ai-assistant-widget-setting';
         $this->activeTab = $tab;
         $this->globalSetting = GlobalSetting::first();
 
@@ -70,19 +60,14 @@ class CravevaAiSettingController extends AccountBaseController
      */
     public function update(Request $request, int $id)
     {
-        $tab = request('page', 'ai-workspace-setting');
+        $tab = request('page', 'ai-assistant-widget-setting');
 
-        match ($tab) {
-            'ai-workspace-setting' => $request->validate((new UpdateAiWorkspaceSetting)->rules()),
-            'ai-assistant-widget-setting' => $request->validate((new UpdateAiAssistantWidgetSetting)->rules()),
-            default => abort(404),
-        };
+        if ($tab !== 'ai-assistant-widget-setting') {
+            abort(404);
+        }
 
-        match ($tab) {
-            'ai-workspace-setting' => $this->updateAiWorkspaceSetting($request),
-            'ai-assistant-widget-setting' => $this->updateAiAssistantWidgetSetting($request),
-            default => null,
-        };
+        $request->validate((new UpdateAiAssistantWidgetSetting)->rules());
+        $this->updateAiAssistantWidgetSetting($request);
 
         session()->forget('company');
         cache()->forget('global_setting');

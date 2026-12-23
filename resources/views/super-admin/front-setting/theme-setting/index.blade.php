@@ -80,11 +80,7 @@
                             <x-forms.label fieldId="theme" :fieldLabel="__('superadmin.selectTheme')" fieldRequired="true">
                             </x-forms.label>
                             <select name="theme" class="image-picker image-picker-theme show-labels show-html">
-                                <option data-img-src="{{ asset('img/old-design.jpg') }}" @if ($global->front_design == 0) selected @endif value="0">
-                                    @lang('superadmin.theme1')
-                                </option>
-
-                                <option data-img-src="{{ asset('img/new-design.jpg') }}" data-toggle="tooltip" data-original-title="Edit" @if ($global->front_design == 1) selected @endif value="1">@lang('superadmin.theme2')
+                                <option data-img-src="{{ asset('img/new-design.jpg') }}" data-toggle="tooltip" data-original-title="Edit" selected value="1">@lang('superadmin.theme2')
                                 </option>
                             </select>
                         </div>

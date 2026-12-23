@@ -9,8 +9,11 @@ use App\Models\CustomFieldGroup;
 use App\Models\LogTimeFor;
 use App\Models\ProjectMember;
 use App\Models\ProjectTimeLog;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
+use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -41,7 +44,7 @@ class TimeLogsDataTable extends BaseDataTable
 
     /**
      * @param  mixed  $query
-     * @return \Yajra\DataTables\DataTableAbstract|\Yajra\DataTables\EloquentDataTable
+     * @return DataTableAbstract|EloquentDataTable
      */
     public function dataTable($query)
     {
@@ -232,7 +235,7 @@ class TimeLogsDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(ProjectTimeLog $model)
     {
@@ -271,7 +274,7 @@ class TimeLogsDataTable extends BaseDataTable
             $startDate = Carbon::createFromFormat($this->company->date_format, $request->startDate)->startOfDay(); // Assuming $startDate is already in a specific timezone
             $endDate = Carbon::createFromFormat($this->company->date_format, $request->endDate)->endOfDay(); // Assuming $endDate is already in a specific timezone
 
-            $model->whereBetween(DB::raw('CONVERT_TZ(project_time_logs.`start_time`, \'+00:00\', @@session.time_zone)'), [$startDate, $endDate]);
+            $model->whereBetween(DB::raw('CONVERT_TZ(project_time_logs.start_time, \'+00:00\', @@session.time_zone)'), [$startDate, $endDate]);
         }
 
         if (! is_null($employee) && $employee !== 'all') {

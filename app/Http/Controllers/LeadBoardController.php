@@ -15,6 +15,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Models\UserLeadboardSetting;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 class LeadBoardController extends AccountBaseController
@@ -33,7 +34,7 @@ class LeadBoardController extends AccountBaseController
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(Request $request)
     {
@@ -393,12 +394,12 @@ class LeadBoardController extends AccountBaseController
         if ($startDate && $endDate) {
             $query->where(function ($task) use ($startDate, $endDate, $request) {
                 if ($request->date_filter_on == 'created_at') {
-                    $task->whereBetween(DB::raw('DATE(leads.`created_at`)'), [$startDate, $endDate]);
+                    $task->whereBetween(DB::raw('DATE(leads.created_at)'), [$startDate, $endDate]);
                 } elseif ($request->date_filter_on == 'updated_at') {
-                    $task->whereBetween(DB::raw('DATE(leads.`updated_at`)'), [$startDate, $endDate]);
+                    $task->whereBetween(DB::raw('DATE(leads.updated_at)'), [$startDate, $endDate]);
                 } elseif ($request->date_filter_on == 'next_follow_up_date') {
                     $task->whereHas('followup', function ($q) use ($startDate, $endDate) {
-                        $q->whereBetween(DB::raw('DATE(lead_follow_up.`next_follow_up_date`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(lead_follow_up.next_follow_up_date)'), [$startDate, $endDate]);
                     });
                 }
             });
@@ -420,9 +421,9 @@ class LeadBoardController extends AccountBaseController
 
         if ($startDate && $endDate) {
             $leads->where(function ($task) use ($startDate, $endDate) {
-                $task->whereBetween(DB::raw('DATE(leads.`created_at`)'), [$startDate, $endDate]);
+                $task->whereBetween(DB::raw('DATE(leads.created_at)'), [$startDate, $endDate]);
 
-                $task->orWhereBetween(DB::raw('DATE(leads.`created_at`)'), [$startDate, $endDate]);
+                $task->orWhereBetween(DB::raw('DATE(leads.created_at)'), [$startDate, $endDate]);
             });
         }
 

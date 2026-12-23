@@ -48,11 +48,11 @@ class ProjectwiseTimeLogExport implements FromCollection, WithCustomStartCell, W
             );
 
         if ($this->startDate) {
-            $query->whereDate(DB::raw('DATE(project_time_logs.`start_time`)'), '>=', $this->startDate);
+            $query->whereDate(DB::raw('DATE(project_time_logs.start_time)'), '>=', $this->startDate);
         }
 
         if ($this->endDate) {
-            $query->whereDate(DB::raw('DATE(project_time_logs.`end_time`)'), '<=', $this->endDate);
+            $query->whereDate(DB::raw('DATE(project_time_logs.end_time)'), '<=', $this->endDate);
         }
 
         if ($this->employeeId && $this->employeeId !== 'all') {

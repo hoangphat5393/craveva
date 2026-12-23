@@ -284,12 +284,12 @@ class EstimatesDataTable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $model = $model->where(DB::raw('DATE(estimates.`valid_till`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(estimates.valid_till)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $model = $model->where(DB::raw('DATE(estimates.`valid_till`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(estimates.valid_till)'), '<=', $endDate);
         }
 
         if ($request->status != 'all' && ! is_null($request->status)) {

@@ -4,8 +4,10 @@ namespace Modules\ServerManager\DataTables;
 
 use App\DataTables\BaseDataTable;
 use App\Scopes\CompanyScope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\ServerManager\Entities\ServerHosting;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -32,7 +34,7 @@ class HostingDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -121,7 +123,7 @@ class HostingDataTable extends BaseDataTable
     /**
      * Get query source of dataTable.
      *
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(ServerHosting $model)
     {
@@ -170,11 +172,11 @@ class HostingDataTable extends BaseDataTable
             $hostings->where(
                 function ($q) use ($startDate, $endDate) {
                     if (request()->date_filter_on == 'renewal_date') {
-                        $q->whereBetween(DB::raw('DATE(`renewal_date`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(renewal_date)'), [$startDate, $endDate]);
                     } elseif (request()->date_filter_on == 'purchase_date') {
-                        $q->whereBetween(DB::raw('DATE(`purchase_date`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(purchase_date)'), [$startDate, $endDate]);
                     } else {
-                        $q->whereBetween(DB::raw('DATE(`created_at`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                     }
                 }
             );

@@ -1,0 +1,26 @@
+-- pgloader script for migrating Craveva ERP from MySQL 8 to PostgreSQL 16
+-- Usage:
+--   pgloader scripts/craveva.pgloader.load
+-- Then run:
+--   php artisan db:pgsql-reset-sequences
+
+LOAD DATABASE
+     FROM mysql://root:@127.0.0.1:3306/craveva
+     INTO postgresql://postgres:postgres@127.0.0.1:5432/craveva_pg
+
+ WITH include drop, create tables, create indexes, reset sequences,
+      downcase identifiers, quote identifiers
+
+  SET PostgreSQL PARAMETERS
+      maintenance_work_mem to '256MB',
+      work_mem to '32MB',
+      search_path to 'public'
+
+ CAST type tinyint when (= precision 1) to boolean drop typemod using tinyint-to-boolean,
+      type datetime to timestamp drop default drop not null using zero-dates-to-null,
+      type date drop not null drop default using zero-dates-to-null,
+      type timestamp to timestamp drop default drop not null using zero-dates-to-null,
+      type enum to text drop typemod
+
+ BEFORE LOAD DO
+  $$ CREATE SCHEMA IF NOT EXISTS public; $$;

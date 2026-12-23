@@ -3,7 +3,9 @@
 namespace App\DataTables;
 
 use App\Models\EmployeeShiftChangeRequest;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
@@ -12,7 +14,7 @@ class ShiftChangeRequestDataTable extends BaseDataTable
 {
     /**
      * @param  mixed  $query
-     * @return \Yajra\DataTables\DataTableAbstract|\Yajra\DataTables\EloquentDataTable
+     * @return DataTableAbstract|EloquentDataTable
      */
     public function dataTable($query)
     {
@@ -65,7 +67,7 @@ class ShiftChangeRequestDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(EmployeeShiftChangeRequest $model)
     {
@@ -83,7 +85,7 @@ class ShiftChangeRequestDataTable extends BaseDataTable
             $startDate = companyToDateString($request->startDate);
 
             if (! is_null($startDate)) {
-                $model->where(DB::raw('DATE(employee_shift_change_requests.`created_at`)'), '>=', $startDate);
+                $model->where(DB::raw('DATE(employee_shift_change_requests.created_at)'), '>=', $startDate);
             }
         }
 
@@ -92,7 +94,7 @@ class ShiftChangeRequestDataTable extends BaseDataTable
 
             if (! is_null($endDate)) {
                 $model->where(function ($query) use ($endDate) {
-                    $query->where(DB::raw('DATE(employee_shift_change_requests.`created_at`)'), '<=', $endDate);
+                    $query->where(DB::raw('DATE(employee_shift_change_requests.created_at)'), '<=', $endDate);
                 });
             }
         }

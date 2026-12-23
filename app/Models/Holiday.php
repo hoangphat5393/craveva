@@ -3,21 +3,23 @@
 namespace App\Models;
 
 use App\Scopes\ActiveScope;
+use App\Support\SqlCompat;
 use App\Traits\HasCompany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Class Holiday
  *
  * @property int $id
- * @property \Illuminate\Support\Carbon $date
+ * @property Carbon $date
  * @property string|null $occassion
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property int|null $added_by
  * @property int|null $last_updated_by
- * @property-read \App\Models\User|null $addedBy
+ * @property-read User|null $addedBy
  * @property-read mixed $icon
  *
  * @method static \Illuminate\Database\Eloquent\Builder|Holiday newModelQuery()
@@ -36,12 +38,12 @@ use Illuminate\Support\Facades\DB;
  * @method static \Illuminate\Database\Eloquent\Builder|Holiday whereEventId($value)
  *
  * @property int|null $company_id
- * @property-read \App\Models\Company|null $company
+ * @property-read Company|null $company
  *
  * @method static \Illuminate\Database\Eloquent\Builder|Holiday whereCompanyId($value)
  *
- * @property-read \App\Models\Holiday|null $hdate
- * @property-read \App\Models\Leave|null $ldate
+ * @property-read Holiday|null $hdate
+ * @property-read Leave|null $ldate
  *
  * @mixin \Eloquent
  */
@@ -75,7 +77,7 @@ class Holiday extends BaseModel
     public static function getHolidayByDates($startDate, $endDate, $userId = null)
     {
 
-        $holiday = Holiday::select(DB::raw('DATE_FORMAT(date, "%Y-%m-%d") as holiday_date'), 'occassion')
+        $holiday = Holiday::select(DB::raw(SqlCompat::dateFormat('date', '%Y-%m-%d', 'holiday_date')), 'occassion')
             ->where('date', '>=', $startDate)
             ->where('date', '<=', $endDate);
 

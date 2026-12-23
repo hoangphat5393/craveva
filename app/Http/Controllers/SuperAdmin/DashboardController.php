@@ -8,6 +8,7 @@ use App\Models\SuperAdmin\GlobalInvoice;
 use App\Models\SuperAdmin\GlobalSubscription;
 use App\Models\SuperAdmin\Package;
 use App\Scopes\ActiveScope;
+use App\Support\SqlCompat;
 use App\Traits\CurrencyExchange;
 use Carbon\Carbon;
 use Froiden\Envato\Traits\AppBoot;
@@ -64,16 +65,16 @@ class DashboardController extends AccountBaseController
             ->get();
 
         $companyStats = Company::withoutGlobalScope(ActiveScope::class)
-            ->selectRaw('COUNT(*) as totalCompanies')
-            ->selectRaw('SUM(CASE WHEN status = "active" THEN 1 ELSE 0 END) as activeCompanies')
-            ->selectRaw('SUM(CASE WHEN status = "inactive" THEN 1 ELSE 0 END) as inactiveCompanies')
-            ->selectRaw('SUM(CASE WHEN status = "license_expired" THEN 1 ELSE 0 END) as expiredCompanies')
+            ->selectRaw('COUNT(*) as total_companies')
+            ->selectRaw("SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active_companies")
+            ->selectRaw("SUM(CASE WHEN status = 'inactive' THEN 1 ELSE 0 END) as inactive_companies")
+            ->selectRaw("SUM(CASE WHEN status = 'license_expired' THEN 1 ELSE 0 END) as expired_companies")
             ->first();
 
-        $this->totalCompanies = $companyStats->totalCompanies;
-        $this->activeCompanies = $companyStats->activeCompanies;
-        $this->inactiveCompanies = $companyStats->inactiveCompanies;
-        $this->expiredCompanies = $companyStats->expiredCompanies;
+        $this->totalCompanies = $companyStats->total_companies;
+        $this->activeCompanies = $companyStats->active_companies;
+        $this->inactiveCompanies = $companyStats->inactive_companies;
+        $this->expiredCompanies = $companyStats->expired_companies;
 
         $this->packageCompanyCount = Package::where('default', '!=', 'trial')->withCount(['companies'])->orderBy('companies_count', 'desc')->limit(10)->get();
         $this->totalPackages = Package::where('default', '!=', 'trial')->count();
@@ -117,13 +118,13 @@ class DashboardController extends AccountBaseController
         }
 
         $monthlyInvoiceTotals = (clone $paidInvoices)
-            ->selectRaw('YEAR(pay_date) as year, MONTH(pay_date) as month, SUM(total) as total')
+            ->selectRaw(SqlCompat::year('pay_date').' as year, '.SqlCompat::month('pay_date').' as month, SUM(total) as total')
             ->whereBetween('pay_date', [$startDate->toDateString(), $endDate->toDateString()])
             ->groupBy('year', 'month')
             ->orderBy('year')
             ->orderBy('month')
             ->get()
-            ->mapWithKeys(fn($row) => [$row->year . '-' . $row->month => (float) $row->total]);
+            ->mapWithKeys(fn ($row) => [$row->year.'-'.$row->month => (float) $row->total]);
 
         $maxMonthlyEarning = $monthlyInvoiceTotals->max() ?? 0;
 
@@ -136,7 +137,7 @@ class DashboardController extends AccountBaseController
         }
 
         $this->monthlyEarningsReport = $months->map(function (Carbon $date) use ($monthlyInvoiceTotals, $maxMonthlyEarning) {
-            $key = $date->year . '-' . $date->month;
+            $key = $date->year.'-'.$date->month;
             $total = round($monthlyInvoiceTotals[$key] ?? 0, 2);
 
             return [
@@ -156,18 +157,18 @@ class DashboardController extends AccountBaseController
         $subscriptionDateRange = [$startDate->toDateString(), $endDate->toDateString()];
 
         $monthlySubscriptionTotals = (clone $activeSubscriptions)
-            ->selectRaw('YEAR(COALESCE(subscribed_on_date, created_at)) as year, MONTH(COALESCE(subscribed_on_date, created_at)) as month, COUNT(id) as total')
+            ->selectRaw(SqlCompat::year('COALESCE(subscribed_on_date, created_at)').' as year, '.SqlCompat::month('COALESCE(subscribed_on_date, created_at)').' as month, COUNT(id) as total')
             ->whereRaw('COALESCE(subscribed_on_date, created_at) BETWEEN ? AND ?', $subscriptionDateRange)
             ->groupBy('year', 'month')
             ->orderBy('year')
             ->orderBy('month')
             ->get()
-            ->mapWithKeys(fn($row) => [$row->year . '-' . $row->month => (int) $row->total]);
+            ->mapWithKeys(fn ($row) => [$row->year.'-'.$row->month => (int) $row->total]);
 
         $maxMonthlySubscriptions = $monthlySubscriptionTotals->max() ?? 0;
 
         $this->monthlySubscriptionReport = $months->map(function (Carbon $date) use ($monthlySubscriptionTotals, $maxMonthlySubscriptions) {
-            $key = $date->year . '-' . $date->month;
+            $key = $date->year.'-'.$date->month;
             $total = $monthlySubscriptionTotals[$key] ?? 0;
 
             return [
@@ -249,10 +250,12 @@ class DashboardController extends AccountBaseController
 
     public function registrationsChart($year): array
     {
-        $companies = Company::whereYear('created_at', $year)->orderBy('created_at');
-        $companies = $companies->groupBy('year', 'month')
+        $companies = Company::whereYear('created_at', $year)
+            ->groupBy('year', 'month', 'month_number')
+            ->orderBy('year')
+            ->orderBy('month_number')
             ->get([
-                DB::raw('YEAR(created_at) year, MONTHNAME(created_at) month,MONTH(created_at) month_number'),
+                DB::raw(SqlCompat::year('created_at').' as year, '.SqlCompat::monthName('created_at').' as month, '.SqlCompat::month('created_at').' as month_number'),
                 DB::raw('count(id) as total'),
             ]);
 

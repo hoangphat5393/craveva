@@ -7,7 +7,9 @@ use App\Models\Company;
 use App\Models\CustomField;
 use App\Models\CustomFieldGroup;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -32,7 +34,7 @@ class CompanyDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -232,7 +234,7 @@ class CompanyDataTable extends BaseDataTable
     /**
      * Filters only (no with/withCount). Used so CustomField::customFieldData loads rows for the current page only.
      *
-     * @return \Illuminate\Database\Eloquent\Builder<\App\Models\Company>
+     * @return Builder<Company>
      */
     protected function companyListBaseQuery(Company $model)
     {
@@ -254,7 +256,7 @@ class CompanyDataTable extends BaseDataTable
                 return $query->where('approved', $request->approveStatus);
             })
             ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
-                return $query->whereBetween(DB::raw('DATE(`created_at`)'), [$startDate, $endDate]);
+                return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
             })
             ->when($request->searchText, function ($query) use ($request) {
                 return $query->where(function ($query) use ($request) {
@@ -271,7 +273,7 @@ class CompanyDataTable extends BaseDataTable
     }
 
     /**
-     * @return Company|\Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Query\Builder
+     * @return Company|Builder|\Illuminate\Database\Query\Builder
      */
     public function query(Company $model)
     {

@@ -56,11 +56,11 @@ class ReportController extends AccountBaseController
             $toDate = Carbon::createFromFormat($this->company->date_format, request()->endDate)->toDateString();
         }
 
-        $this->jobApplication = RecruitJobApplication::where(DB::raw('DATE(`created_at`)'), '>=', $fromDate)
-            ->where(DB::raw('DATE(`created_at`)'), '<=', $toDate)
+        $this->jobApplication = RecruitJobApplication::where(DB::raw('DATE(created_at)'), '>=', $fromDate)
+            ->where(DB::raw('DATE(created_at)'), '<=', $toDate)
             ->count();
-        $this->job = RecruitJob::where(DB::raw('DATE(`created_at`)'), '>=', $fromDate)
-            ->where(DB::raw('DATE(`created_at`)'), '<=', $toDate)->count();
+        $this->job = RecruitJob::where(DB::raw('DATE(created_at)'), '>=', $fromDate)
+            ->where(DB::raw('DATE(created_at)'), '<=', $toDate)->count();
 
         $this->candidatesHired = RecruitJobApplication::join('recruit_application_status', 'recruit_application_status.id', '=', 'recruit_job_applications.recruit_application_status_id')
             ->where(DB::raw('DATE(recruit_job_applications.created_at)'), '>=', $fromDate)
@@ -68,8 +68,8 @@ class ReportController extends AccountBaseController
             ->where('recruit_application_status.status', 'hired')
             ->count();
 
-        $this->interviewScheduled = RecruitInterviewSchedule::where(DB::raw('DATE(`created_at`)'), '>=', $fromDate)
-            ->where(DB::raw('DATE(`created_at`)'), '<=', $toDate)->count();
+        $this->interviewScheduled = RecruitInterviewSchedule::where(DB::raw('DATE(created_at)'), '>=', $fromDate)
+            ->where(DB::raw('DATE(created_at)'), '<=', $toDate)->count();
 
         $data = [];
         $data['labels'] = [__('recruit::app.menu.jobApplication'), __('recruit::app.report.jobposted'), __('recruit::app.report.candidatehired'), __('recruit::app.report.interviews')];

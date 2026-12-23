@@ -8,10 +8,14 @@ use App\Models\CustomField;
 use App\Models\CustomFieldGroup;
 use App\Models\Deal;
 use App\Models\LeadAgent;
+use App\Models\LeadStatus;
 use App\Models\PipelineStage;
 use App\Scopes\ActiveScope;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -32,7 +36,7 @@ class DealsDataTable extends BaseDataTable
     private $myAgentId;
 
     /**
-     * @var \App\Models\LeadStatus[]|\Illuminate\Database\Eloquent\Collection
+     * @var LeadStatus[]|Collection
      */
     private $status;
 
@@ -52,7 +56,7 @@ class DealsDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -247,7 +251,7 @@ class DealsDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(Deal $model)
     {
@@ -331,7 +335,7 @@ class DealsDataTable extends BaseDataTable
         if ($this->request()->startDate !== null && $this->request()->startDate != 'null' && $this->request()->startDate != '' && request()->date_filter_on == 'created_at') {
             $startDate = Carbon::createFromFormat($this->company->date_format, $this->request()->startDate)->toDateString();
 
-            $lead = $lead->having(DB::raw('DATE(deals.`created_at`)'), '>=', $startDate);
+            $lead = $lead->having(DB::raw('DATE(deals.created_at)'), '>=', $startDate);
         }
 
         if ($this->request()->pipeline !== null && $this->request()->pipeline != 'null' && $this->request()->pipeline != '' && request()->pipeline != 'all') {
@@ -349,28 +353,28 @@ class DealsDataTable extends BaseDataTable
         if ($this->request()->startDate !== null && $this->request()->startDate != 'null' && $this->request()->startDate != '' && request()->date_filter_on == 'next_follow_up_date') {
             $startDate = Carbon::createFromFormat($this->company->date_format, $this->request()->startDate)->toDateString();
 
-            $lead = $lead->having(DB::raw('DATE(`next_follow_up_date`)'), '>=', $startDate);
+            $lead = $lead->having(DB::raw('DATE(next_follow_up_date)'), '>=', $startDate);
         }
 
         if ($this->request()->endDate !== null && $this->request()->endDate != 'null' && $this->request()->endDate != '' && request()->date_filter_on == 'created_at') {
             $endDate = Carbon::createFromFormat($this->company->date_format, $this->request()->endDate)->toDateString();
-            $lead = $lead->having(DB::raw('DATE(deals.`created_at`)'), '<=', $endDate);
+            $lead = $lead->having(DB::raw('DATE(deals.created_at)'), '<=', $endDate);
         }
 
         if ($this->request()->endDate !== null && $this->request()->endDate != 'null' && $this->request()->endDate != '' && request()->date_filter_on == 'next_follow_up_date') {
             $endDate = Carbon::createFromFormat($this->company->date_format, $this->request()->endDate)->toDateString();
-            $lead = $lead->having(DB::raw('DATE(`next_follow_up_date`)'), '<=', $endDate);
+            $lead = $lead->having(DB::raw('DATE(next_follow_up_date)'), '<=', $endDate);
         }
 
         if ($this->request()->startDate !== null && $this->request()->startDate != 'null' && $this->request()->startDate != '' && request()->date_filter_on == 'updated_at') {
             $startDate = Carbon::createFromFormat($this->company->date_format, $this->request()->startDate)->toDateString();
 
-            $lead = $lead->having(DB::raw('DATE(deals.`updated_at`)'), '>=', $startDate);
+            $lead = $lead->having(DB::raw('DATE(deals.updated_at)'), '>=', $startDate);
         }
 
         if ($this->request()->endDate !== null && $this->request()->endDate != 'null' && $this->request()->endDate != '' && request()->date_filter_on == 'updated_at') {
             $endDate = Carbon::createFromFormat($this->company->date_format, $this->request()->endDate)->toDateString();
-            $lead = $lead->having(DB::raw('DATE(deals.`updated_at`)'), '<=', $endDate);
+            $lead = $lead->having(DB::raw('DATE(deals.updated_at)'), '<=', $endDate);
         }
 
         if (($this->request()->agent != 'all' && $this->request()->agent != '') || $this->viewLeadPermission == 'added') {

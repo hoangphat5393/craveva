@@ -133,7 +133,7 @@ class FrontJobController extends FrontBaseController
                 ->where('remaining_openings', '>', 0)
                 ->where(function ($query) {
                     return $query
-                        ->where(DB::raw('DATE(`end_date`)'), '>=', now()->format('Y-m-d'))
+                        ->where(DB::raw('DATE(end_date)'), '>=', now()->format('Y-m-d'))
                         ->orWhere('end_date', '=', null);
                 });
         })->get();
@@ -145,7 +145,7 @@ class FrontJobController extends FrontBaseController
                 ->where('remaining_openings', '>', 0)
                 ->where(function ($query) {
                     return $query
-                        ->where(DB::raw('DATE(`end_date`)'), '>=', now()->format('Y-m-d'))
+                        ->where(DB::raw('DATE(end_date)'), '>=', now()->format('Y-m-d'))
                         ->orWhere('end_date', '=', null);
                 });
         })->first();
@@ -260,7 +260,7 @@ class FrontJobController extends FrontBaseController
 
                 $q->where(function ($query) {
                     return $query
-                        ->where(DB::raw('DATE(`end_date`)'), '>=', now()->format('Y-m-d'))
+                        ->where(DB::raw('DATE(end_date)'), '>=', now()->format('Y-m-d'))
                         ->orWhere('end_date', '=', null);
                 });
             })->get();

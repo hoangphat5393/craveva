@@ -17,7 +17,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -43,68 +46,68 @@ use Trebol\Entrust\Traits\EntrustUserTrait;
  * @property string $status
  * @property string $login
  * @property string|null $onesignal_player_id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $last_login
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $last_login
  * @property int $email_notifications
  * @property int|null $country_id
  * @property int $dark_theme
  * @property int $rtl
- * @property-read Collection|\App\Models\TicketAgentGroups[] $agent
+ * @property-read Collection|TicketAgentGroups[] $agent
  * @property-read int|null $agent_count
- * @property-read Collection|\App\Models\Ticket[] $agents
+ * @property-read Collection|Ticket[] $agents
  * @property-read int|null $agents_count
- * @property-read Collection|\App\Models\Attendance[] $attendance
- * @property-read Collection|\App\Models\Leave[] $leaves
+ * @property-read Collection|Attendance[] $attendance
+ * @property-read Collection|Leave[] $leaves
  * @property-read int|null $attendance_count
- * @property-read Collection|\App\Models\EventAttendee[] $attendee
+ * @property-read Collection|EventAttendee[] $attendee
  * @property-read int|null $attendee_count
- * @property-read \App\Models\ClientDetails|null $clientDetails
- * @property-read Collection|\App\Models\Contract[] $contracts
+ * @property-read ClientDetails|null $clientDetails
+ * @property-read Collection|Contract[] $contracts
  * @property-read int|null $contracts_count
- * @property-read \App\Models\Country|null $country
- * @property-read Collection|\App\Models\EmployeeDocument[] $documents
+ * @property-read Country|null $country
+ * @property-read Collection|EmployeeDocument[] $documents
  * @property-read int|null $documents_count
- * @property-read Collection|\App\Models\EmployeeDetails[] $employee
+ * @property-read Collection|EmployeeDetails[] $employee
  * @property-read int|null $employee_count
- * @property-read \App\Models\EmployeeDetails|null $employeeDetail
- * @property-read \App\Models\EmployeeDetails|null $employeeDetails
+ * @property-read EmployeeDetails|null $employeeDetail
+ * @property-read EmployeeDetails|null $employeeDetails
  * @property-read mixed $icon
  * @property-read mixed $image_url
  * @property-read mixed $modules
  * @property-read mixed $unread_notifications
  * @property-read mixed $user_other_role
- * @property-read Collection|\App\Models\EmployeeTeam[] $group
+ * @property-read Collection|EmployeeTeam[] $group
  * @property-read int|null $group_count
- * @property-read \App\Models\Lead|null $lead
- * @property-read Collection|\App\Models\LeadAgent[] $leadAgent
+ * @property-read Lead|null $lead
+ * @property-read Collection|LeadAgent[] $leadAgent
  * @property-read int|null $lead_agent_count
- * @property-read Collection|\App\Models\EmployeeLeaveQuota[] $leaveTypes
+ * @property-read Collection|EmployeeLeaveQuota[] $leaveTypes
  * @property-read int|null $leave_types_count
- * @property-read Collection|\App\Models\ProjectMember[] $member
+ * @property-read Collection|ProjectMember[] $member
  * @property-read int|null $member_count
- * @property-read \Illuminate\Notifications\DatabaseNotificationCollection|\Illuminate\Notifications\DatabaseNotification[] $notifications
+ * @property-read DatabaseNotificationCollection|DatabaseNotification[] $notifications
  * @property-read int|null $notifications_count
- * @property-read Collection|\App\Models\Permission[] $permissionTypes
+ * @property-read Collection|Permission[] $permissionTypes
  * @property-read int|null $permission_types_count
- * @property-read Collection|\App\Models\Project[] $projects
+ * @property-read Collection|Project[] $projects
  * @property-read int|null $projects_count
- * @property-read Collection|\App\Models\Estimate[] $estimates
+ * @property-read Collection|Estimate[] $estimates
  * @property-read int|null $estimates_count
- * @property-read Collection|\App\Models\Invoice[] $invoices
+ * @property-read Collection|Invoice[] $invoices
  * @property-read int|null $invoices_count
- * @property-read Collection|\App\Models\RoleUser[] $role
+ * @property-read Collection|RoleUser[] $role
  * @property-read int|null $role_count
- * @property-read Collection|\App\Models\Role[] $roles
+ * @property-read Collection|Role[] $roles
  * @property-read int|null $roles_count
- * @property-read \App\Models\Session|null $session
- * @property-read Collection|\App\Models\StickyNote[] $sticky
+ * @property-read Session|null $session
+ * @property-read Collection|StickyNote[] $sticky
  * @property-read int|null $sticky_count
- * @property-read Collection|\App\Models\Task[] $tasks
+ * @property-read Collection|Task[] $tasks
  * @property-read int|null $tasks_count
- * @property-read Collection|\App\Models\Ticket[] $tickets
+ * @property-read Collection|Ticket[] $tickets
  * @property-read int|null $tickets_count
- * @property-read Collection|\App\Models\UserChat[] $userChat
+ * @property-read Collection|UserChat[] $userChat
  * @property-read int|null $user_chat_count
  *
  * @method static \Database\Factories\UserFactory factory(...$parameters)
@@ -139,7 +142,7 @@ use Trebol\Entrust\Traits\EntrustUserTrait;
  * @property string|null $salutation
  * @property string|null $two_fa_verify_via
  * @property string|null $two_factor_code when authenticator is email
- * @property \Illuminate\Support\Carbon|null $two_factor_expires_at
+ * @property Carbon|null $two_factor_expires_at
  * @property int $admin_approval
  * @property int $permission_sync
  * @property-read int|null $leaves_count
@@ -153,44 +156,44 @@ use Trebol\Entrust\Traits\EntrustUserTrait;
  * @method static Builder|User whereTwoFactorEmailConfirmed($value)
  * @method static Builder|User whereTwoFactorExpiresAt($value)
  *
- * @property-read Collection|\App\Models\ClientDocument[] $clientDocuments
- * @property-read Collection|\App\Models\EmployeeShiftSchedule[] $shifts
+ * @property-read Collection|ClientDocument[] $clientDocuments
+ * @property-read Collection|EmployeeShiftSchedule[] $shifts
  * @property-read int|null $client_documents_count
- * @property-read Collection|\App\Models\Task[] $openTasks
+ * @property-read Collection|Task[] $openTasks
  * @property-read int|null $open_tasks_count
- * @property-read Collection|\App\Models\EmergencyContact[] $emergencyContacts
+ * @property-read Collection|EmergencyContact[] $emergencyContacts
  * @property-read int|null $emergency_contacts_count
  * @property int|null $company_id
  * @property int $google_calendar_status
  * @property int $customised_permissions
- * @property-read \App\Models\Company|null $company
- * @property-read Collection|\App\Models\EmployeeShift[] $employeeShift
+ * @property-read Company|null $company
+ * @property-read Collection|EmployeeShift[] $employeeShift
  * @property-read int|null $employee_shift_count
- * @property-read Collection|\App\Models\EmployeeDetails[] $reportingTeam
+ * @property-read Collection|EmployeeDetails[] $reportingTeam
  * @property-read int|null $reporting_team_count
  * @property-read int|null $shifts_count
- * @property-read Collection|\App\Models\ProjectTemplateMember[] $templateMember
+ * @property-read Collection|ProjectTemplateMember[] $templateMember
  * @property-read int|null $template_member_count
  *
  * @method static Builder|User whereCompanyId($value)
  * @method static Builder|User whereCustomisedPermissions($value)
  * @method static Builder|User whereGoogleCalendarStatus($value)
  *
- * @property-read Collection|\App\Models\Appreciation[] $appreciations
+ * @property-read Collection|Appreciation[] $appreciations
  * @property-read int|null $appreciations_count
- * @property-read Collection|\App\Models\Appreciation[] $appreciationsGrouped
+ * @property-read Collection|Appreciation[] $appreciationsGrouped
  * @property-read int|null $appreciations_grouped_count
  * @property-read Collection|SupportTicket[] $supportTickets
  * @property-read int|null $support_tickets_count
- * @property-read \App\Models\UserAuth|null $userAuth
- * @property-read Collection|\App\Models\ProjectTimeLog[] $projectTimeLog
+ * @property-read UserAuth|null $userAuth
+ * @property-read Collection|ProjectTimeLog[] $projectTimeLog
  * @property string|null $stripe_id
  * @property string|null $pm_type
  * @property string|null $pm_last_four
  * @property string|null $trial_ends_at
- * @property-read Collection<int, \App\Models\ProjectTimeLog> $timeLogs
+ * @property-read Collection<int, ProjectTimeLog> $timeLogs
  * @property-read int|null $time_logs_count
- * @property-read Collection<int, \App\Models\VisaDetail> $visa
+ * @property-read Collection<int, VisaDetail> $visa
  * @property-read int|null $visa_count
  *
  * @method static Builder|User onlyEmployee()
@@ -201,7 +204,7 @@ use Trebol\Entrust\Traits\EntrustUserTrait;
  * @method static Builder|User whereTrialEndsAt($value)
  *
  * @property int|null $country_phonecode
- * @property-read Collection<int, \App\Models\TicketGroup> $agentGroup
+ * @property-read Collection<int, TicketGroup> $agentGroup
  * @property-read int|null $agent_group_count
  * @property-read mixed $mobile_with_phone_code
  *
@@ -274,21 +277,21 @@ class User extends BaseModel
 
     public function getNameSalutationAttribute()
     {
-        return ($this->salutation ? $this->salutation->label() . ' ' : '') . $this->name;
+        return ($this->salutation ? $this->salutation->label().' ' : '').$this->name;
     }
 
     public function getImageUrlAttribute()
     {
         $gravatarHash = ! is_null($this->email) ? md5(strtolower(trim($this->email))) : md5($this->id);
 
-        return ($this->image) ? asset_url_local_s3('avatar/' . $this->image) : asset('img/gravatar.png');
+        return ($this->image) ? asset_url_local_s3('avatar/'.$this->image) : asset('img/gravatar.png');
     }
 
     public function maskedImageUrl(): Attribute
     {
         return Attribute::make(
             get: function () {
-                return ($this->image) ? $this->generateMaskedImageAppUrl('avatar/' . $this->image) : asset('img/gravatar.png');
+                return ($this->image) ? $this->generateMaskedImageAppUrl('avatar/'.$this->image) : asset('img/gravatar.png');
             },
         );
     }
@@ -297,7 +300,7 @@ class User extends BaseModel
     {
         // Craft a potential URL for the Gravatar and test its headers
         $hash = md5(strtolower(trim($email)));
-        $uri = 'http://www.gravatar.com/avatar/' . $hash . '?d=404';
+        $uri = 'http://www.gravatar.com/avatar/'.$hash.'?d=404';
         $headers = @get_headers($uri);
 
         // Check if the Gravatar URL returns a valid response
@@ -318,7 +321,7 @@ class User extends BaseModel
     public function getMobileWithPhoneCodeAttribute()
     {
         if (! is_null($this->mobile) && ! is_null($this->country_phonecode)) {
-            return '+' . $this->country_phonecode . $this->mobile;
+            return '+'.$this->country_phonecode.$this->mobile;
         }
 
         return '--';
@@ -365,7 +368,7 @@ class User extends BaseModel
     public function routeNotificationForTwilio()
     {
         if (! is_null($this->mobile) && ! is_null($this->country_phonecode)) {
-            return '+' . $this->country_phonecode . $this->mobile;
+            return '+'.$this->country_phonecode.$this->mobile;
         }
 
         return null;
@@ -387,7 +390,7 @@ class User extends BaseModel
     public function routeNotificationForNexmo($notification)
     {
         if (! is_null($this->mobile) && ! is_null($this->country_phonecode)) {
-            return $this->country_phonecode . $this->mobile;
+            return $this->country_phonecode.$this->mobile;
         }
 
         return null;
@@ -397,7 +400,7 @@ class User extends BaseModel
     public function routeNotificationForVonage($notification)
     {
         if (! is_null($this->mobile) && ! is_null($this->country_phonecode)) {
-            return $this->country_phonecode . $this->mobile;
+            return $this->country_phonecode.$this->mobile;
         }
 
         return null;
@@ -407,7 +410,7 @@ class User extends BaseModel
     public function routeNotificationForMsg91($notification)
     {
         if (! is_null($this->mobile) && ! is_null($this->country_phonecode)) {
-            return $this->country_phonecode . $this->mobile;
+            return $this->country_phonecode.$this->mobile;
         }
 
         return null;
@@ -751,7 +754,7 @@ class User extends BaseModel
         }
 
         $users->orderBy('users.name');
-        $users->groupBy('users.id');
+        $users->groupBy(['users.id', 'designations.name']);
 
         return $users->get();
     }
@@ -781,7 +784,7 @@ class User extends BaseModel
         $termCnd = '';
 
         if ($term) {
-            $termCnd = 'and users.name like %' . $term . '%';
+            $termCnd = 'and users.name like %'.$term.'%';
         }
 
         $messageSetting = message_setting();
@@ -810,14 +813,14 @@ class User extends BaseModel
                     INNER JOIN users_chat ON users_chat.from = users.id
                     LEFT JOIN role_user ON role_user.user_id = users.id
                     LEFT JOIN roles ON roles.id = role_user.role_id
-                    WHERE users_chat.to = ' . $userID . ' ' . $termCnd . '
+                    WHERE users_chat.to = '.$userID.' '.$termCnd.'
                     UNION
                     SELECT users.id,"0" AS groupId, users.name,users.image, users.email, users_chat.created_at  as last_message, users_chat.message, users_chat.message_seen, users_chat.user_one
                     FROM users
                     INNER JOIN users_chat ON users_chat.to = users.id
                     LEFT JOIN role_user ON role_user.user_id = users.id
                     LEFT JOIN roles ON roles.id = role_user.role_id
-                    WHERE users_chat.from = ' . $userID . ' ' . $termCnd . '
+                    WHERE users_chat.from = '.$userID.' '.$termCnd.'
                     ) AS allUsers
                     ORDER BY  last_message DESC
                     ) AS allUsersSorted
@@ -954,7 +957,7 @@ class User extends BaseModel
         $nonClientRoles = cache()->remember(
             'non-client-roles',
             now()->addDay(),
-            fn() => Role::where('name', '<>', 'client')->orderBy('id')->get()
+            fn () => Role::where('name', '<>', 'client')->orderBy('id')->get()
         );
 
         foreach ($nonClientRoles as $role) {
@@ -977,7 +980,7 @@ class User extends BaseModel
      */
     public function permission($permission)
     {
-        $cacheKey = 'permission-' . $permission . '-' . $this->id;
+        $cacheKey = 'permission-'.$permission.'-'.$this->id;
 
         cache()->forget($cacheKey); // Clear the cache
 
@@ -1001,7 +1004,7 @@ class User extends BaseModel
 
     public function permissionTypeId($permission)
     {
-        $cacheKey = 'permission-id-' . $permission . '-' . $this->id;
+        $cacheKey = 'permission-id-'.$permission.'-'.$this->id;
 
         if (cache()->has($cacheKey)) {
             return cache($cacheKey);
@@ -1100,12 +1103,12 @@ class User extends BaseModel
 
     public function userBadge()
     {
-        $itsYou = ' <span class="ml-1 badge badge-secondary pr-1">' . __('app.itsYou') . '</span>';
+        $itsYou = ' <span class="ml-1 badge badge-secondary pr-1">'.__('app.itsYou').'</span>';
         /** @phpstan-ignore-next-line */
         $name = $this->name_salutation;
 
         if (user() && user()->id == $this->id) {
-            return $name . $itsYou;
+            return $name.$itsYou;
         }
 
         return $name;
@@ -1208,7 +1211,7 @@ class User extends BaseModel
         }
 
         $users->orderBy('users.name');
-        $users->groupBy('users.id');
+        $users->groupBy(['users.id', 'designations.name']);
 
         return $users->get();
     }

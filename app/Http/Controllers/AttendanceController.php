@@ -25,12 +25,14 @@ use App\Models\LogTimeFor;
 use App\Models\Team;
 use App\Models\User;
 use App\Scopes\ActiveScope;
+use App\Support\SqlCompat;
 use App\Traits\EmployeeDashboard;
 use App\Traits\ImportExcel;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
@@ -113,13 +115,13 @@ class AttendanceController extends AccountBaseController
                     }
                 },
                 'leaves' => function ($query) use ($request) {
-                    $query->whereRaw('MONTH(leaves.leave_date) = ?', [$request->month])
-                        ->whereRaw('YEAR(leaves.leave_date) = ?', [$request->year])
+                    $query->whereMonth('leaves.leave_date', $request->month)
+                        ->whereYear('leaves.leave_date', $request->year)
                         ->where('status', 'approved');
                 },
                 'shifts' => function ($query) use ($request) {
-                    $query->whereRaw('MONTH(employee_shift_schedules.date) = ?', [$request->month])
-                        ->whereRaw('YEAR(employee_shift_schedules.date) = ?', [$request->year]);
+                    $query->whereMonth('employee_shift_schedules.date', $request->month)
+                        ->whereYear('employee_shift_schedules.date', $request->year);
                 },
                 'leaves.type',
                 'shifts.shift',
@@ -135,8 +137,8 @@ class AttendanceController extends AccountBaseController
                 // $query->whereNull('users.inactive_date')
                 $query->where('users.status', 'active')
                     ->orWhere(function ($subQuery) use ($request) {
-                        $subQuery->whereRaw('YEAR(users.inactive_date) >= ?', [$request->year])
-                            ->whereRaw('MONTH(users.inactive_date) >= ?', [$request->month]);
+                        $subQuery->whereYear('users.inactive_date', '>=', $request->year)
+                            ->whereMonth('users.inactive_date', '>=', $request->month);
                     });
             })
             ->groupBy('users.id');
@@ -164,7 +166,7 @@ class AttendanceController extends AccountBaseController
 
         $employees = $employees->get();
         $user = user();
-        $this->holidays = Holiday::whereRaw('MONTH(holidays.date) = ?', [$request->month])->whereRaw('YEAR(holidays.date) = ?', [$request->year])->get();
+        $this->holidays = Holiday::whereMonth('holidays.date', $request->month)->whereYear('holidays.date', $request->year)->get();
 
         $final = [];
         $holidayOccasions = [];
@@ -331,7 +333,7 @@ class AttendanceController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -501,8 +503,7 @@ class AttendanceController extends AccountBaseController
 
             $clockOutTime = $item->clock_out_time->timezone($this->company->timezone);
 
-            return
-                $clockInTime->lt($clockOut) && $clockOutTime->gt($clockIn);
+            return $clockInTime->lt($clockOut) && $clockOutTime->gt($clockIn);
         })->first();
 
         if ($conflictingAttendance) {
@@ -746,7 +747,7 @@ class AttendanceController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function byMember()
     {
@@ -830,7 +831,7 @@ class AttendanceController extends AccountBaseController
         }
 
         $shiftSchedules = EmployeeShiftSchedule::with('shift')
-            ->select(DB::raw('DATE_FORMAT(date, "%Y-%m-%d") as day_off_date'))
+            ->select(DB::raw(SqlCompat::dateFormat('date', '%Y-%m-%d', 'day_off_date')))
             ->where('user_id', $userId)
             ->whereBetween('date', [$startDate, $endDate])
             ->whereHas('shift', function ($query) {
@@ -917,7 +918,7 @@ class AttendanceController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
@@ -954,7 +955,7 @@ class AttendanceController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function bulkMark(StoreBulkAttendance $request)
     {
@@ -1069,7 +1070,7 @@ class AttendanceController extends AccountBaseController
                 $this->attendanceSettings = $this->attendanceShift($showClockIn, $userId, $date, $request->clock_in_time);
 
                 $attendance = Attendance::where('user_id', $userId)
-                    ->where(DB::raw('DATE(`clock_in_time`)'), $date->format('Y-m-d'))
+                    ->where(DB::raw('DATE(clock_in_time)'), $date->format('Y-m-d'))
                     ->first();
 
                 if (
@@ -1202,7 +1203,7 @@ class AttendanceController extends AccountBaseController
                 }
             }
 
-            return reply::dataOnly($this->data);
+            return Reply::dataOnly($this->data);
         } else {
             $leave = Leave::where([
                 ['user_id', $request->user_id],
@@ -1236,7 +1237,7 @@ class AttendanceController extends AccountBaseController
                 $this->user = $leave->user->name;
             }
 
-            return reply::dataOnly($this->data);
+            return Reply::dataOnly($this->data);
         }
     }
 
@@ -1393,8 +1394,8 @@ class AttendanceController extends AccountBaseController
             [
                 'employeeDetail.designation:id,name',
                 'attendance' => function ($query) use ($request) {
-                    $query->whereRaw('MONTH(attendances.clock_in_time) = ?', [$request->month])
-                        ->whereRaw('YEAR(attendances.clock_in_time) = ?', [$request->year]);
+                    $query->whereMonth('attendances.clock_in_time', $request->month)
+                        ->whereYear('attendances.clock_in_time', $request->year);
 
                     if ($this->viewAttendancePermission == 'added') {
                         $query->where('attendances.added_by', user()->id);
@@ -1403,13 +1404,13 @@ class AttendanceController extends AccountBaseController
                     }
                 },
                 'leaves' => function ($query) use ($request) {
-                    $query->whereRaw('MONTH(leaves.leave_date) = ?', [$request->month])
-                        ->whereRaw('YEAR(leaves.leave_date) = ?', [$request->year])
+                    $query->whereMonth('leaves.leave_date', $request->month)
+                        ->whereYear('leaves.leave_date', $request->year)
                         ->where('status', 'approved');
                 },
                 'shifts' => function ($query) use ($request) {
-                    $query->whereRaw('MONTH(employee_shift_schedules.date) = ?', [$request->month])
-                        ->whereRaw('YEAR(employee_shift_schedules.date) = ?', [$request->year]);
+                    $query->whereMonth('employee_shift_schedules.date', $request->month)
+                        ->whereYear('employee_shift_schedules.date', $request->year);
                 },
                 'leaves.type',
                 'shifts.shift',
@@ -1422,8 +1423,8 @@ class AttendanceController extends AccountBaseController
             ->where(function ($query) use ($request) {
                 $query->whereNull('users.inactive_date')
                     ->orWhere(function ($subQuery) use ($request) {
-                        $subQuery->whereRaw('YEAR(users.inactive_date) >= ?', [$request->year])
-                            ->whereRaw('MONTH(users.inactive_date) >= ?', [$request->month]);
+                        $subQuery->whereYear('users.inactive_date', '>=', $request->year)
+                            ->whereMonth('users.inactive_date', '>=', $request->month);
                     });
             })
             ->groupBy('users.id');
@@ -1451,7 +1452,7 @@ class AttendanceController extends AccountBaseController
 
         $employees = $employees->get();
 
-        $this->holidays = Holiday::whereRaw('MONTH(holidays.date) = ?', [$request->month])->whereRaw('YEAR(holidays.date) = ?', [$request->year])->get();
+        $this->holidays = Holiday::whereMonth('holidays.date', $request->month)->whereYear('holidays.date', $request->year)->get();
 
         $final = [];
         $holidayOccasions = [];
@@ -1763,9 +1764,9 @@ class AttendanceController extends AccountBaseController
         $showClockIn = attendance_setting();
         $attendanceSettings = $this->attendanceShiftFromTrait($showClockIn);
 
-        $startTime = \Carbon\Carbon::createFromFormat('H:i:s', $attendanceSettings->office_start_time, company()->timezone);
-        $midTime = \Carbon\Carbon::createFromFormat('H:i:s', $attendanceSettings->halfday_mark_time, company()->timezone);
-        $endTime = \Carbon\Carbon::createFromFormat('H:i:s', $attendanceSettings->office_end_time, company()->timezone);
+        $startTime = Carbon::createFromFormat('H:i:s', $attendanceSettings->office_start_time, company()->timezone);
+        $midTime = Carbon::createFromFormat('H:i:s', $attendanceSettings->halfday_mark_time, company()->timezone);
+        $endTime = Carbon::createFromFormat('H:i:s', $attendanceSettings->office_end_time, company()->timezone);
 
         $currentTime = now()->timezone($company->timezone);
 

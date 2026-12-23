@@ -8,7 +8,9 @@ use App\Models\CustomFieldGroup;
 use App\Models\Project;
 use App\Models\ProjectStatusSetting;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -42,7 +44,7 @@ class ProjectRoadmapDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -281,7 +283,7 @@ class ProjectRoadmapDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(Project $model)
     {
@@ -406,10 +408,10 @@ class ProjectRoadmapDataTable extends BaseDataTable
         if ($startFilterDate !== null && $endFilterDate !== null) {
             $model->where(function ($query) use ($startFilterDate, $endFilterDate) {
                 if (request()->date_filter_on == 'start_date') {
-                    $query->whereBetween(DB::raw('DATE(projects.`start_date`)'), [$startFilterDate, $endFilterDate]);
+                    $query->whereBetween(DB::raw('DATE(projects.start_date)'), [$startFilterDate, $endFilterDate]);
 
                 } elseif (request()->date_filter_on == 'deadline') {
-                    $query->whereBetween(DB::raw('DATE(projects.`deadline`)'), [$startFilterDate, $endFilterDate]);
+                    $query->whereBetween(DB::raw('DATE(projects.deadline)'), [$startFilterDate, $endFilterDate]);
 
                 }
 
@@ -429,7 +431,7 @@ class ProjectRoadmapDataTable extends BaseDataTable
         if ($request->startDate && $request->endDate) {
             $startDate = Carbon::createFromFormat($this->company->date_format, $request->startDate)->toDateString();
             $endDate = Carbon::createFromFormat($this->company->date_format, $request->endDate)->toDateString();
-            $model->whereBetween(DB::raw('DATE(projects.`created_at`)'), [$startDate, $endDate]);
+            $model->whereBetween(DB::raw('DATE(projects.created_at)'), [$startDate, $endDate]);
         }
 
         $model->groupBy('projects.id');

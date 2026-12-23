@@ -11,6 +11,7 @@ use App\Models\TaskLabelList;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 class TaskCalendarController extends AccountBaseController
@@ -31,7 +32,7 @@ class TaskCalendarController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(Request $request)
     {
@@ -69,9 +70,9 @@ class TaskCalendarController extends AccountBaseController
 
             if ($startDate !== null && $endDate !== null) {
                 $model->where(function ($q) use ($startDate, $endDate) {
-                    $q->whereBetween(DB::raw('DATE(tasks.`due_date`)'), [$startDate, $endDate]);
+                    $q->whereBetween(DB::raw('DATE(tasks.due_date)'), [$startDate, $endDate]);
 
-                    $q->orWhereBetween(DB::raw('DATE(tasks.`start_date`)'), [$startDate, $endDate]);
+                    $q->orWhereBetween(DB::raw('DATE(tasks.start_date)'), [$startDate, $endDate]);
                 });
             }
 

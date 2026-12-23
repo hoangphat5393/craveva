@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Events\AutoFollowUpReminderEvent;
 use App\Models\Company;
 use App\Models\DealFollowUp;
+use App\Support\SqlCompat;
 use Illuminate\Console\Command;
 
 class SendAutoFollowUpReminder extends Command
@@ -73,7 +74,7 @@ class SendAutoFollowUpReminder extends Command
             ->whereHas('lead', function ($query) use ($company) {
                 $query->where('company_id', $company->id);
             })
-            ->whereRaw("DATE_FORMAT(next_follow_up_date, '%Y-%m-%d %H:%i') = ?", [now($company->timezone)->format('Y-m-d H:i')])
+            ->whereRaw(SqlCompat::dateFormat('next_follow_up_date', '%Y-%m-%d %H:%i').' = ?', [now($company->timezone)->format('Y-m-d H:i')])
             ->get();
         foreach ($dealFollowUps as $followup) {
             event(new AutoFollowUpReminderEvent($followup, false));

@@ -6,6 +6,8 @@ use App\Helper\Common;
 use App\Models\Task;
 use App\Models\TaskboardColumn;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
+use Yajra\DataTables\Html\Builder;
 use Yajra\DataTables\Html\Button;
 
 class TaskReportDataTable extends BaseDataTable
@@ -22,7 +24,7 @@ class TaskReportDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -157,9 +159,9 @@ class TaskReportDataTable extends BaseDataTable
 
         if ($startDate !== null && $endDate !== null) {
             $model->where(function ($q) use ($startDate, $endDate) {
-                $q->whereBetween(DB::raw('DATE(tasks.`due_date`)'), [$startDate, $endDate]);
+                $q->whereBetween(DB::raw('DATE(tasks.due_date)'), [$startDate, $endDate]);
 
-                $q->orWhereBetween(DB::raw('DATE(tasks.`start_date`)'), [$startDate, $endDate]);
+                $q->orWhereBetween(DB::raw('DATE(tasks.start_date)'), [$startDate, $endDate]);
             });
         }
 
@@ -224,7 +226,7 @@ class TaskReportDataTable extends BaseDataTable
     /**
      * Optional method if you want to use html builder.
      *
-     * @return \Yajra\DataTables\Html\Builder
+     * @return Builder
      */
     public function html()
     {

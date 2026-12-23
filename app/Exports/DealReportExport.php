@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Support\SqlCompat;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -29,10 +30,26 @@ class DealReportExport implements FromCollection, WithEvents, WithHeadings, With
 
     public function collection()
     {
+        $monthClose = SqlCompat::month('close_date');
+        $monthDeals = SqlCompat::month('deals.close_date');
+        $yearDeals = SqlCompat::year('deals.close_date');
+        $monthWon = SqlCompat::month('wonDeals.close_date');
+        $yearWon = SqlCompat::year('wonDeals.close_date');
+        $monthWonAmt = SqlCompat::month('wonDealsAmount.close_date');
+        $yearWonAmt = SqlCompat::year('wonDealsAmount.close_date');
+        $monthLost = SqlCompat::month('lostDeals.close_date');
+        $yearLost = SqlCompat::year('lostDeals.close_date');
+        $monthLostAmt = SqlCompat::month('lostDeal_amount.close_date');
+        $yearLostAmt = SqlCompat::year('lostDeal_amount.close_date');
+        $monthOther = SqlCompat::month('other_stages.close_date');
+        $yearOther = SqlCompat::year('other_stages.close_date');
+        $monthOtherVal = SqlCompat::month('other_stages_value.close_date');
+        $yearOtherVal = SqlCompat::year('other_stages_value.close_date');
+
         // Fetch data from the database
         $query = DB::table('deals')
             ->select(
-                DB::raw('MONTH(close_date) as month'),
+                DB::raw("{$monthClose} as month"),
                 DB::raw('COUNT(*) as deals_closed'),
                 DB::raw('SUM(value) as total_deal_amount'),
                 DB::raw('AVG(value) as average_deal_amount'),
@@ -42,32 +59,32 @@ class DealReportExport implements FromCollection, WithEvents, WithHeadings, With
                       WHERE wonDeals.close_date IS NOT NULL
                       AND pipeline_stages.slug = 'win'
                       AND wonDeals.lead_pipeline_id = $this->pipeline
-                      AND MONTH(wonDeals.close_date) = MONTH(deals.close_date)
-                      AND YEAR(wonDeals.close_date) = YEAR(deals.close_date)) as won_deals"),
+                      AND {$monthWon} = {$monthDeals}
+                      AND {$yearWon} = {$yearDeals}) as won_deals"),
                 DB::raw("(SELECT SUM(wonDealsAmount.value)
                       FROM deals as wonDealsAmount
                       INNER JOIN pipeline_stages as pipelineStag on wonDealsAmount.pipeline_stage_id = pipelineStag.id
                       WHERE wonDealsAmount.close_date IS NOT NULL
                       AND pipelineStag.slug = 'win'
                       AND wonDealsAmount.lead_pipeline_id = $this->pipeline
-                      AND MONTH(wonDealsAmount.close_date) = MONTH(deals.close_date)
-                      AND YEAR(wonDealsAmount.close_date) = YEAR(deals.close_date)) as deals_won_amount"),
+                      AND {$monthWonAmt} = {$monthDeals}
+                      AND {$yearWonAmt} = {$yearDeals}) as deals_won_amount"),
                 DB::raw("(SELECT COUNT(lostDeals.id)
                       FROM deals as lostDeals
                       INNER JOIN pipeline_stages on lostDeals.pipeline_stage_id = pipeline_stages.id
                       WHERE lostDeals.close_date IS NOT NULL
                       AND pipeline_stages.slug = 'lost'
                       AND lostDeals.lead_pipeline_id = $this->pipeline
-                      AND MONTH(lostDeals.close_date) = MONTH(deals.close_date)
-                      AND YEAR(lostDeals.close_date) = YEAR(deals.close_date)) as lost_deals"),
+                      AND {$monthLost} = {$monthDeals}
+                      AND {$yearLost} = {$yearDeals}) as lost_deals"),
                 DB::raw("(SELECT SUM(lostDeal_amount.value)
                       FROM deals as lostDeal_amount
                       INNER JOIN pipeline_stages on lostDeal_amount.pipeline_stage_id = pipeline_stages.id
                       WHERE lostDeal_amount.close_date IS NOT NULL
                       AND pipeline_stages.slug = 'lost'
                       AND lostDeal_amount.lead_pipeline_id = $this->pipeline
-                      AND MONTH(lostDeal_amount.close_date) = MONTH(deals.close_date)
-                      AND YEAR(lostDeal_amount.close_date) = YEAR(deals.close_date)) as deals_lost_amount"),
+                      AND {$monthLostAmt} = {$monthDeals}
+                      AND {$yearLostAmt} = {$yearDeals}) as deals_lost_amount"),
                 DB::raw("(SELECT COUNT(other_stages.id)
                       FROM deals as other_stages
                       INNER JOIN pipeline_stages on other_stages.pipeline_stage_id = pipeline_stages.id
@@ -75,8 +92,8 @@ class DealReportExport implements FromCollection, WithEvents, WithHeadings, With
                       AND pipeline_stages.slug != 'lost'
                       AND pipeline_stages.slug != 'win'
                       AND other_stages.lead_pipeline_id = $this->pipeline
-                      AND MONTH(other_stages.close_date) = MONTH(deals.close_date)
-                      AND YEAR(other_stages.close_date) = YEAR(deals.close_date)) as deals_other_stages"),
+                      AND {$monthOther} = {$monthDeals}
+                      AND {$yearOther} = {$yearDeals}) as deals_other_stages"),
                 DB::raw("(SELECT SUM(other_stages_value.value)
                       FROM deals as other_stages_value
                       INNER JOIN pipeline_stages on other_stages_value.pipeline_stage_id = pipeline_stages.id
@@ -84,8 +101,8 @@ class DealReportExport implements FromCollection, WithEvents, WithHeadings, With
                       AND pipeline_stages.slug != 'lost'
                       AND pipeline_stages.slug != 'win'
                       AND other_stages_value.lead_pipeline_id = $this->pipeline
-                      AND MONTH(other_stages_value.close_date) = MONTH(deals.close_date)
-                      AND YEAR(other_stages_value.close_date) = YEAR(deals.close_date)) as deals_other_stages_value")
+                      AND {$monthOtherVal} = {$monthDeals}
+                      AND {$yearOtherVal} = {$yearDeals}) as deals_other_stages_value")
             )
             ->whereYear('close_date', $this->year)
             ->where('lead_pipeline_id', $this->pipeline)
@@ -95,7 +112,7 @@ class DealReportExport implements FromCollection, WithEvents, WithHeadings, With
         if ($this->category !== 'null') {
             $query->where('category_id', $this->category);
         }
-        $deals = $query->groupBy(DB::raw('MONTH(close_date)'))->get();
+        $deals = $query->groupBy(DB::raw(SqlCompat::month('close_date')))->get();
 
         $deals = collect($deals)->map(function ($item) {
             return (object) $item;

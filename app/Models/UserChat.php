@@ -5,11 +5,13 @@ namespace App\Models;
 use App\Scopes\ActiveScope;
 use App\Traits\HasCompany;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,11 +25,11 @@ use Illuminate\Support\Facades\DB;
  * @property int|null $from
  * @property int|null $to
  * @property string $message_seen
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\User|null $fromUser
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User|null $fromUser
  * @property-read mixed $icon
- * @property-read \App\Models\User|null $toUser
+ * @property-read User|null $toUser
  *
  * @method static Builder|UserChat lastPerGroup(?array $fields = null)
  * @method static Builder|UserChat newModelQuery()
@@ -43,20 +45,20 @@ use Illuminate\Support\Facades\DB;
  * @method static Builder|UserChat whereUserId($value)
  * @method static Builder|UserChat whereUserOne($value)
  *
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\UserchatFile[] $files
+ * @property-read Collection|UserchatFile[] $files
  * @property-read int|null $files_count
  *
  * @method static \Database\Factories\UserChatFactory factory(...$parameters)
  *
  * @property int|null $company_id
- * @property-read \App\Models\Company|null $company
+ * @property-read Company|null $company
  *
  * @method static Builder|UserChat whereCompanyId($value)
  * @method static Builder|UserChat whereNotificationSent($value)
  *
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MentionUser> $mentionProject
+ * @property-read Collection<int, MentionUser> $mentionProject
  * @property-read int|null $mention_project_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $mentionUser
+ * @property-read Collection<int, User> $mentionUser
  * @property-read int|null $mention_user_count
  *
  * @mixin \Eloquent
@@ -111,7 +113,7 @@ class UserChat extends BaseModel
     {
         return $query->whereIn('id', function (QueryBuilder $query) use ($fields) {
             return $query->from(static::getTable())
-                ->selectRaw('max(`id`)')
+                ->selectRaw('max(id)')
                 ->groupBy($fields);
         });
     }

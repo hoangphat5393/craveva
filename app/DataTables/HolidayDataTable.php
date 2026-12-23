@@ -5,7 +5,9 @@ namespace App\DataTables;
 use App\Helper\Common;
 use App\Models\Holiday;
 use Carbon\Carbon;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
@@ -30,7 +32,7 @@ class HolidayDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -123,7 +125,7 @@ class HolidayDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Query\Builder
+     * @return Builder
      */
     public function query(Holiday $model)
     {
@@ -131,11 +133,11 @@ class HolidayDataTable extends BaseDataTable
         $holidays = $model->select('holidays.*', DB::raw('DAYNAME(date) as day_name'));
 
         if (! is_null(request()->year)) {
-            $holidays->where(DB::raw('Year(holidays.date)'), request()->year);
+            $holidays->whereYear('holidays.date', request()->year);
         }
 
         if (! is_null(request()->month)) {
-            $holidays->where(DB::raw('Month(holidays.date)'), request()->month);
+            $holidays->whereMonth('holidays.date', request()->month);
         }
 
         if (request()->searchText != '') {

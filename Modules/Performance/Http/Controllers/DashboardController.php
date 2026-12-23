@@ -5,6 +5,7 @@ namespace Modules\Performance\Http\Controllers;
 use App\Helper\Reply;
 use App\Http\Controllers\AccountBaseController;
 use App\Models\EmployeeDetails;
+use App\Support\SqlCompat;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -69,9 +70,9 @@ class DashboardController extends AccountBaseController
             ->orderBy('start_date', 'ASC')
             ->get([
                 'id', 'title', 'goal_type', 'start_date', 'end_date', 'rotation_date',
-                DB::raw('DATE_FORMAT(start_date, "%d-%M-%y") as start_date_formatted'),
-                DB::raw('YEAR(start_date) as year, MONTH(start_date) as month'),
-                DB::raw('DATE_FORMAT(end_date, "%d-%M-%y") as end_date_formatted'),
+                DB::raw(SqlCompat::dateFormat('start_date', '%d-%M-%y', 'start_date_formatted')),
+                DB::raw(SqlCompat::year('start_date').' as year, '.SqlCompat::month('start_date').' as month'),
+                DB::raw(SqlCompat::dateFormat('end_date', '%d-%M-%y', 'end_date_formatted')),
             ]);
 
         // Filter objectives based on user access

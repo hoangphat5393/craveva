@@ -6,7 +6,11 @@ use App\Helper\UserService;
 use App\Models\Project;
 use App\Models\ProjectTimeLog;
 use App\Models\User;
+use App\Support\SqlCompat;
 use Carbon\Carbon;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -24,7 +28,7 @@ class TimelogCalendarController extends AccountBaseController
     }
 
     /**
-     * @return array|\Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
+     * @return array|Application|Factory|View
      */
     public function index(Request $request)
     {
@@ -44,10 +48,10 @@ class TimelogCalendarController extends AccountBaseController
 
             $timelogs = ProjectTimeLog::select(
                 DB::raw('sum(total_minutes) as total_minutes'),
-                DB::raw("DATE_FORMAT(start_time,'%Y-%m-%d') as start"),
-                DB::raw("DATE_FORMAT(end_time,'%Y-%m-%d') as end"),
+                DB::raw(SqlCompat::dateFormat('start_time', '%Y-%m-%d', 'start')),
+                DB::raw(SqlCompat::dateFormat('end_time', '%Y-%m-%d', 'end')),
                 DB::raw('(SELECT MAX(end_time) FROM project_time_logs AS ptl2 WHERE DATE(ptl2.start_time) = DATE(project_time_logs.start_time)) as max_end_date'),
-                DB::raw('GROUP_CONCAT(project_time_logs.id) as ids'),
+                DB::raw(SqlCompat::groupConcat('project_time_logs.id', ',', 'ids')),
                 // DB::raw("(SELECT MAX(DATE_FORMAT(end_time, '%Y-%m-%d')) FROM project_time_logs AS ptl2 WHERE DATE(ptl2.start_time) = DATE(project_time_logs.start_time)) as end"),
                 'start_time', 'end_time'
             )

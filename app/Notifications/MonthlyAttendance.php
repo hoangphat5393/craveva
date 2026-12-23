@@ -63,17 +63,17 @@ class MonthlyAttendance extends BaseNotification
         $employees = User::with(
             [
                 'attendance' => function ($query) {
-                    $query->whereRaw('MONTH(attendances.clock_in_time) = ?', [$this->month])
-                        ->whereRaw('YEAR(attendances.clock_in_time) = ?', [$this->year]);
+                    $query->whereMonth('attendances.clock_in_time', $this->month)
+                        ->whereYear('attendances.clock_in_time', $this->year);
                 },
                 'leaves' => function ($query) {
-                    $query->whereRaw('MONTH(leaves.leave_date) = ?', [$this->month])
-                        ->whereRaw('YEAR(leaves.leave_date) = ?', [$this->year])
+                    $query->whereMonth('leaves.leave_date', $this->month)
+                        ->whereYear('leaves.leave_date', $this->year)
                         ->where('status', 'approved');
                 },
                 'shifts' => function ($query) {
-                    $query->whereRaw('MONTH(employee_shift_schedules.date) = ?', [$this->month])
-                        ->whereRaw('YEAR(employee_shift_schedules.date) = ?', [$this->year]);
+                    $query->whereMonth('employee_shift_schedules.date', $this->month)
+                        ->whereYear('employee_shift_schedules.date', $this->year);
                 }]
         )->join('role_user', 'role_user.user_id', '=', 'users.id')
             ->join('roles', 'roles.id', '=', 'role_user.role_id')
@@ -85,7 +85,7 @@ class MonthlyAttendance extends BaseNotification
 
         $employees = $employees->get();
 
-        $holidays = Holiday::whereRaw('MONTH(holidays.date) = ?', [$this->month])->whereRaw('YEAR(holidays.date) = ?', [$this->year])->get();
+        $holidays = Holiday::whereMonth('holidays.date', $this->month)->whereYear('holidays.date', $this->year)->get();
 
         $final = [];
         $holidayOccasions = [];

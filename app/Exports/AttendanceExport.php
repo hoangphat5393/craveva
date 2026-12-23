@@ -139,8 +139,8 @@ class AttendanceExport implements FromCollection, WithEvents, WithHeadings, With
         $employees->where(function ($query) use ($startDate, $endDate) {
             $query->where('users.status', 'active')
                 ->orWhere(function ($subQuery) use ($startDate, $endDate) {
-                    $subQuery->whereRaw('YEAR(users.inactive_date) >= ?', [$startDate->format('Y')])
-                        ->whereRaw('MONTH(users.inactive_date) >= ?', [$endDate->format('m')]);
+                    $subQuery->whereYear('users.inactive_date', '>=', $startDate->format('Y'))
+                        ->whereMonth('users.inactive_date', '>=', $endDate->format('m'));
                 });
         });
 

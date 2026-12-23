@@ -29,6 +29,7 @@ use App\Models\TaskboardColumn;
 use App\Models\Ticket;
 use App\Models\TicketAgentGroups;
 use App\Models\User;
+use App\Support\SqlCompat;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Carbon\CarbonPeriod;
@@ -345,10 +346,10 @@ trait EmployeeDashboard
             return $query->where('status', 'active');
         })
             ->with('user', 'user.employeeDetail.designation:id,name')
-            ->select('*', 'date_of_birth', DB::raw('MONTH(date_of_birth) months'), DB::raw('DAY(date_of_birth) as day'))
+            ->select('*', 'date_of_birth', DB::raw(SqlCompat::month('date_of_birth').' as months'), DB::raw(SqlCompat::day('date_of_birth').' as day'))
             ->whereNotNull('date_of_birth')
             ->where(function ($query) use ($currentDay) {
-                $query->whereRaw('DATE_FORMAT(`date_of_birth`, "%m-%d") >= "'.$currentDay.'"')->orderBy('date_of_birth');
+                $query->whereRaw(SqlCompat::dateFormat('date_of_birth', '%m-%d').' >= ?', [$currentDay])->orderBy('date_of_birth');
             })
             ->limit('5')
             ->orderBy('months')
@@ -404,8 +405,8 @@ trait EmployeeDashboard
         $this->weekPeriod = CarbonPeriod::create($this->weekStartDate, $this->weekStartDate->copy()->addDays(6)); // Get All Dates from start to end date
 
         $this->employeeShifts = EmployeeShiftSchedule::where('user_id', user()->id)
-            ->whereBetween(DB::raw('DATE(`date`)'), [$this->weekStartDate->format('Y-m-d'), $this->weekEndDate->format('Y-m-d')])
-            ->select(DB::raw('DATE_FORMAT(date, "%Y-%m-%d") as dates'), 'employee_shift_schedules.*')
+            ->whereBetween(DB::raw('DATE(date)'), [$this->weekStartDate->format('Y-m-d'), $this->weekEndDate->format('Y-m-d')])
+            ->select(DB::raw(SqlCompat::dateFormat('date', '%Y-%m-%d', 'dates')), 'employee_shift_schedules.*')
             ->with('shift', 'user', 'requestChange')
             ->get();
 
@@ -414,7 +415,7 @@ trait EmployeeDashboard
         $currentWeekDates = [];
         $weekShifts = [];
 
-        $weekHolidays = Holiday::whereBetween(DB::raw('DATE(`date`)'), [$this->weekStartDate->format('Y-m-d'), $this->weekEndDate->format('Y-m-d')])
+        $weekHolidays = Holiday::whereBetween(DB::raw('DATE(date)'), [$this->weekStartDate->format('Y-m-d'), $this->weekEndDate->format('Y-m-d')])
             ->where(function ($query) use ($user) {
                 $query->where(function ($subquery) use ($user) {
                     $subquery->where(function ($q) use ($user) {
@@ -431,15 +432,15 @@ trait EmployeeDashboard
                     });
                 });
             })
-            ->select(DB::raw('DATE_FORMAT(`date`, "%Y-%m-%d") as hdate'), 'occassion')
+            ->select(DB::raw(SqlCompat::dateFormat('date', '%Y-%m-%d', 'hdate')), 'occassion')
             ->get();
 
         $holidayDates = $weekHolidays->pluck('hdate')->toArray();
 
         $weekLeaves = Leave::with('type')
-            ->select(DB::raw('DATE_FORMAT(`leave_date`, "%Y-%m-%d") as ldate'), 'leaves.*')
+            ->select(DB::raw(SqlCompat::dateFormat('leave_date', '%Y-%m-%d', 'ldate')), 'leaves.*')
             ->where('user_id', user()->id)
-            ->whereBetween(DB::raw('DATE(`leave_date`)'), [$this->weekStartDate->format('Y-m-d'), $this->weekEndDate->format('Y-m-d')])
+            ->whereBetween(DB::raw('DATE(leave_date)'), [$this->weekStartDate->format('Y-m-d'), $this->weekEndDate->format('Y-m-d')])
             ->where('status', 'approved')
             ->where('duration', '<>', 'half day')
             ->get();
@@ -498,10 +499,10 @@ trait EmployeeDashboard
             return $query->where('status', 'active');
         })
             ->with('user')
-            ->select('employee_details.id', 'employee_details.user_id', 'employee_details.joining_date', DB::raw('MONTH(joining_date) months'), DB::raw('DAY(joining_date) as day'))
+            ->select('employee_details.id', 'employee_details.user_id', 'employee_details.joining_date', DB::raw(SqlCompat::month('joining_date').' as months'), DB::raw(SqlCompat::day('joining_date').' as day'))
             ->whereNotNull('joining_date')
             ->where(function ($query) use ($currentDay) {
-                $query->whereRaw('DATE_FORMAT(`joining_date`, "%m-%d") = "'.$currentDay.'"')->orderBy('joining_date');
+                $query->whereRaw(SqlCompat::dateFormat('joining_date', '%m-%d').' = ?', [$currentDay])->orderBy('joining_date');
             })
             ->orderBy('months')
             ->orderBy('day')

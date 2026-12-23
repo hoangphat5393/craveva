@@ -1064,9 +1064,8 @@ if (! function_exists('sidebar_user_perms')) {
             $sidebarUserPermissionType = UserPermission::where('user_id', user()->id)
                 ->whereIn('permission_id', $sidebarPermissionsId)
                 ->join('permissions', 'permissions.id', '=', 'user_permissions.permission_id')
-                //                ->orderBy('user_permissions.id')
                 ->select('user_permissions.permission_type_id', 'permissions.name', 'permissions.id')
-                ->groupBy(['user_id', 'permission_id', 'permission_type_id'])
+                ->groupBy(['user_permissions.user_id', 'user_permissions.permission_id', 'user_permissions.permission_type_id', 'permissions.id', 'permissions.name'])
                 ->get()
                 ->keyBy('name');
 
@@ -1120,9 +1119,8 @@ if (! function_exists('sidebar_superadmin_perms')) {
             $sidebarSuperadminPermissionType = UserPermission::where('user_id', user()->id)
                 ->whereIn('permission_id', $uperadminSidebarPermissionsId)
                 ->join('permissions', 'permissions.id', '=', 'user_permissions.permission_id')
-                ->orderBy('user_permissions.id')
                 ->select('user_permissions.permission_type_id', 'permissions.name', 'permissions.id')
-                ->groupBy(['user_id', 'permission_id', 'permission_type_id'])
+                ->groupBy(['user_permissions.user_id', 'user_permissions.permission_id', 'user_permissions.permission_type_id', 'permissions.id', 'permissions.name'])
                 ->get()
                 ->keyBy('name');
 

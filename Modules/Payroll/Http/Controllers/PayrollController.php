@@ -16,6 +16,7 @@ use App\Models\Leave;
 use App\Models\ProjectTimeLog;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\SqlCompat;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -1341,7 +1342,7 @@ class PayrollController extends AccountBaseController
 
     public static function getHolidayByDates($startDate, $endDate, $userId = null)
     {
-        $holiday = Holiday::select(DB::raw('DATE_FORMAT(date, "%Y-%m-%d") as holiday_date'), 'occassion')
+        $holiday = Holiday::select(DB::raw(SqlCompat::dateFormat('date', '%Y-%m-%d', 'holiday_date')), 'occassion')
             ->where('date', '>=', $startDate)
             ->where('date', '<=', $endDate);
 
@@ -1375,7 +1376,7 @@ class PayrollController extends AccountBaseController
     {
         $holidays = self::getHolidayByDates($startDate, $endDate, $userId);
 
-        $userDayOfDates = EmployeeShiftSchedule::select(DB::raw('DATE_FORMAT(date, "%Y-%m-%d") as day_off_date'))
+        $userDayOfDates = EmployeeShiftSchedule::select(DB::raw(SqlCompat::dateFormat('date', '%Y-%m-%d', 'day_off_date')))
             ->whereHas('shift', function ($query) {
                 $query->where('shift_name', 'Day Off');
             })

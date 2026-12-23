@@ -48,7 +48,7 @@ class RecruitDashboardController extends AccountBaseController
         $this->totalOpenings = RecruitJob::whereHas('team', function ($q) {
             $q->where('status', 'open')
                 ->where(function ($query) {
-                    return $query->where(DB::raw('DATE(`end_date`)'), '>=', now()->format('Y-m-d'))
+                    return $query->where(DB::raw('DATE(end_date)'), '>=', now()->format('Y-m-d'))
                         ->orWhere('end_date', '=', null);
                 });
         })->count();
@@ -65,24 +65,24 @@ class RecruitDashboardController extends AccountBaseController
 
         $currentDate = now()->format('Y-m-d');
 
-        $this->newApplications = RecruitJobApplication::where(DB::raw('DATE(`created_at`)'), $currentDate)->count();
+        $this->newApplications = RecruitJobApplication::where(DB::raw('DATE(created_at)'), $currentDate)->count();
 
         $this->shortlisted = RecruitJobApplication::join('recruit_application_status', 'recruit_application_status.id', '=', 'recruit_job_applications.recruit_application_status_id')
             ->where('recruit_application_status.status', 'phone screen')
             ->orWhere('recruit_application_status.status', 'interview')
             ->count();
 
-        $this->totalTodayInterview = RecruitInterviewSchedule::where(DB::raw('DATE(`schedule_date`)'), $currentDate)
+        $this->totalTodayInterview = RecruitInterviewSchedule::where(DB::raw('DATE(schedule_date)'), $currentDate)
             ->count();
 
         $this->activeJobs = RecruitJob::with('recruiter')->whereHas('team', function ($q) {
             $q->where('status', 'open')->where(function ($query) {
-                return $query->where(DB::raw('DATE(`end_date`)'), '>=', now()->format('Y-m-d'))
+                return $query->where(DB::raw('DATE(end_date)'), '>=', now()->format('Y-m-d'))
                     ->orWhere('end_date', '=', null);
             });
         })->get();
 
-        $this->todaysInterview = RecruitInterviewSchedule::with('employees', 'employeesData', 'jobApplication', 'jobApplication.job')->where(DB::raw('DATE(`schedule_date`)'), $currentDate)->get();
+        $this->todaysInterview = RecruitInterviewSchedule::with('employees', 'employeesData', 'jobApplication', 'jobApplication.job')->where(DB::raw('DATE(schedule_date)'), $currentDate)->get();
         $this->applicationSourceWise = $this->applicationChartData($startDate, $endDate);
         $this->candidateStatusWise = $this->candidateStatusChartData($startDate, $endDate);
 

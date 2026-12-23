@@ -7,7 +7,9 @@ use App\Models\Role;
 use App\Models\User;
 use App\Scopes\ActiveScope;
 use App\Scopes\CompanyScope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Column;
 use Yajra\DataTables\Services\DataTable;
 
@@ -32,7 +34,7 @@ class SuperAdminDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -136,7 +138,7 @@ class SuperAdminDataTable extends BaseDataTable
     /**
      * Get query source of dataTable.
      *
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(User $model)
     {
@@ -146,7 +148,7 @@ class SuperAdminDataTable extends BaseDataTable
             ->with('role', 'roles')
             ->join('role_user', 'role_user.user_id', '=', 'users.id')
             ->join('roles', 'roles.id', '=', 'role_user.role_id')
-            ->select('users.id', 'users.name', 'users.email', 'users.created_at', 'roles.name as roleName', 'roles.id as roleId', 'users.image', 'users.gender', 'users.status', DB::raw('(select user_roles.role_id from role_user as user_roles where user_roles.user_id = users.id ORDER BY user_roles.role_id DESC limit 1) as `current_role`'), DB::raw('(select roles.display_name from roles as roles where roles.id = current_role limit 1) as `current_role_name`'))
+            ->select('users.id', 'users.name', 'users.email', 'users.created_at', 'roles.name as roleName', 'roles.id as roleId', 'users.image', 'users.gender', 'users.status', DB::raw('(select user_roles.role_id from role_user as user_roles where user_roles.user_id = users.id ORDER BY user_roles.role_id DESC limit 1) as current_role'), DB::raw('(select roles.display_name from roles as roles where roles.id = current_role limit 1) as current_role_name'))
             ->withoutGlobalScopes([ActiveScope::class, CompanyScope::class])
             ->where(function ($query) use ($searchText) {
                 $query->where('users.name', 'like', "%$searchText%")

@@ -4,7 +4,9 @@ namespace App\DataTables;
 
 use App\Helper\Common;
 use App\Models\Payment;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -28,7 +30,7 @@ class PaymentsDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -187,7 +189,7 @@ class PaymentsDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query()
     {
@@ -212,12 +214,12 @@ class PaymentsDataTable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $model = $model->where(DB::raw('DATE(payments.`paid_on`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(payments.paid_on)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $model = $model->where(DB::raw('DATE(payments.`paid_on`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(payments.paid_on)'), '<=', $endDate);
         }
 
         if ($request->status != 'all' && ! is_null($request->status)) {

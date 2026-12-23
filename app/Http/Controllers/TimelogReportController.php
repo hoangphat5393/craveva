@@ -11,6 +11,7 @@ use App\Models\Project;
 use App\Models\ProjectTimeLog;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\SqlCompat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
@@ -116,7 +117,7 @@ class TimelogReportController extends AccountBaseController
             ->groupBy(DB::raw('DATE(project_time_logs.start_time)'))
             ->orderBy('start_time', 'ASC')
             ->get([
-                DB::raw('DATE_FORMAT(start_time,\'%d-%M-%y\') as date'),
+                DB::raw(SqlCompat::dateFormat('start_time', '%d-%M-%y', 'date')),
                 DB::raw('FLOOR(SUM(total_minutes)) as total_minutes'),
             ]);
 
@@ -185,12 +186,12 @@ class TimelogReportController extends AccountBaseController
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $projectTimeLog = $projectTimeLog->where(DB::raw('DATE(`start_time`)'), '>=', $startDate);
+            $projectTimeLog = $projectTimeLog->where(DB::raw('DATE(start_time)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $projectTimeLog = $projectTimeLog->where(DB::raw('DATE(`start_time`)'), '<=', $endDate);
+            $projectTimeLog = $projectTimeLog->where(DB::raw('DATE(start_time)'), '<=', $endDate);
         }
 
         if ($request->employeeID != 'all' && ! is_null($request->employeeID)) {

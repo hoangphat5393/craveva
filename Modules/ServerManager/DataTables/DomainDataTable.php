@@ -4,8 +4,10 @@ namespace Modules\ServerManager\DataTables;
 
 use App\DataTables\BaseDataTable;
 use App\Scopes\CompanyScope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\ServerManager\Entities\ServerDomain;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -32,7 +34,7 @@ class DomainDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -125,7 +127,7 @@ class DomainDataTable extends BaseDataTable
     /**
      * Get query source of dataTable.
      *
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(ServerDomain $model)
     {
@@ -176,9 +178,9 @@ class DomainDataTable extends BaseDataTable
             $domains->where(
                 function ($q) use ($startDate, $endDate) {
                     if (request()->date_filter_on == 'expiry_date') {
-                        $q->whereBetween(DB::raw('DATE(`expiry_date`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(expiry_date)'), [$startDate, $endDate]);
                     } else {
-                        $q->whereBetween(DB::raw('DATE(`created_at`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                     }
                 }
             );

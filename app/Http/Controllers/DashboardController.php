@@ -28,8 +28,13 @@ use App\Traits\TicketDashboard;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Froiden\Envato\Traits\AppBoot;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Pusher\PushNotifications\PushNotifications;
 
 class DashboardController extends AccountBaseController
 {
@@ -51,7 +56,7 @@ class DashboardController extends AccountBaseController
     }
 
     /**
-     * @return array|\Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Http\Response|mixed|void
+     * @return array|Application|Factory|View|Response|mixed|void
      */
     public function index()
     {
@@ -107,7 +112,7 @@ class DashboardController extends AccountBaseController
     }
 
     /**
-     * @return array|\Illuminate\Http\Response
+     * @return array|Response
      */
     public function memberDashboard()
     {
@@ -391,9 +396,9 @@ class DashboardController extends AccountBaseController
                         $query->where('user_id', user()->id);
                     })
                     ->where(function ($q) use ($startDate, $endDate) {
-                        $q->whereBetween(DB::raw('DATE(tasks.`due_date`)'), [$startDate->toDateString(), $endDate->toDateString()]);
+                        $q->whereBetween(DB::raw('DATE(tasks.due_date)'), [$startDate->toDateString(), $endDate->toDateString()]);
 
-                        $q->orWhereBetween(DB::raw('DATE(tasks.`start_date`)'), [$startDate->toDateString(), $endDate->toDateString()]);
+                        $q->orWhereBetween(DB::raw('DATE(tasks.start_date)'), [$startDate->toDateString(), $endDate->toDateString()]);
                     })->get();
 
                 foreach ($tasks as $task) {
@@ -419,7 +424,7 @@ class DashboardController extends AccountBaseController
                 // tickets
                 $tickets = Ticket::where(function ($query) use ($userid) {
                     $query->where('tickets.user_id', '=', $userid)->orWhere('agent_id', '=', $userid);
-                })->whereBetween(DB::raw('DATE(tickets.`created_at`)'), [$startDate->toDateTimeString(), $endDate->endOfDay()->toDateTimeString()])->get();
+                })->whereBetween(DB::raw('DATE(tickets.created_at)'), [$startDate->toDateTimeString(), $endDate->endOfDay()->toDateTimeString()])->get();
 
                 foreach ($tickets as $ticket) {
                     $startTime = $ticket->created_at->timezone($this->company->timezone);
@@ -447,7 +452,7 @@ class DashboardController extends AccountBaseController
                     ->where('leaves.status', 'approved')
                     ->select('leaves.id', 'leaves.leave_date', 'leaves.status', 'leave_types.type_name', 'leave_types.color', 'leaves.leave_date', 'leaves.duration', 'leaves.status', 'leaves.user_id')
                     ->with('user')
-                    ->whereBetween(DB::raw('DATE(leaves.`leave_date`)'), [$startDate->toDateString(), $endDate->toDateString()])
+                    ->whereBetween(DB::raw('DATE(leaves.leave_date)'), [$startDate->toDateString(), $endDate->toDateString()])
                     ->get();
 
                 foreach ($leaves as $leave) {
@@ -516,7 +521,7 @@ class DashboardController extends AccountBaseController
         if ($userID != $userIDInQueryParam) {
             return response('Inconsistent request', 401);
         } else {
-            $beamsClient = new \Pusher\PushNotifications\PushNotifications([
+            $beamsClient = new PushNotifications([
                 'instanceId' => push_setting()->instance_id,
                 'secretKey' => push_setting()->beam_secret,
             ]);
@@ -531,7 +536,7 @@ class DashboardController extends AccountBaseController
     {
         $setting = PushNotificationSetting::first();
         if ($setting->beams_push_status && count($usersIDs) > 0) {
-            $beamsClient = new \Pusher\PushNotifications\PushNotifications([
+            $beamsClient = new PushNotifications([
                 'instanceId' => $setting->instance_id,
                 'secretKey' => $setting->beam_secret,
             ]);

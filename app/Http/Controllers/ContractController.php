@@ -21,6 +21,9 @@ use App\Models\Currency;
 use App\Models\Project;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
@@ -55,9 +58,9 @@ class ContractController extends AccountBaseController
             $this->contract = Contract::all();
             $this->contractTypes = ContractType::all();
             $this->contractCounts = Contract::count();
-            $this->expiredCounts = Contract::where(DB::raw('DATE(`end_date`)'), '<', now()->format('Y-m-d'))->count();
-            $this->aboutToExpireCounts = Contract::where(DB::raw('DATE(`end_date`)'), '>', now()->format('Y-m-d'))
-                ->where(DB::raw('DATE(`end_date`)'), '<', now()->timezone($this->company->timezone)->addDays(7)->format('Y-m-d'))
+            $this->expiredCounts = Contract::where(DB::raw('DATE(end_date)'), '<', now()->format('Y-m-d'))->count();
+            $this->aboutToExpireCounts = Contract::where(DB::raw('DATE(end_date)'), '>', now()->format('Y-m-d'))
+                ->where(DB::raw('DATE(end_date)'), '<', now()->timezone($this->company->timezone)->addDays(7)->format('Y-m-d'))
                 ->count();
         }
 
@@ -249,7 +252,7 @@ class ContractController extends AccountBaseController
 
     /**
      * @param  int  $id
-     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|mixed|void
+     * @return Application|Factory|View|mixed|void
      */
     public function show($id)
     {
@@ -284,7 +287,7 @@ class ContractController extends AccountBaseController
             || ($viewPermission == 'both' && ($this->userId == $this->contract->client_id || $this->userId == $this->contract->added_by))
         ));
 
-        $contract = new contract;
+        $contract = new Contract;
 
         $getCustomFieldGroupsWithFields = $contract->getCustomFieldGroupsWithFields();
 

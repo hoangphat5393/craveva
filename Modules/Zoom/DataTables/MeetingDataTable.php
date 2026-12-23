@@ -3,10 +3,13 @@
 namespace Modules\Zoom\DataTables;
 
 use App\DataTables\BaseDataTable;
+use App\Product;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Zoom\Entities\ZoomMeeting;
 use Modules\Zoom\Entities\ZoomSetting;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -25,7 +28,7 @@ class MeetingDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -202,8 +205,8 @@ class MeetingDataTable extends BaseDataTable
     /**
      * Get query source of dataTable.
      *
-     * @param  \App\Product  $model
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Product  $model
+     * @return Builder
      */
     public function query(ZoomMeeting $model)
     {
@@ -240,9 +243,9 @@ class MeetingDataTable extends BaseDataTable
         if ($startDate !== null && $endDate !== null) {
             $model->where(
                 function ($q) use ($startDate, $endDate) {
-                    $q->whereBetween(DB::raw('DATE(zoom_meetings.`start_date_time`)'), [$startDate, $endDate]);
+                    $q->whereBetween(DB::raw('DATE(zoom_meetings.start_date_time)'), [$startDate, $endDate]);
 
-                    $q->orWhereBetween(DB::raw('DATE(zoom_meetings.`end_date_time`)'), [$startDate, $endDate]);
+                    $q->orWhereBetween(DB::raw('DATE(zoom_meetings.end_date_time)'), [$startDate, $endDate]);
                 }
             );
         }

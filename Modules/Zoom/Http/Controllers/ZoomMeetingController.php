@@ -378,7 +378,7 @@ class ZoomMeetingController extends AccountBaseController
     /**
      * start zoom meeting in app
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function startMeeting($id)
     {
@@ -392,7 +392,7 @@ class ZoomMeetingController extends AccountBaseController
     /**
      * cancel meeting
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function cancelMeeting()
     {
@@ -405,7 +405,7 @@ class ZoomMeetingController extends AccountBaseController
     /**
      * end meeting
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function endMeeting()
     {
@@ -428,7 +428,7 @@ class ZoomMeetingController extends AccountBaseController
     /**
      * create repeated meeting
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     // phpcs:ignore
 
@@ -513,7 +513,7 @@ class ZoomMeetingController extends AccountBaseController
     /**
      * update meeting occurrence
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function updateOccurrence(UpdateOccurrence $request, $id)
     {
@@ -615,7 +615,7 @@ class ZoomMeetingController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function calendar(Request $request)
     {
@@ -653,12 +653,12 @@ class ZoomMeetingController extends AccountBaseController
 
             if (! is_null($request->start)) {
 
-                $meetings->whereRaw('DATE(zoom_meetings.`start_date_time`) >= ?', [$startDate]);
+                $meetings->whereRaw('DATE(zoom_meetings.start_date_time) >= ?', [$startDate]);
             }
 
             if (! is_null($request->end)) {
 
-                $meetings->whereRaw('DATE(zoom_meetings.`end_date_time`) <= ?', [$endDate]);
+                $meetings->whereRaw('DATE(zoom_meetings.end_date_time) <= ?', [$endDate]);
             }
 
             if (request()->has('status') && $request->status != 'all') {

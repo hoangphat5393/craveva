@@ -10,6 +10,8 @@ use Carbon\CarbonInterval;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 
@@ -37,15 +39,15 @@ use Illuminate\Support\Facades\DB;
  * @property int|null $invoice_id
  * @property int|null $added_by
  * @property int|null $last_updated_by
- * @property-read \App\Models\User|null $editor
+ * @property-read User|null $editor
  * @property-read mixed $duration
  * @property-read mixed $hours
  * @property-read mixed $icon
  * @property-read mixed $timer
- * @property-read \Illuminate\Notifications\DatabaseNotificationCollection|\Illuminate\Notifications\DatabaseNotification[] $notifications
+ * @property-read DatabaseNotificationCollection|DatabaseNotification[] $notifications
  * @property-read int|null $notifications_count
- * @property-read \App\Models\Project|null $project
- * @property-read \App\Models\Task|null $task
+ * @property-read Project|null $project
+ * @property-read Task|null $task
  *
  * @method static \Illuminate\Database\Eloquent\Builder|ProjectTimeLog newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|ProjectTimeLog newQuery()
@@ -70,16 +72,16 @@ use Illuminate\Support\Facades\DB;
  * @method static \Illuminate\Database\Eloquent\Builder|ProjectTimeLog whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ProjectTimeLog whereUserId($value)
  *
- * @property-read \App\Models\User $user
+ * @property-read User $user
  * @property string|null $total_break_minutes
- * @property-read \App\Models\ProjectTimeLogBreak|null $activeBreak
- * @property-read Collection|\App\Models\ProjectTimeLogBreak[] $breaks
+ * @property-read ProjectTimeLogBreak|null $activeBreak
+ * @property-read Collection|ProjectTimeLogBreak[] $breaks
  * @property-read int|null $breaks_count
  *
  * @method static \Illuminate\Database\Eloquent\Builder|ProjectTimeLog whereTotalBreakMinutes($value)
  *
  * @property int|null $company_id
- * @property-read \App\Models\Company|null $company
+ * @property-read Company|null $company
  * @property-read mixed $extras
  *
  * @method static \Illuminate\Database\Eloquent\Builder|ProjectTimeLog whereCompanyId($value)
@@ -247,7 +249,7 @@ class ProjectTimeLog extends BaseModel
 
     public static function weekWiseTimelogs($startDate, $endDate, $userID = null)
     {
-        $timelogs = ProjectTimeLog::whereBetween(DB::raw('DATE(`start_time`)'), [$startDate, $endDate]);
+        $timelogs = ProjectTimeLog::whereBetween(DB::raw('DATE(start_time)'), [$startDate, $endDate]);
 
         if (! is_null($userID)) {
             $timelogs = $timelogs->where('user_id', $userID);

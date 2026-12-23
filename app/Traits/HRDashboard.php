@@ -9,6 +9,7 @@ use App\Models\Leave;
 use App\Models\Role;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\SqlCompat;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -36,14 +37,14 @@ trait HRDashboard
             return $value->status == '1';
         })->pluck('widget_name')->toArray();
 
-        $this->totalLeavesApproved = Leave::whereBetween(DB::raw('DATE(`leave_date`)'), [$startDate, $endDate])->where('status', 'approved')->count();
+        $this->totalLeavesApproved = Leave::whereBetween(DB::raw('DATE(leave_date)'), [$startDate, $endDate])->where('status', 'approved')->count();
         $this->totalEmployee = User::allEmployees(null, true)->count();
-        $this->totalNewEmployee = EmployeeDetails::whereBetween(DB::raw('DATE(`joining_date`)'), [$startDate, $endDate])->count();
-        $this->totalEmployeeExits = EmployeeDetails::whereBetween(DB::raw('DATE(`last_date`)'), [$startDate, $endDate])->count();
+        $this->totalNewEmployee = EmployeeDetails::whereBetween(DB::raw('DATE(joining_date)'), [$startDate, $endDate])->count();
+        $this->totalEmployeeExits = EmployeeDetails::whereBetween(DB::raw('DATE(last_date)'), [$startDate, $endDate])->count();
 
         $attandance = EmployeeDetails::join('users', 'users.id', 'employee_details.user_id')
             ->join('attendances', 'attendances.user_id', 'users.id')
-            ->whereBetween(DB::raw('DATE(attendances.`clock_in_time`)'), [$startDate, $endDate])
+            ->whereBetween(DB::raw('DATE(attendances.clock_in_time)'), [$startDate, $endDate])
             ->select(DB::raw('count(users.id) as employeeCount'), DB::raw('DATE(attendances.clock_in_time) as date'))
             ->groupBy('date')
             ->get();
@@ -68,21 +69,21 @@ trait HRDashboard
 
         $this->leavesTaken = User::with('employeeDetail', 'employeeDetail.designation')
             ->join('leaves', 'leaves.user_id', 'users.id')
-            ->whereBetween(DB::raw('DATE(leaves.`leave_date`)'), [$startDate, $endDate])
+            ->whereBetween(DB::raw('DATE(leaves.leave_date)'), [$startDate, $endDate])
             ->where('leaves.status', 'approved')
             ->select(DB::raw('count(leaves.id) as employeeLeaveCount'), 'users.*')
             ->groupBy('users.id')
             ->orderByDesc('employeeLeaveCount')
             ->get();
 
-        $fromMonthDay = carbon::parse($startDate)->format('m-d');
-        $tillMonthDay = carbon::parse($endDate)->format('m-d');
+        $fromMonthDay = Carbon::parse($startDate)->format('m-d');
+        $tillMonthDay = Carbon::parse($endDate)->format('m-d');
 
         $this->birthdays = EmployeeDetails::with('user')
-            ->select('*', 'date_of_birth', DB::raw('MONTH(date_of_birth) months'))
+            ->select('*', 'date_of_birth', DB::raw(SqlCompat::month('date_of_birth').' as months'))
             ->whereNotNull('date_of_birth')
             ->where(function ($query) use ($fromMonthDay, $tillMonthDay) {
-                $query->whereRaw('DATE_FORMAT(`date_of_birth`, "%m-%d") BETWEEN "'.$fromMonthDay.'" AND "'.$tillMonthDay.'"');
+                $query->whereRaw(SqlCompat::dateFormat('date_of_birth', '%m-%d').' BETWEEN ? AND ?', [$fromMonthDay, $tillMonthDay]);
             })
             ->orderBy('months')
             ->get();
@@ -90,7 +91,7 @@ trait HRDashboard
         $this->lateAttendanceMarks = User::with('employeeDetail', 'employeeDetail.designation')
             ->without(['role', 'clientDetails'])
             ->join('attendances', 'attendances.user_id', 'users.id')
-            ->whereBetween(DB::raw('DATE(attendances.`clock_in_time`)'), [$startDate, $endDate])
+            ->whereBetween(DB::raw('DATE(attendances.clock_in_time)'), [$startDate, $endDate])
             ->where('late', 'yes')
             ->select(DB::raw('count(DISTINCT DATE(attendances.clock_in_time) ) as employeeLateCount'), 'users.*')
             ->groupBy('users.id')
@@ -98,8 +99,8 @@ trait HRDashboard
             ->get();
 
         $this->counts = User::select(
-            DB::raw('(select count(distinct(attendances.user_id)) from `attendances` inner join users as atd_user on atd_user.id=attendances.user_id inner join role_user on role_user.user_id=atd_user.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "employee" and attendances.clock_in_time >= "'.today(company()->timezone)->setTimezone('UTC')->toDateTimeString().'" and atd_user.status = "active" AND attendances.company_id = '.company()->id.') as totalTodayAttendance'),
-            DB::raw('(select count(users.id) from `users` inner join role_user on role_user.user_id=users.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "employee" and users.status = "active" AND users.company_id = '.company()->id.') as totalEmployees')
+            DB::raw('(select count(distinct(attendances.user_id)) from attendances inner join users as atd_user on atd_user.id=attendances.user_id inner join role_user on role_user.user_id=atd_user.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "employee" and attendances.clock_in_time >= "'.today(company()->timezone)->setTimezone('UTC')->toDateTimeString().'" and atd_user.status = "active" AND attendances.company_id = '.company()->id.') as totalTodayAttendance'),
+            DB::raw('(select count(users.id) from users inner join role_user on role_user.user_id=users.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "employee" and users.status = "active" AND users.company_id = '.company()->id.') as totalEmployees')
         )
             ->first();
 
@@ -217,16 +218,16 @@ trait HRDashboard
 
         $joiningDates = EmployeeDetails::whereDate('joining_date', '>=', $startDate)->whereDate('joining_date', '<=', $endDate)
             ->select(DB::raw('count(*) as data'),
-                DB::raw("DATE_FORMAT(joining_date, '%m-%Y') date"),
-                DB::raw('YEAR(joining_date) year, MONTH(joining_date) month'), )
+                DB::raw(SqlCompat::dateFormat('joining_date', '%m-%Y', 'date')),
+                DB::raw(SqlCompat::year('joining_date').' as year, '.SqlCompat::month('joining_date').' as month'), )
             ->orderBy('joining_date')
             ->groupby('year', 'month')
             ->get()->keyBy('date');
 
         $lastDates = EmployeeDetails::whereDate('last_date', '>=', $startDate)->whereDate('last_date', '<=', $endDate)
             ->select('id', DB::raw('count(*) as data'),
-                DB::raw("DATE_FORMAT(last_date, '%m-%Y') date"),
-                DB::raw('YEAR(last_date) year, MONTH(last_date) month'))
+                DB::raw(SqlCompat::dateFormat('last_date', '%m-%Y', 'date')),
+                DB::raw(SqlCompat::year('last_date').' as year, '.SqlCompat::month('last_date').' as month'))
             ->orderBy('last_date')
             ->groupby('year', 'month')
             ->get()
@@ -236,8 +237,8 @@ trait HRDashboard
             ->whereDate('last_date', '>=', $startDate)
             ->whereDate('last_date', '<=', $endDate)
             ->select(DB::raw('count(*) as data'),
-                DB::raw("DATE_FORMAT(last_date, '%m-%Y') date"),
-                DB::raw('YEAR(users.inactive_date) year, MONTH(last_date) month'))
+                DB::raw(SqlCompat::dateFormat('last_date', '%m-%Y', 'date')),
+                DB::raw(SqlCompat::year('users.inactive_date').' as year, '.SqlCompat::month('last_date').' as month'))
             ->orderBy('last_date')
             ->groupby('year', 'month')
             ->get()
@@ -286,8 +287,8 @@ trait HRDashboard
 
         $joiningDates = EmployeeDetails::whereDate('joining_date', '>=', $startDate)->whereDate('joining_date', '<=', $endDate)
             ->select(DB::raw('count(joining_date) as data'),
-                DB::raw("DATE_FORMAT(joining_date, '%m-%Y') date"),
-                DB::raw('YEAR(joining_date) year, MONTH(joining_date) month'))
+                DB::raw(SqlCompat::dateFormat('joining_date', '%m-%Y', 'date')),
+                DB::raw(SqlCompat::year('joining_date').' as year, '.SqlCompat::month('joining_date').' as month'))
             ->orderBy('joining_date')
             ->groupby('year', 'month')
             ->get()->keyBy('date');
@@ -296,8 +297,8 @@ trait HRDashboard
             ->where('users.status', '=', 'deactive')
             ->whereDate('last_date', '>=', $startDate)->whereDate('last_date', '<=', $endDate)
             ->select(DB::raw('count(last_date) as data'),
-                DB::raw("DATE_FORMAT(last_date, '%m-%Y') date"),
-                DB::raw('YEAR(last_date) year, MONTH(last_date) month'))
+                DB::raw(SqlCompat::dateFormat('last_date', '%m-%Y', 'date')),
+                DB::raw(SqlCompat::year('last_date').' as year, '.SqlCompat::month('last_date').' as month'))
             ->orderBy('last_date')
             ->groupby('year', 'month')
             ->get()->keyBy('date');

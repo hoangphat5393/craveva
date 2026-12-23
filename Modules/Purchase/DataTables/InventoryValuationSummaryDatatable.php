@@ -6,6 +6,7 @@ use App\DataTables\BaseDataTable;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Purchase\Entities\PurchaseStockAdjustment;
+use Yajra\DataTables\Html\Builder;
 use Yajra\DataTables\Html\Button;
 
 class InventoryValuationSummaryDatatable extends BaseDataTable
@@ -41,12 +42,12 @@ class InventoryValuationSummaryDatatable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = Carbon::createFromFormat($this->company->date_format, $request->startDate)->toDateString();
-            $model = $model->where(DB::raw('DATE(purchase_stock_adjustments.`created_at`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(purchase_stock_adjustments.created_at)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = Carbon::createFromFormat($this->company->date_format, $request->endDate)->toDateString();
-            $model = $model->where(DB::raw('DATE(purchase_stock_adjustments.`created_at`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(purchase_stock_adjustments.created_at)'), '<=', $endDate);
         }
 
         return $model;
@@ -55,7 +56,7 @@ class InventoryValuationSummaryDatatable extends BaseDataTable
     /**
      * Optional method if you want to use html builder.
      *
-     * @return \Yajra\DataTables\Html\Builder
+     * @return Builder
      */
     public function html()
     {

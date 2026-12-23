@@ -249,7 +249,7 @@ class PolicyDataTable extends BaseDataTable
         );
 
         if ($startDate !== null && $endDate !== null) {
-            $model->whereBetween(DB::raw('DATE(policies.`publish_date`)'), [$startDate, $endDate]);
+            $model->whereBetween(DB::raw('DATE(policies.publish_date)'), [$startDate, $endDate]);
         }
 
         if ($this->viewPermission == 'added') {

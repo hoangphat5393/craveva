@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\DB;
  * @property int|null $last_updated_by
  * @property-read mixed $clock_in_date
  * @property-read mixed $icon
- * @property-read \App\Models\User $user
+ * @property-read User $user
  *
  * @method static \Illuminate\Database\Eloquent\Builder|Attendance newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Attendance newQuery()
@@ -61,9 +61,9 @@ use Illuminate\Support\Facades\DB;
  * @property int|null $employee_shift_id
  * @property string $work_from_type
  * @property \Illuminate\Support\Carbon $attendance
- * @property-read \App\Models\Company|null $company
- * @property-read \App\Models\CompanyAddress|null $location
- * @property-read \App\Models\EmployeeShift|null $shift
+ * @property-read Company|null $company
+ * @property-read CompanyAddress|null $location
+ * @property-read EmployeeShift|null $shift
  *
  * @method static \Illuminate\Database\Eloquent\Builder|Attendance whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Attendance whereEmployeeShiftId($value)
@@ -289,7 +289,7 @@ class Attendance extends BaseModel
 
     public static function countDaysLateByUser($startDate, $endDate, $userId)
     {
-        $totalLate = Attendance::whereBetween(DB::raw('DATE(attendances.`clock_in_time`)'), [$startDate->toDateString(), $endDate->toDateString()])
+        $totalLate = Attendance::whereBetween(DB::raw('DATE(attendances.clock_in_time)'), [$startDate->toDateString(), $endDate->toDateString()])
             ->where('late', 'yes')
             ->where('user_id', $userId)
             ->select(DB::raw('count(DISTINCT DATE(attendances.clock_in_time) ) as lateCount'))
@@ -300,7 +300,7 @@ class Attendance extends BaseModel
 
     public static function countHalfDaysByUser($startDate, $endDate, $userId)
     {
-        $halfDay1 = Attendance::whereBetween(DB::raw('DATE(attendances.`clock_in_time`)'), [$startDate, $endDate])
+        $halfDay1 = Attendance::whereBetween(DB::raw('DATE(attendances.clock_in_time)'), [$startDate, $endDate])
             ->where('user_id', $userId)
             ->where('half_day', 'yes')
             ->count();

@@ -6,6 +6,7 @@ use App\Helper\Reply;
 use App\Models\Currency;
 use App\Models\Expense;
 use App\Models\Payment;
+use App\Support\SqlCompat;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -50,13 +51,13 @@ class IncomeVsExpenseReportController extends AccountBaseController
         }
 
         $invoices = Payment::join('currencies', 'currencies.id', '=', 'payments.currency_id')
-            ->where(DB::raw('DATE(`paid_on`)'), '>=', $fromDate)
-            ->where(DB::raw('DATE(`paid_on`)'), '<=', $toDate)
+            ->where(DB::raw('DATE(paid_on)'), '>=', $fromDate)
+            ->where(DB::raw('DATE(paid_on)'), '<=', $toDate)
             ->where('payments.status', 'complete')
             ->orderBy('paid_on', 'ASC')
             ->get([
-                DB::raw('DATE_FORMAT(paid_on,"%d-%M-%y") as date'),
-                DB::raw('YEAR(paid_on) year, MONTH(paid_on) month'),
+                DB::raw(SqlCompat::dateFormat('paid_on', '%d-%M-%y', 'date')),
+                DB::raw(SqlCompat::year('paid_on').' as year, '.SqlCompat::month('paid_on').' as month'),
                 DB::raw('amount as total'),
                 'currencies.id as currency_id',
                 'payments.exchange_rate',
@@ -87,13 +88,13 @@ class IncomeVsExpenseReportController extends AccountBaseController
 
         $expenses = [];
         $expenseResults = Expense::join('currencies', 'currencies.id', '=', 'expenses.currency_id')
-            ->where(DB::raw('DATE(`purchase_date`)'), '>=', $fromDate)
-            ->where(DB::raw('DATE(`purchase_date`)'), '<=', $toDate)
+            ->where(DB::raw('DATE(purchase_date)'), '>=', $fromDate)
+            ->where(DB::raw('DATE(purchase_date)'), '<=', $toDate)
             ->where('expenses.status', 'approved')
             ->get([
                 'expenses.price',
                 'expenses.purchase_Date as date',
-                DB::raw('DATE_FORMAT(purchase_date,\'%d-%M-%y\') as date'),
+                DB::raw(SqlCompat::dateFormat('purchase_date', '%d-%M-%y', 'date')),
                 'currencies.id as currency_id',
                 'expenses.exchange_rate',
                 'expenses.default_currency_id',

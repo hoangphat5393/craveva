@@ -77,12 +77,12 @@ class EmployeeShiftScheduleController extends AccountBaseController
         $employees = User::with(
             [
                 'shifts' => function ($query) {
-                    $query->whereRaw('MONTH(employee_shift_schedules.date) = ?', [$this->month])
-                        ->whereRaw('YEAR(employee_shift_schedules.date) = ?', [$this->year]);
+                    $query->whereMonth('employee_shift_schedules.date', $this->month)
+                        ->whereYear('employee_shift_schedules.date', $this->year);
                 },
                 'leaves' => function ($query) {
-                    $query->whereRaw('MONTH(leaves.leave_date) = ?', [$this->month])
-                        ->whereRaw('YEAR(leaves.leave_date) = ?', [$this->year])
+                    $query->whereMonth('leaves.leave_date', $this->month)
+                        ->whereYear('leaves.leave_date', $this->year)
                         ->where('status', 'approved');
                 },
                 'shifts.shift',
@@ -97,8 +97,8 @@ class EmployeeShiftScheduleController extends AccountBaseController
                 // $query->whereNull('users.inactive_date')
                 $query->where('users.status', 'active')
                     ->orWhere(function ($subQuery) {
-                        $subQuery->whereRaw('YEAR(users.inactive_date) >= ?', [$this->year])
-                            ->whereRaw('MONTH(users.inactive_date) >= ?', [$this->month]);
+                        $subQuery->whereYear('users.inactive_date', '>=', $this->year)
+                            ->whereMonth('users.inactive_date', '>=', $this->month);
                     });
             })
             ->groupBy('users.id');
@@ -113,7 +113,7 @@ class EmployeeShiftScheduleController extends AccountBaseController
 
         $employees = $employees->get();
 
-        $this->holidays = Holiday::whereRaw('MONTH(holidays.date) = ?', [$this->month])->whereRaw('YEAR(holidays.date) = ?', [$this->year])->get();
+        $this->holidays = Holiday::whereMonth('holidays.date', $this->month)->whereYear('holidays.date', $this->year)->get();
 
         $final = [];
         $holidayOccasions = [];

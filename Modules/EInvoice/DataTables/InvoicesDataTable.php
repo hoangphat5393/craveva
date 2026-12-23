@@ -7,7 +7,9 @@ use App\Models\CustomField;
 use App\Models\CustomFieldGroup;
 use App\Models\Invoice;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -25,7 +27,7 @@ class InvoicesDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -173,7 +175,7 @@ class InvoicesDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query()
     {
@@ -199,12 +201,12 @@ class InvoicesDataTable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = Carbon::createFromFormat($this->company->date_format, $request->startDate)->toDateString();
-            $model = $model->where(DB::raw('DATE(invoices.`issue_date`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(invoices.issue_date)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = Carbon::createFromFormat($this->company->date_format, $request->endDate)->toDateString();
-            $model = $model->where(DB::raw('DATE(invoices.`issue_date`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(invoices.issue_date)'), '<=', $endDate);
         }
 
         if ($request->status != 'all' && ! is_null($request->status)) {

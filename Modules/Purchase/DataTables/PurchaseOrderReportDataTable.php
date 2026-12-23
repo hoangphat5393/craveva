@@ -4,9 +4,11 @@ namespace Modules\Purchase\DataTables;
 
 use App\DataTables\BaseDataTable;
 use Carbon\Carbon;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Purchase\Entities\PurchaseOrder;
 use Modules\Purchase\Entities\PurchaseVendor;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 
 class PurchaseOrderReportDataTable extends BaseDataTable
@@ -20,7 +22,7 @@ class PurchaseOrderReportDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -44,7 +46,7 @@ class PurchaseOrderReportDataTable extends BaseDataTable
 
     /**
      * @param  PurchaseVendor  $model
-     * @return \Illuminate\Database\Query\Builder
+     * @return Builder
      */
     public function query(PurchaseOrder $model)
     {
@@ -63,7 +65,7 @@ class PurchaseOrderReportDataTable extends BaseDataTable
             $startDate = Carbon::createFromFormat($this->company->date_format, $request->startDate)->toDateString();
 
             if (! is_null($startDate)) {
-                $model = $model->where(DB::raw('DATE(purchase_orders.`purchase_date`)'), '>=', $startDate);
+                $model = $model->where(DB::raw('DATE(purchase_orders.purchase_date)'), '>=', $startDate);
 
             }
         }
@@ -73,7 +75,7 @@ class PurchaseOrderReportDataTable extends BaseDataTable
 
             if (! is_null($endDate)) {
                 $model = $model->where(function ($query) use ($endDate) {
-                    $query->where(DB::raw('DATE(purchase_orders.`purchase_date`)'), '<=', $endDate);
+                    $query->where(DB::raw('DATE(purchase_orders.purchase_date)'), '<=', $endDate);
                 });
             }
         }

@@ -8,7 +8,8 @@ use App\Models\CustomField;
 use App\Models\CustomFieldGroup;
 use App\Models\Event;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Query\Builder;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -32,7 +33,7 @@ class EventDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -177,7 +178,7 @@ class EventDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Query\Builder
+     * @return Builder
      */
     public function query(Event $model)
     {
@@ -185,7 +186,7 @@ class EventDataTable extends BaseDataTable
         $events = $model->with('attendee', 'attendee.user')->newQuery();
 
         if (! is_null(request()->year)) {
-            $events->where(DB::raw('Year(events.start_date_time)'), request()->year);
+            $events->whereYear('events.start_date_time', request()->year);
         }
 
         if (request()->client && request()->client != 'all') {
@@ -208,7 +209,7 @@ class EventDataTable extends BaseDataTable
         }
 
         if (! is_null(request()->month)) {
-            $events->where(DB::raw('Month(events.start_date_time)'), request()->month);
+            $events->whereMonth('events.start_date_time', request()->month);
         }
 
         if (request()->searchText != '') {

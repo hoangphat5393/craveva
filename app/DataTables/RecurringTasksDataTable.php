@@ -13,6 +13,8 @@ use App\Models\TaskboardColumn;
 use App\Models\TaskSetting;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
+use Yajra\DataTables\Html\Builder;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -58,7 +60,7 @@ class RecurringTasksDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -540,18 +542,18 @@ class RecurringTasksDataTable extends BaseDataTable
             $model->where(
                 function ($q) use ($startDate, $endDate) {
                     if (request()->date_filter_on == 'due_date') {
-                        $q->whereBetween(DB::raw('DATE(tasks.`due_date`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(tasks.due_date)'), [$startDate, $endDate]);
                     } elseif (request()->date_filter_on == 'start_date') {
-                        $q->whereBetween(DB::raw('DATE(tasks.`start_date`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(tasks.start_date)'), [$startDate, $endDate]);
                     } elseif (request()->date_filter_on == 'completed_on') {
-                        $q->whereBetween(DB::raw('DATE(tasks.`completed_on`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(tasks.completed_on)'), [$startDate, $endDate]);
                     }
                 }
             );
         }
 
         if ($request->overdue == 'yes' && $request->status != 'all') {
-            $model->where(DB::raw('DATE(tasks.`due_date`)'), '<', now(company()->timezone)->toDateString());
+            $model->where(DB::raw('DATE(tasks.due_date)'), '<', now(company()->timezone)->toDateString());
         }
 
         if ($projectId != 0 && $projectId != null && $projectId != 'all') {
@@ -685,7 +687,7 @@ class RecurringTasksDataTable extends BaseDataTable
     /**
      * Optional method if you want to use html builder.
      *
-     * @return \Yajra\DataTables\Html\Builder
+     * @return Builder
      */
     public function html()
     {

@@ -4,8 +4,10 @@ namespace Modules\Purchase\DataTables;
 
 use App\DataTables\BaseDataTable;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Purchase\Entities\PurchaseVendor;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 
 class VendorReportDataTable extends BaseDataTable
@@ -18,7 +20,7 @@ class VendorReportDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -46,7 +48,7 @@ class VendorReportDataTable extends BaseDataTable
 
     /**
      * @param  ClientNote  $model
-     * @return ClientNote|\Illuminate\Database\Eloquent\Builder
+     * @return ClientNote|Builder
      */
     public function query(PurchaseVendor $model)
     {
@@ -65,7 +67,7 @@ class VendorReportDataTable extends BaseDataTable
             $startDate = Carbon::createFromFormat($this->company->date_format, $request->startDate)->toDateString();
             if (! is_null($startDate)) {
 
-                $model = $model->where(DB::raw('DATE(purchase_vendors.`created_at`)'), '>=', $startDate);
+                $model = $model->where(DB::raw('DATE(purchase_vendors.created_at)'), '>=', $startDate);
             }
         }
 
@@ -74,7 +76,7 @@ class VendorReportDataTable extends BaseDataTable
 
             if (! is_null($endDate)) {
                 $model = $model->where(function ($query) use ($endDate) {
-                    $query->where(DB::raw('DATE(purchase_vendors.`created_at`)'), '<=', $endDate);
+                    $query->where(DB::raw('DATE(purchase_vendors.created_at)'), '<=', $endDate);
                 });
             }
         }

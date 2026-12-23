@@ -4,7 +4,9 @@ namespace App\DataTables;
 
 use App\Helper\Common;
 use App\Models\KnowledgeBase;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 use Yajra\DataTables\Services\DataTable;
@@ -26,7 +28,7 @@ class KnowledgeBaseDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -95,7 +97,7 @@ class KnowledgeBaseDataTable extends BaseDataTable
     /**
      * Get query source of dataTable.
      *
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(KnowledgeBase $model)
     {
@@ -104,12 +106,12 @@ class KnowledgeBaseDataTable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $model = $model->where(DB::raw('DATE(knowledge_bases.`created_at`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(knowledge_bases.created_at)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $model = $model->where(DB::raw('DATE(knowledge_bases.`created_at`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(knowledge_bases.created_at)'), '<=', $endDate);
         }
 
         if ($request->searchText != '') {

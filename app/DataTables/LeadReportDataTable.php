@@ -3,7 +3,9 @@
 namespace App\DataTables;
 
 use App\Models\LeadAgent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 
 class LeadReportDataTable extends BaseDataTable
@@ -12,7 +14,7 @@ class LeadReportDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -48,7 +50,7 @@ class LeadReportDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(LeadAgent $model)
     {
@@ -84,7 +86,7 @@ class LeadReportDataTable extends BaseDataTable
             $startDate = companyToDateString($request->startDate);
 
             if (! is_null($startDate)) {
-                $model = $model->where(DB::raw('DATE(deals.`close_date`)'), '>=', $startDate);
+                $model = $model->where(DB::raw('DATE(deals.close_date)'), '>=', $startDate);
             }
         }
 
@@ -93,7 +95,7 @@ class LeadReportDataTable extends BaseDataTable
 
             if (! is_null($endDate)) {
                 $model = $model->where(function ($query) use ($endDate) {
-                    $query->where(DB::raw('DATE(deals.`close_date`)'), '<=', $endDate);
+                    $query->where(DB::raw('DATE(deals.close_date)'), '<=', $endDate);
                 });
             }
         }

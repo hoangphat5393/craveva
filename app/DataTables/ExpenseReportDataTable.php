@@ -4,7 +4,9 @@ namespace App\DataTables;
 
 use App\Models\Company;
 use App\Models\Expense;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 
 class ExpenseReportDataTable extends BaseDataTable
@@ -13,7 +15,7 @@ class ExpenseReportDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -95,7 +97,7 @@ class ExpenseReportDataTable extends BaseDataTable
     /**
      * Get query source of dataTable.
      *
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(Expense $model)
     {
@@ -103,12 +105,12 @@ class ExpenseReportDataTable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $model = $model->where(DB::raw('DATE(`purchase_date`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(purchase_date)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $model = $model->where(DB::raw('DATE(`purchase_date`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(purchase_date)'), '<=', $endDate);
         }
 
         if ($request->categoryID != 'all' && ! is_null($request->categoryID)) {

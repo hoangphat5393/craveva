@@ -16,7 +16,9 @@ use App\Models\TaskLabelList;
 use App\Models\User;
 use App\Models\UserTaskboardSetting;
 use App\Traits\pusherConfigTrait;
+use Froiden\RestAPI\Exceptions\RelatedResourceNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 class TaskBoardController extends AccountBaseController
@@ -39,7 +41,7 @@ class TaskBoardController extends AccountBaseController
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     // @codingStandardsIgnoreLine
     public function index(Request $request)
@@ -104,9 +106,9 @@ class TaskBoardController extends AccountBaseController
 
                     if ($startDate && $endDate) {
                         $q->where(function ($task) use ($startDate, $endDate) {
-                            $task->whereBetween(DB::raw('DATE(tasks.`due_date`)'), [$startDate, $endDate]);
+                            $task->whereBetween(DB::raw('DATE(tasks.due_date)'), [$startDate, $endDate]);
 
-                            $task->orWhereBetween(DB::raw('DATE(tasks.`start_date`)'), [$startDate, $endDate]);
+                            $task->orWhereBetween(DB::raw('DATE(tasks.start_date)'), [$startDate, $endDate]);
                         });
                     }
 
@@ -152,11 +154,11 @@ class TaskBoardController extends AccountBaseController
                         $q->where(
                             function ($q) use ($startDate, $endDate, $request) {
                                 if ($request->date_filter_on == 'due_date') {
-                                    $q->whereBetween(DB::raw('DATE(tasks.`due_date`)'), [$startDate, $endDate]);
+                                    $q->whereBetween(DB::raw('DATE(tasks.due_date)'), [$startDate, $endDate]);
                                 } elseif ($request->date_filter_on == 'start_date') {
-                                    $q->whereBetween(DB::raw('DATE(tasks.`start_date`)'), [$startDate, $endDate]);
+                                    $q->whereBetween(DB::raw('DATE(tasks.start_date)'), [$startDate, $endDate]);
                                 } elseif ($request->date_filter_on == 'completed_on') {
-                                    $q->whereBetween(DB::raw('DATE(tasks.`completed_on`)'), [$startDate, $endDate]);
+                                    $q->whereBetween(DB::raw('DATE(tasks.completed_on)'), [$startDate, $endDate]);
                                 }
                             }
                         );
@@ -251,9 +253,9 @@ class TaskBoardController extends AccountBaseController
 
                     if ($startDate && $endDate) {
                         $q->where(function ($task) use ($startDate, $endDate) {
-                            $task->whereBetween(DB::raw('DATE(tasks.`due_date`)'), [$startDate, $endDate]);
+                            $task->whereBetween(DB::raw('DATE(tasks.due_date)'), [$startDate, $endDate]);
 
-                            $task->orWhereBetween(DB::raw('DATE(tasks.`start_date`)'), [$startDate, $endDate]);
+                            $task->orWhereBetween(DB::raw('DATE(tasks.start_date)'), [$startDate, $endDate]);
                         });
                     }
 
@@ -299,11 +301,11 @@ class TaskBoardController extends AccountBaseController
                         $q->where(
                             function ($q) use ($startDate, $endDate, $request) {
                                 if ($request->date_filter_on == 'due_date') {
-                                    $q->whereBetween(DB::raw('DATE(tasks.`due_date`)'), [$startDate, $endDate]);
+                                    $q->whereBetween(DB::raw('DATE(tasks.due_date)'), [$startDate, $endDate]);
                                 } elseif ($request->date_filter_on == 'start_date') {
-                                    $q->whereBetween(DB::raw('DATE(tasks.`start_date`)'), [$startDate, $endDate]);
+                                    $q->whereBetween(DB::raw('DATE(tasks.start_date)'), [$startDate, $endDate]);
                                 } elseif ($request->date_filter_on == 'completed_on') {
-                                    $q->whereBetween(DB::raw('DATE(tasks.`completed_on`)'), [$startDate, $endDate]);
+                                    $q->whereBetween(DB::raw('DATE(tasks.completed_on)'), [$startDate, $endDate]);
                                 }
                             }
                         );
@@ -398,7 +400,7 @@ class TaskBoardController extends AccountBaseController
     /**
      * @return array
      *
-     * @throws \Froiden\RestAPI\Exceptions\RelatedResourceNotFoundException
+     * @throws RelatedResourceNotFoundException
      */
     public function store(StoreTaskBoard $request)
     {
@@ -440,7 +442,7 @@ class TaskBoardController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function loadMore(Request $request)
     {
@@ -495,9 +497,9 @@ class TaskBoardController extends AccountBaseController
 
         if ($startDate && $endDate) {
             $tasks->where(function ($task) use ($startDate, $endDate) {
-                $task->whereBetween(DB::raw('DATE(tasks.`due_date`)'), [$startDate, $endDate]);
+                $task->whereBetween(DB::raw('DATE(tasks.due_date)'), [$startDate, $endDate]);
 
-                $task->orWhereBetween(DB::raw('DATE(tasks.`start_date`)'), [$startDate, $endDate]);
+                $task->orWhereBetween(DB::raw('DATE(tasks.start_date)'), [$startDate, $endDate]);
             });
         }
 
@@ -590,7 +592,7 @@ class TaskBoardController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function updateIndex(Request $request)
     {
@@ -640,7 +642,7 @@ class TaskBoardController extends AccountBaseController
     {
         abort_403(user()->permission('add_status') !== 'all');
 
-        $this->allBoardColumns = TaskBoardColumn::orderBy('priority', 'asc')->get();
+        $this->allBoardColumns = TaskboardColumn::orderBy('priority', 'asc')->get();
 
         return view('taskboard.create', $this->data);
     }
@@ -649,7 +651,7 @@ class TaskBoardController extends AccountBaseController
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -657,7 +659,7 @@ class TaskBoardController extends AccountBaseController
 
         $this->boardColumn = TaskboardColumn::findOrFail($id);
 
-        $this->allBoardColumns = TaskBoardColumn::orderBy('priority')->get();
+        $this->allBoardColumns = TaskboardColumn::orderBy('priority')->get();
         $this->lastBoardColumn = $this->allBoardColumns->filter(function ($value) {
             return $value->priority == ($this->boardColumn->priority - 1);
         })->first();
@@ -675,7 +677,7 @@ class TaskBoardController extends AccountBaseController
      * @param  int  $id
      * @return array
      *
-     * @throws \Froiden\RestAPI\Exceptions\RelatedResourceNotFoundException
+     * @throws RelatedResourceNotFoundException
      */
     public function update(UpdateTaskBoard $request, $id)
     {
@@ -723,7 +725,7 @@ class TaskBoardController extends AccountBaseController
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {
@@ -751,7 +753,7 @@ class TaskBoardController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function collapseColumn(Request $request)
     {

@@ -720,13 +720,13 @@ class EmployeeController extends AccountBaseController
                 $this->fromDate = now()->timezone($this->company->timezone)->startOfMonth()->toDateString();
                 $this->toDate = now()->timezone($this->company->timezone)->endOfMonth()->toDateString();
 
-                $this->lateAttendance = Attendance::whereBetween(DB::raw('DATE(`clock_in_time`)'), [$this->fromDate, $this->toDate])
+                $this->lateAttendance = Attendance::whereBetween(DB::raw('DATE(clock_in_time)'), [$this->fromDate, $this->toDate])
                     ->where('late', 'yes')->where('user_id', $id)->count();
 
                 $this->leavesTaken = Leave::selectRaw('count(*) as count, SUM(if(duration="half day", 1, 0)) AS halfday')
                     ->where('user_id', $id)
                     ->where('status', 'approved')
-                    ->whereBetween(DB::raw('DATE(`leave_date`)'), [$this->fromDate, $this->toDate])
+                    ->whereBetween(DB::raw('DATE(leave_date)'), [$this->fromDate, $this->toDate])
                     ->first();
 
                 $this->leavesTaken = (! is_null($this->leavesTaken)) ? $this->leavesTaken->count - ($this->leavesTaken->halfday * 0.5) : 0;

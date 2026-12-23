@@ -473,12 +473,12 @@ class TicketController extends AccountBaseController
 
         if (! is_null($request->startDate) && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $tickets->where(DB::raw('DATE(`created_at`)'), '>=', $startDate);
+            $tickets->where(DB::raw('DATE(created_at)'), '>=', $startDate);
         }
 
         if (! is_null($request->endDate) && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $tickets->where(DB::raw('DATE(`created_at`)'), '<=', $endDate);
+            $tickets->where(DB::raw('DATE(created_at)'), '<=', $endDate);
         }
 
         $tagIds = is_array($request->tagId) ? $request->tagId : explode(',', $request->tagId);

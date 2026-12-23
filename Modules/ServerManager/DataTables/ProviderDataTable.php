@@ -4,8 +4,10 @@ namespace Modules\ServerManager\DataTables;
 
 use App\DataTables\BaseDataTable;
 use App\Scopes\CompanyScope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\ServerManager\Entities\ServerProvider;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Column;
 
 class ProviderDataTable extends BaseDataTable
@@ -31,7 +33,7 @@ class ProviderDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -111,7 +113,7 @@ class ProviderDataTable extends BaseDataTable
     /**
      * Get query source of dataTable.
      *
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(ServerProvider $model)
     {
@@ -152,11 +154,11 @@ class ProviderDataTable extends BaseDataTable
             $providers->where(
                 function ($q) use ($startDate, $endDate) {
                     if (request()->date_filter_on == 'created_at') {
-                        $q->whereBetween(DB::raw('DATE(`created_at`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                     } elseif (request()->date_filter_on == 'updated_at') {
-                        $q->whereBetween(DB::raw('DATE(`updated_at`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(updated_at)'), [$startDate, $endDate]);
                     } else {
-                        $q->whereBetween(DB::raw('DATE(`created_at`)'), [$startDate, $endDate]);
+                        $q->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                     }
                 }
             );

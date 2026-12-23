@@ -10,7 +10,9 @@ use App\Models\CustomFieldGroup;
 use App\Models\GlobalSetting;
 use App\Models\Project;
 use App\Models\ProjectStatusSetting;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -43,7 +45,7 @@ class ProjectsDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -350,7 +352,7 @@ class ProjectsDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(Project $model)
     {
@@ -422,12 +424,12 @@ class ProjectsDataTable extends BaseDataTable
         } else {
             if ($request->startFilterDate !== null && $request->startFilterDate != 'null' && $request->startFilterDate != '') {
                 $startFilterDate = companyToDateString($request->startFilterDate);
-                $model->where(DB::raw('DATE(projects.`start_date`)'), '>=', $startFilterDate);
+                $model->where(DB::raw('DATE(projects.start_date)'), '>=', $startFilterDate);
             }
 
             if ($request->endFilterDate !== null && $request->endFilterDate != 'null' && $request->endFilterDate != '') {
                 $endFilterDate = companyToDateString($request->endFilterDate);
-                $model->where(DB::raw('DATE(projects.`start_date`)'), '<=', $endFilterDate);
+                $model->where(DB::raw('DATE(projects.start_date)'), '<=', $endFilterDate);
             }
         }
 
@@ -524,12 +526,12 @@ class ProjectsDataTable extends BaseDataTable
         if ($request->status != 'overdue' && ! is_null($request->status) && $request->status != 'all') {
             if ($request->startFilterDate !== null && $request->startFilterDate != 'null' && $request->startFilterDate != '') {
                 $startFilterDate = companyToDateString($request->startFilterDate);
-                $model->where(DB::raw('DATE(projects.`start_date`)'), '>=', $startFilterDate);
+                $model->where(DB::raw('DATE(projects.start_date)'), '>=', $startFilterDate);
             }
 
             if ($request->endFilterDate !== null && $request->endFilterDate != 'null' && $request->endFilterDate != '') {
                 $endFilterDate = companyToDateString($request->endFilterDate);
-                $model->where(DB::raw('DATE(projects.`start_date`)'), '<=', $endFilterDate);
+                $model->where(DB::raw('DATE(projects.start_date)'), '<=', $endFilterDate);
             }
             $model->where('projects.status', $request->status);
         }

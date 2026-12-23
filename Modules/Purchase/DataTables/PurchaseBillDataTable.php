@@ -139,12 +139,12 @@ class PurchaseBillDataTable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = Carbon::createFromFormat($this->company->date_format, $request->startDate)->toDateString();
-            $model = $model->where(DB::raw('DATE(purchase_bills.`bill_date`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(purchase_bills.bill_date)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = Carbon::createFromFormat($this->company->date_format, $request->endDate)->toDateString();
-            $model = $model->where(DB::raw('DATE(purchase_bills.`bill_date`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(purchase_bills.bill_date)'), '<=', $endDate);
         }
 
         if ($request->status != 'all' && ! is_null($request->status)) {

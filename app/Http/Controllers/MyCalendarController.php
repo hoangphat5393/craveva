@@ -101,9 +101,9 @@ class MyCalendarController extends AccountBaseController
                             });
                         })
                         ->where(function ($q) use ($startDate, $endDate) {
-                            $q->whereBetween(DB::raw('DATE(tasks.`due_date`)'), [$startDate->toDateString(), $endDate->toDateString()]);
+                            $q->whereBetween(DB::raw('DATE(tasks.due_date)'), [$startDate->toDateString(), $endDate->toDateString()]);
 
-                            $q->orWhereBetween(DB::raw('DATE(tasks.`start_date`)'), [$startDate->toDateString(), $endDate->toDateString()]);
+                            $q->orWhereBetween(DB::raw('DATE(tasks.start_date)'), [$startDate->toDateString(), $endDate->toDateString()]);
                         })->get();
 
                     foreach ($tasks as $task) {
@@ -129,7 +129,7 @@ class MyCalendarController extends AccountBaseController
 
                     $tickets = Ticket::where(function ($query) use ($userid) {
                         $query->where('tickets.user_id', '=', $userid)->orWhere('agent_id', '=', $userid);
-                    })->whereBetween(DB::raw('DATE(tickets.`updated_at`)'), [$startDate->toDateTimeString(), $endDate->endOfDay()->toDateTimeString()])->get();
+                    })->whereBetween(DB::raw('DATE(tickets.updated_at)'), [$startDate->toDateTimeString(), $endDate->endOfDay()->toDateTimeString()])->get();
 
                     foreach ($tickets as $ticket) {
                         $startTime = $ticket->created_at->timezone($this->company->timezone);
@@ -158,7 +158,7 @@ class MyCalendarController extends AccountBaseController
                         ->where('leaves.status', 'approved')
                         ->select('leaves.id', 'leaves.leave_date', 'leaves.status', 'leave_types.type_name', 'leave_types.color', 'leaves.leave_date', 'leaves.duration', 'leaves.status', 'leaves.user_id')
                         ->with('user')
-                        ->whereBetween(DB::raw('DATE(leaves.`leave_date`)'), [$startDate->toDateString(), $endDate->toDateString()])
+                        ->whereBetween(DB::raw('DATE(leaves.leave_date)'), [$startDate->toDateString(), $endDate->toDateString()])
                         ->get();
 
                     foreach ($leaves as $leave) {

@@ -5,6 +5,7 @@ namespace Modules\Purchase\Http\Controllers;
 use App\Helper\Reply;
 use App\Http\Controllers\AccountBaseController;
 use App\Models\Currency;
+use App\Support\SqlCompat;
 use Carbon\Carbon;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
@@ -181,8 +182,8 @@ class PurchaseVendorController extends AccountBaseController
 
         $vendorPayments = $vendorPayments->orderBy('payment_date', 'ASC')
             ->get([
-                DB::raw('DATE_FORMAT(payment_date,"%d-%M-%y") as date'),
-                DB::raw('YEAR(payment_date) year, MONTH(payment_date) month'),
+                DB::raw(SqlCompat::dateFormat('payment_date', '%d-%M-%y', 'date')),
+                DB::raw(SqlCompat::year('payment_date').' as year, '.SqlCompat::month('payment_date').' as month'),
                 DB::raw('received_payment as total'),
             ]);
 

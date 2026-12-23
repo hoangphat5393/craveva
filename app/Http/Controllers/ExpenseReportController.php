@@ -10,6 +10,7 @@ use App\Models\Expense;
 use App\Models\ExpensesCategory;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\SqlCompat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -47,12 +48,12 @@ class ExpenseReportController extends AccountBaseController
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $expenses = $expenses->where(DB::raw('DATE(`purchase_date`)'), '>=', $startDate);
+            $expenses = $expenses->where(DB::raw('DATE(purchase_date)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $expenses = $expenses->where(DB::raw('DATE(`purchase_date`)'), '<=', $endDate);
+            $expenses = $expenses->where(DB::raw('DATE(purchase_date)'), '<=', $endDate);
         }
 
         if ($request->categoryID != 'all' && ! is_null($request->categoryID)) {
@@ -72,8 +73,8 @@ class ExpenseReportController extends AccountBaseController
 
         $expenses = $expenses->orderBy('purchase_date', 'ASC')
             ->get([
-                DB::raw('DATE_FORMAT(purchase_date,"%d-%M-%y") as date'),
-                DB::raw('YEAR(purchase_date) year, MONTH(purchase_date) month'),
+                DB::raw(SqlCompat::dateFormat('purchase_date', '%d-%M-%y', 'date')),
+                DB::raw(SqlCompat::year('purchase_date').' as year, '.SqlCompat::month('purchase_date').' as month'),
                 'price',
                 'user_id',
                 'project_id',
@@ -131,12 +132,12 @@ class ExpenseReportController extends AccountBaseController
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $expenses = $expenseCategoryId->where(DB::raw('DATE(expenses.`purchase_date`)'), '>=', $startDate);
+            $expenses = $expenseCategoryId->where(DB::raw('DATE(expenses.purchase_date)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $expenses = $expenseCategoryId->where(DB::raw('DATE(expenses.`purchase_date`)'), '<=', $endDate);
+            $expenses = $expenseCategoryId->where(DB::raw('DATE(expenses.purchase_date)'), '<=', $endDate);
         }
 
         if ($request->employeeID != 'all' && ! is_null($request->employeeID)) {
@@ -165,7 +166,7 @@ class ExpenseReportController extends AccountBaseController
             $category_id = isset($category->id) ? $category->id : $category->category_id;
 
             if ($startDate && $endDate != null) {
-                $barData['values'][] = Expense::where('category_id', $category_id)->whereBetween(DB::raw('DATE(`purchase_date`)'), [$startDate, $endDate])->count();
+                $barData['values'][] = Expense::where('category_id', $category_id)->whereBetween(DB::raw('DATE(purchase_date)'), [$startDate, $endDate])->count();
             } else {
                 $barData['values'][] = Expense::where('category_id', $category_id)->count();
             }

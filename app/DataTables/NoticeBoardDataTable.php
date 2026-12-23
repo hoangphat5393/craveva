@@ -6,6 +6,8 @@ use App\Helper\Common;
 use App\Helper\UserService;
 use App\Models\Notice;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
+use Yajra\DataTables\Html\Builder;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -29,7 +31,7 @@ class NoticeBoardDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -111,12 +113,12 @@ class NoticeBoardDataTable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $model = $model->where(DB::raw('DATE(notices.`created_at`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(notices.created_at)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $model = $model->where(DB::raw('DATE(notices.`created_at`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(notices.created_at)'), '<=', $endDate);
         }
 
         if ($request->searchText != '') {
@@ -167,7 +169,7 @@ class NoticeBoardDataTable extends BaseDataTable
     /**
      * Optional method if you want to use html builder.
      *
-     * @return \Yajra\DataTables\Html\Builder
+     * @return Builder
      */
     public function html()
     {

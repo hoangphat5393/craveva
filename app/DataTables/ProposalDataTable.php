@@ -6,7 +6,9 @@ use App\Helper\Common;
 use App\Models\GlobalSetting;
 use App\Models\Proposal;
 use Carbon\Carbon;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -39,7 +41,7 @@ class ProposalDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -164,7 +166,7 @@ class ProposalDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Query\Builder
+     * @return Builder
      */
     public function query()
     {
@@ -196,12 +198,12 @@ class ProposalDataTable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $model = $model->where(DB::raw('DATE(proposals.`created_at`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(proposals.created_at)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $model = $model->where(DB::raw('DATE(proposals.`created_at`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(proposals.created_at)'), '<=', $endDate);
         }
 
         // disable this filter when proposals are retrived from the deal tab

@@ -2,6 +2,7 @@
 
 namespace Modules\DeveloperTools\Services;
 
+use App\Support\SqlCompat;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -21,7 +22,7 @@ class DbAccessPolicy
     {
         return array_filter(
             $this->availableModules(),
-            static fn(array $def): bool => empty($def['internal_only'])
+            static fn (array $def): bool => empty($def['internal_only'])
         );
     }
 
@@ -33,7 +34,7 @@ class DbAccessPolicy
     public function normalizeRequestedModules(array $requested): array
     {
         $available = array_keys($this->availableModules());
-        $requested = array_values(array_unique(array_filter($requested, fn($m) => is_string($m) && $m !== '')));
+        $requested = array_values(array_unique(array_filter($requested, fn ($m) => is_string($m) && $m !== '')));
 
         $requested = array_values(array_intersect($requested, $available));
 
@@ -57,11 +58,20 @@ class DbAccessPolicy
         $denyTables = $this->denyTables();
         $tables = [];
 
-        $schemaTables = DB::table('information_schema.TABLES')
-            ->where('TABLE_SCHEMA', $mainDb)
-            ->where('TABLE_TYPE', 'BASE TABLE')
-            ->pluck('TABLE_NAME')
-            ->toArray();
+        if (SqlCompat::isPostgres()) {
+            $pgSchema = (string) config('database.connections.pgsql.search_path', 'public');
+            $schemaTables = DB::table('information_schema.tables')
+                ->where('table_schema', $pgSchema)
+                ->where('table_type', 'BASE TABLE')
+                ->pluck('table_name')
+                ->toArray();
+        } else {
+            $schemaTables = DB::table('information_schema.TABLES')
+                ->where('TABLE_SCHEMA', $mainDb)
+                ->where('TABLE_TYPE', 'BASE TABLE')
+                ->pluck('TABLE_NAME')
+                ->toArray();
+        }
 
         foreach ($requestedModules as $moduleKey) {
             $patterns = Arr::get($modules, "{$moduleKey}.table_patterns", []);
@@ -70,13 +80,13 @@ class DbAccessPolicy
             if (is_array($excludePatterns) && $excludePatterns !== []) {
                 $matched = array_values(array_filter(
                     $matched,
-                    fn(string $t): bool => ! $this->tableMatchesAnyPattern($t, $excludePatterns)
+                    fn (string $t): bool => ! $this->tableMatchesAnyPattern($t, $excludePatterns)
                 ));
             }
             $tables = array_merge($tables, $matched);
         }
 
-        $tables = array_values(array_unique(array_filter($tables, fn($t) => is_string($t) && $t !== '')));
+        $tables = array_values(array_unique(array_filter($tables, fn ($t) => is_string($t) && $t !== '')));
         $tables = array_values(array_diff($tables, $denyTables));
 
         $sensitive = $this->sensitiveTables();
@@ -95,7 +105,7 @@ class DbAccessPolicy
         if (is_array($globalExcludePatterns) && $globalExcludePatterns !== []) {
             $tables = array_values(array_filter(
                 $tables,
-                fn(string $t): bool => ! $this->tableMatchesAnyPattern($t, $globalExcludePatterns)
+                fn (string $t): bool => ! $this->tableMatchesAnyPattern($t, $globalExcludePatterns)
             ));
         }
 
@@ -142,7 +152,7 @@ class DbAccessPolicy
 
         $requestedTableNames = array_values(array_unique(array_filter(
             $requestedTableNames,
-            fn($t) => is_string($t) && $t !== ''
+            fn ($t) => is_string($t) && $t !== ''
         )));
 
         $picked = [];
@@ -203,7 +213,7 @@ class DbAccessPolicy
      */
     private function sortUniqueTableNames(array $names): array
     {
-        $names = array_values(array_unique(array_filter($names, fn($t) => is_string($t) && $t !== '')));
+        $names = array_values(array_unique(array_filter($names, fn ($t) => is_string($t) && $t !== '')));
         sort($names);
 
         return $names;
@@ -247,11 +257,22 @@ class DbAccessPolicy
             return '*';
         }
 
-        $existing = DB::table('information_schema.COLUMNS')
-            ->where('TABLE_SCHEMA', $mainDb)
-            ->where('TABLE_NAME', $tableName)
-            ->pluck('COLUMN_NAME')
-            ->toArray();
+        $isPostgres = SqlCompat::isPostgres();
+
+        if ($isPostgres) {
+            $pgSchema = (string) config('database.connections.pgsql.search_path', 'public');
+            $existing = DB::table('information_schema.columns')
+                ->where('table_schema', $pgSchema)
+                ->where('table_name', $tableName)
+                ->pluck('column_name')
+                ->toArray();
+        } else {
+            $existing = DB::table('information_schema.COLUMNS')
+                ->where('TABLE_SCHEMA', $mainDb)
+                ->where('TABLE_NAME', $tableName)
+                ->pluck('COLUMN_NAME')
+                ->toArray();
+        }
 
         $existingMap = array_fill_keys($existing, true);
         $safe = [];
@@ -261,7 +282,9 @@ class DbAccessPolicy
                 continue;
             }
             if (isset($existingMap[$col])) {
-                $safe[] = '`' . str_replace('`', '``', $col) . '`';
+                $safe[] = $isPostgres
+                    ? '"'.str_replace('"', '""', $col).'"'
+                    : '`'.str_replace('`', '``', $col).'`';
             }
         }
 
@@ -274,7 +297,7 @@ class DbAccessPolicy
 
     public function matchTablesByPatterns(array $schemaTables, array $patterns): array
     {
-        $patterns = array_values(array_filter($patterns, fn($p) => is_string($p) && $p !== ''));
+        $patterns = array_values(array_filter($patterns, fn ($p) => is_string($p) && $p !== ''));
         if (empty($patterns)) {
             return [];
         }
@@ -322,6 +345,6 @@ class DbAccessPolicy
         $quoted = preg_quote($pattern, '/');
         $quoted = str_replace('%', '.*', $quoted);
 
-        return '/^' . $quoted . '$/i';
+        return '/^'.$quoted.'$/i';
     }
 }

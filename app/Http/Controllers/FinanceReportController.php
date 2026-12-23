@@ -8,6 +8,7 @@ use App\Models\Currency;
 use App\Models\Payment;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\SqlCompat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -51,13 +52,13 @@ class FinanceReportController extends AccountBaseController
             $startDate = companyToDateString($request->startDate);
         }
 
-        $payments = $payments->where(DB::raw('DATE(payments.`paid_on`)'), '>=', $startDate);
+        $payments = $payments->where(DB::raw('DATE(payments.paid_on)'), '>=', $startDate);
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
         }
 
-        $payments = $payments->where(DB::raw('DATE(payments.`paid_on`)'), '<=', $endDate);
+        $payments = $payments->where(DB::raw('DATE(payments.paid_on)'), '<=', $endDate);
 
         if ($request->projectID != 'all' && ! is_null($request->projectID)) {
             $payments = $payments->where('payments.project_id', '=', $request->projectID);
@@ -73,8 +74,8 @@ class FinanceReportController extends AccountBaseController
 
         $payments = $payments->orderBy('paid_on', 'ASC')
             ->get([
-                DB::raw('DATE_FORMAT(paid_on,"%d-%M-%y") as date'),
-                DB::raw('YEAR(paid_on) year, MONTH(paid_on) month'),
+                DB::raw(SqlCompat::dateFormat('paid_on', '%d-%M-%y', 'date')),
+                DB::raw(SqlCompat::year('paid_on').' as year, '.SqlCompat::month('paid_on').' as month'),
                 DB::raw('amount as total'),
                 'currencies.id as currency_id',
                 'payments.exchange_rate',

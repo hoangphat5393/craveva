@@ -42,13 +42,13 @@ class LeaveReportController extends AccountBaseController
             if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
                 $this->startDate = $request->startDate;
                 $startDate = companyToDateString($request->startDate);
-                $query->where(DB::raw('DATE(leaves.`leave_date`)'), '>=', $startDate);
+                $query->where(DB::raw('DATE(leaves.leave_date)'), '>=', $startDate);
             }
 
             if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
                 $this->endDate = $request->endDate;
                 $endDate = companyToDateString($request->endDate);
-                $query->where(DB::raw('DATE(leaves.`leave_date`)'), '<=', $endDate);
+                $query->where(DB::raw('DATE(leaves.leave_date)'), '<=', $endDate);
             }
 
             switch ($view) {

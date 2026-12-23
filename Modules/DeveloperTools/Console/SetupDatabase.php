@@ -2,6 +2,7 @@
 
 namespace Modules\DeveloperTools\Console;
 
+use App\Support\SqlCompat;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -23,6 +24,12 @@ class SetupDatabase extends Command
      */
     public function handle()
     {
+        if (SqlCompat::isPostgres()) {
+            $this->warn('DeveloperTools gateway DB provisioning currently supports MySQL/MariaDB only.');
+
+            return self::SUCCESS;
+        }
+
         $mainDb = config('database.connections.mysql.database');
         $gatewayDb = config('developertools.gateway_db', 'api_gateway_db');
 

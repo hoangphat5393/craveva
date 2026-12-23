@@ -7,7 +7,10 @@ use App\Models\CustomField;
 use App\Models\CustomFieldGroup;
 use App\Models\Lead;
 use App\Models\LeadStatus;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -26,7 +29,7 @@ class LeadContactDataTable extends BaseDataTable
     private $viewLeadPermission;
 
     /**
-     * @var LeadStatus[]|\Illuminate\Database\Eloquent\Collection
+     * @var LeadStatus[]|Collection
      */
     private $status;
 
@@ -46,7 +49,7 @@ class LeadContactDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -145,7 +148,7 @@ class LeadContactDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(Lead $model)
     {
@@ -178,22 +181,22 @@ class LeadContactDataTable extends BaseDataTable
         if ($this->request()->startDate !== null && $this->request()->startDate != 'null' && $this->request()->startDate != '' && request()->date_filter_on == 'created_at') {
             $startDate = companyToDateString($this->request()->startDate);
 
-            $leadContact = $leadContact->having(DB::raw('DATE(leads.`created_at`)'), '>=', $startDate);
+            $leadContact = $leadContact->having(DB::raw('DATE(leads.created_at)'), '>=', $startDate);
         }
 
         if ($this->request()->endDate !== null && $this->request()->endDate != 'null' && $this->request()->endDate != '' && request()->date_filter_on == 'created_at') {
             $endDate = companyToDateString($this->request()->endDate);
-            $leadContact = $leadContact->having(DB::raw('DATE(leads.`created_at`)'), '<=', $endDate);
+            $leadContact = $leadContact->having(DB::raw('DATE(leads.created_at)'), '<=', $endDate);
         }
 
         if ($this->request()->startDate !== null && $this->request()->startDate != 'null' && $this->request()->startDate != '' && request()->date_filter_on == 'updated_at') {
             $startDate = companyToDateString($this->request()->startDate);
-            $leadContact = $leadContact->having(DB::raw('DATE(leads.`updated_at`)'), '>=', $startDate);
+            $leadContact = $leadContact->having(DB::raw('DATE(leads.updated_at)'), '>=', $startDate);
         }
 
         if ($this->request()->endDate !== null && $this->request()->endDate != 'null' && $this->request()->endDate != '' && request()->date_filter_on == 'updated_at') {
             $endDate = companyToDateString($this->request()->endDate);
-            $leadContact = $leadContact->having(DB::raw('DATE(leads.`updated_at`)'), '<=', $endDate);
+            $leadContact = $leadContact->having(DB::raw('DATE(leads.updated_at)'), '<=', $endDate);
         }
 
         if ($this->request()->category_id != 'all' && $this->request()->category_id != '') {

@@ -64,7 +64,7 @@ class InventorySummaryDataTable extends BaseDataTable
             $startDate = Carbon::createFromFormat($this->company->date_format, $request->startDate)->toDateString();
 
             if (! is_null($startDate)) {
-                $model = $model->where(DB::raw('DATE(purchase_stock_adjustments.`created_at`)'), '>=', $startDate);
+                $model = $model->where(DB::raw('DATE(purchase_stock_adjustments.created_at)'), '>=', $startDate);
             }
         }
 
@@ -73,7 +73,7 @@ class InventorySummaryDataTable extends BaseDataTable
 
             if (! is_null($endDate)) {
                 $model = $model->where(function ($query) use ($endDate) {
-                    $query->where(DB::raw('DATE(purchase_stock_adjustments.`created_at`)'), '<=', $endDate);
+                    $query->where(DB::raw('DATE(purchase_stock_adjustments.created_at)'), '<=', $endDate);
                 });
             }
         }

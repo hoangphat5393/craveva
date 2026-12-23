@@ -5,7 +5,9 @@ namespace App\DataTables;
 use App\Helper\Common;
 use App\Helper\UserService;
 use App\Models\CreditNotes;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -15,7 +17,7 @@ class CreditNotesDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     protected $firstCreditNotes;
 
@@ -136,7 +138,7 @@ class CreditNotesDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(CreditNotes $model)
     {
@@ -163,12 +165,12 @@ class CreditNotesDataTable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $model = $model->where(DB::raw('DATE(credit_notes.`issue_date`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(credit_notes.issue_date)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $model = $model->where(DB::raw('DATE(credit_notes.`issue_date`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(credit_notes.issue_date)'), '<=', $endDate);
         }
 
         if ($request->projectID != 'all' && ! is_null($request->projectID)) {

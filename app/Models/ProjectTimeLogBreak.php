@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\HasCompany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -12,16 +13,16 @@ use Illuminate\Support\Facades\DB;
  *
  * @property int $id
  * @property int|null $project_time_log_id
- * @property \Illuminate\Support\Carbon $start_time
- * @property \Illuminate\Support\Carbon|null $end_time
+ * @property Carbon $start_time
+ * @property Carbon|null $end_time
  * @property string $reason
  * @property string|null $total_hours
  * @property string|null $total_minutes
  * @property int|null $added_by
  * @property int|null $last_updated_by
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\ProjectTimeLog|null $timelog
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read ProjectTimeLog|null $timelog
  *
  * @method static \Illuminate\Database\Eloquent\Builder|ProjectTimeLogBreak newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|ProjectTimeLogBreak newQuery()
@@ -39,7 +40,7 @@ use Illuminate\Support\Facades\DB;
  * @method static \Illuminate\Database\Eloquent\Builder|ProjectTimeLogBreak whereUpdatedAt($value)
  *
  * @property int|null $company_id
- * @property-read \App\Models\Company|null $company
+ * @property-read Company|null $company
  *
  * @method static \Illuminate\Database\Eloquent\Builder|ProjectTimeLogBreak whereCompanyId($value)
  *
@@ -107,7 +108,7 @@ class ProjectTimeLogBreak extends BaseModel
     public static function weekWiseTimelogBreak($startDate, $endDate, $userID = null)
     {
         $timelogs = ProjectTimeLogBreak::join('project_time_logs', 'project_time_log_breaks.project_time_log_id', '=', 'project_time_logs.id')
-            ->whereBetween(DB::raw('DATE(project_time_log_breaks.`start_time`)'), [$startDate, $endDate])
+            ->whereBetween(DB::raw('DATE(project_time_log_breaks.start_time)'), [$startDate, $endDate])
             ->whereNotNull('project_time_logs.end_time')
             ->select('project_time_log_breaks.*');
 

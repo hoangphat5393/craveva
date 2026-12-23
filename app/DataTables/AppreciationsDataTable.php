@@ -6,6 +6,8 @@ use App\Helper\Common;
 use App\Models\Appreciation;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
+use Yajra\DataTables\Html\Builder;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -29,7 +31,7 @@ class AppreciationsDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -106,12 +108,12 @@ class AppreciationsDataTable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = Carbon::createFromFormat(company()->date_format, $request->startDate)->toDateString();
-            $model = $model->where(DB::raw('DATE(appreciations.`award_date`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(appreciations.award_date)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = Carbon::createFromFormat(company()->date_format, $request->endDate)->toDateString();
-            $model = $model->where(DB::raw('DATE(appreciations.`award_date`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(appreciations.award_date)'), '<=', $endDate);
         }
 
         if ($this->viewAppreciationPermission == 'added') {
@@ -156,7 +158,7 @@ class AppreciationsDataTable extends BaseDataTable
     /**
      * Optional method if you want to use html builder.
      *
-     * @return \Yajra\DataTables\Html\Builder
+     * @return Builder
      */
     public function html()
     {

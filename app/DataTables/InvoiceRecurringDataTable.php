@@ -6,6 +6,8 @@ use App\Helper\Common;
 use App\Helper\UserService;
 use App\Models\RecurringInvoice;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
+use Yajra\DataTables\Html\Builder;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -34,7 +36,7 @@ class InvoiceRecurringDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -178,12 +180,12 @@ class InvoiceRecurringDataTable extends BaseDataTable
 
         if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
             $startDate = companyToDateString($request->startDate);
-            $model = $model->where(DB::raw('DATE(invoice_recurring.`issue_date`)'), '>=', $startDate);
+            $model = $model->where(DB::raw('DATE(invoice_recurring.issue_date)'), '>=', $startDate);
         }
 
         if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
             $endDate = companyToDateString($request->endDate);
-            $model = $model->where(DB::raw('DATE(invoice_recurring.`issue_date`)'), '<=', $endDate);
+            $model = $model->where(DB::raw('DATE(invoice_recurring.issue_date)'), '<=', $endDate);
         }
 
         if ($request->status != 'all' && ! is_null($request->status)) {
@@ -232,7 +234,7 @@ class InvoiceRecurringDataTable extends BaseDataTable
     /**
      * Optional method if you want to use html builder.
      *
-     * @return \Yajra\DataTables\Html\Builder
+     * @return Builder
      */
     public function html()
     {

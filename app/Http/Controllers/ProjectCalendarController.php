@@ -9,6 +9,7 @@ use App\Models\Team;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 class ProjectCalendarController extends AccountBaseController
@@ -27,7 +28,7 @@ class ProjectCalendarController extends AccountBaseController
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(Request $request)
     {
@@ -50,8 +51,8 @@ class ProjectCalendarController extends AccountBaseController
 
             if ($startDate !== null && $endDate !== null) {
                 $model = Project::where(function ($q) use ($startDate, $endDate) {
-                    $q->whereBetween(DB::raw('DATE(projects.`deadline`)'), [$startDate, $endDate]);
-                    $q->orWhereBetween(DB::raw('DATE(projects.`start_date`)'), [$startDate, $endDate]);
+                    $q->whereBetween(DB::raw('DATE(projects.deadline)'), [$startDate, $endDate]);
+                    $q->orWhereBetween(DB::raw('DATE(projects.start_date)'), [$startDate, $endDate]);
                     $q->orWhere(function ($q1) use ($startDate, $endDate) {
                         $q1->where('projects.start_date', '<=', $startDate)
                             ->where('projects.deadline', '>=', $endDate);

@@ -11,7 +11,9 @@ use App\Http\Requests\BankAccount\StoreTransaction;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
 use App\Models\Currency;
+use App\Support\SqlCompat;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 class BankAccountController extends AccountBaseController
@@ -31,7 +33,7 @@ class BankAccountController extends AccountBaseController
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(BankAccountDataTable $dataTable)
     {
@@ -54,7 +56,7 @@ class BankAccountController extends AccountBaseController
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
@@ -106,7 +108,7 @@ class BankAccountController extends AccountBaseController
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -134,7 +136,7 @@ class BankAccountController extends AccountBaseController
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -199,7 +201,7 @@ class BankAccountController extends AccountBaseController
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {
@@ -461,8 +463,8 @@ class BankAccountController extends AccountBaseController
             ->where('type', 'Cr')
             ->where('bank_account_id', $bankAccountId)
             ->select(DB::raw('sum(amount) as credit'),
-                DB::raw("DATE_FORMAT(transaction_date, '%m-%Y') date"),
-                DB::raw('YEAR(transaction_date) year, MONTH(transaction_date) month'))
+                DB::raw(SqlCompat::dateFormat('transaction_date', '%m-%Y', 'date')),
+                DB::raw(SqlCompat::year('transaction_date').' as year, '.SqlCompat::month('transaction_date').' as month'))
             ->orderBy('transaction_date')
             ->groupby('year', 'month')
             ->get()->keyBy('date');
@@ -472,8 +474,8 @@ class BankAccountController extends AccountBaseController
             ->where('bank_account_id', $bankAccountId)
             ->where('type', 'Dr')
             ->select(DB::raw('sum(amount) as debit'),
-                DB::raw("DATE_FORMAT(transaction_date, '%m-%Y') date"),
-                DB::raw('YEAR(transaction_date) year, MONTH(transaction_date) month'))
+                DB::raw(SqlCompat::dateFormat('transaction_date', '%m-%Y', 'date')),
+                DB::raw(SqlCompat::year('transaction_date').' as year, '.SqlCompat::month('transaction_date').' as month'))
             ->orderBy('transaction_date')
             ->groupby('year', 'month')
             ->get()->keyBy('date');

@@ -119,7 +119,7 @@ class ShiftScheduleExport implements FromCollection, WithEvents, WithHeadings, W
 
         $employees = $employees->get();
 
-        $this->holidays = Holiday::whereRaw('MONTH(holidays.date) = ?', [$this->month])->whereRaw('YEAR(holidays.date) = ?', [$this->year])->get();
+        $this->holidays = Holiday::whereMonth('holidays.date', $this->month)->whereYear('holidays.date', $this->year)->get();
 
         $final = [];
         $holidayOccasions = [];

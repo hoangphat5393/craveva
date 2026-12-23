@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Models\Currency;
 use App\Models\DashboardWidget;
 use App\Models\Deal;
+use App\Models\EmployeeDocumentExpiry;
 use App\Models\Leave;
 use App\Models\Payment;
 use App\Models\ProjectActivity;
@@ -13,7 +14,9 @@ use App\Models\Task;
 use App\Models\TaskboardColumn;
 use App\Models\Ticket;
 use App\Models\UserActivity;
+use App\Support\SqlCompat;
 use Carbon\Carbon;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 trait OverviewDashboard
@@ -35,25 +38,25 @@ trait OverviewDashboard
 
         $this->counts = DB::table('users')
             ->select(
-                DB::raw('(select count(users.id) from `users` inner join role_user on role_user.user_id=users.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "client" AND users.company_id = '.company()->id.') as totalClients'),
-                DB::raw('(select count(users.id) from `users` inner join role_user on role_user.user_id=users.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "employee" and users.status = "active" AND users.company_id = '.company()->id.') as totalEmployees'),
-                DB::raw('(select count(projects.id) from `projects` WHERE projects.company_id = '.company()->id.') as totalProjects'),
-                DB::raw('(select count(invoices.id) from `invoices` where (status = "unpaid" or status = "partial") AND invoices.company_id = '.company()->id.') as totalUnpaidInvoices'),
-                DB::raw('(select sum(project_time_logs.total_minutes) from `project_time_logs` where approved = "1" AND project_time_logs.company_id = '.company()->id.') as totalHoursLogged'),
+                DB::raw('(select count(users.id) from users inner join role_user on role_user.user_id=users.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "client" AND users.company_id = '.company()->id.') as totalClients'),
+                DB::raw('(select count(users.id) from users inner join role_user on role_user.user_id=users.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "employee" and users.status = "active" AND users.company_id = '.company()->id.') as totalEmployees'),
+                DB::raw('(select count(projects.id) from projects WHERE projects.company_id = '.company()->id.') as totalProjects'),
+                DB::raw('(select count(invoices.id) from invoices where (status = "unpaid" or status = "partial") AND invoices.company_id = '.company()->id.') as totalUnpaidInvoices'),
+                DB::raw('(select sum(project_time_logs.total_minutes) from project_time_logs where approved = "1" AND project_time_logs.company_id = '.company()->id.') as totalHoursLogged'),
                 // Only sum break minutes for breaks that belong to approved timelogs
                 DB::raw('(
                     select sum(project_time_log_breaks.total_minutes)
-                    from `project_time_log_breaks`
+                    from project_time_log_breaks
                     inner join project_time_logs on project_time_logs.id = project_time_log_breaks.project_time_log_id
                     where project_time_logs.approved = "1"
                         and project_time_log_breaks.company_id = '.company()->id.'
                         and project_time_logs.company_id = '.company()->id.'
                 ) as totalBreakMinutes'),
-                DB::raw('(select count(tasks.id) from `tasks` where tasks.board_column_id='.$completedTaskColumn->id.' and is_private = "0" AND tasks.company_id = '.company()->id.') as totalCompletedTasks'),
-                DB::raw('(select count(tasks.id) from `tasks` where tasks.board_column_id != '.$completedTaskColumn->id.' and is_private = "0" and tasks.deleted_at IS NULL AND tasks.company_id = '.company()->id.') as totalPendingTasks'),
-                DB::raw('(select count(distinct(attendances.user_id)) from `attendances` inner join users as atd_user on atd_user.id=attendances.user_id inner join role_user on role_user.user_id=atd_user.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "employee" and attendances.clock_in_time >= "'.today(company()->timezone)->setTimezone('UTC')->toDateTimeString().'" and atd_user.status = "active" AND attendances.company_id = '.company()->id.') as totalTodayAttendance'),
-                DB::raw('(select count(tickets.id) from `tickets` where (status="open") and deleted_at IS NULL AND tickets.company_id = '.company()->id.') as totalOpenTickets'),
-                DB::raw('(select count(tickets.id) from `tickets` where (status="resolved" or status="closed") and deleted_at IS NULL AND tickets.company_id = '.company()->id.') as totalResolvedTickets')
+                DB::raw('(select count(tasks.id) from tasks where tasks.board_column_id='.$completedTaskColumn->id.' and is_private = "0" AND tasks.company_id = '.company()->id.') as totalCompletedTasks'),
+                DB::raw('(select count(tasks.id) from tasks where tasks.board_column_id != '.$completedTaskColumn->id.' and is_private = "0" and tasks.deleted_at IS NULL AND tasks.company_id = '.company()->id.') as totalPendingTasks'),
+                DB::raw('(select count(distinct(attendances.user_id)) from attendances inner join users as atd_user on atd_user.id=attendances.user_id inner join role_user on role_user.user_id=atd_user.id inner join roles on roles.id=role_user.role_id WHERE roles.name = "employee" and attendances.clock_in_time >= "'.today(company()->timezone)->setTimezone('UTC')->toDateTimeString().'" and atd_user.status = "active" AND attendances.company_id = '.company()->id.') as totalTodayAttendance'),
+                DB::raw('(select count(tickets.id) from tickets where (status="open") and deleted_at IS NULL AND tickets.company_id = '.company()->id.') as totalOpenTickets'),
+                DB::raw('(select count(tickets.id) from tickets where (status="resolved" or status="closed") and deleted_at IS NULL AND tickets.company_id = '.company()->id.') as totalResolvedTickets')
             )
             ->first();
 
@@ -126,7 +129,7 @@ trait OverviewDashboard
 
         // Document Expiries for current year - All employees
         $currentYear = now(company()->timezone)->year;
-        $this->upcomingDocumentExpiries = \App\Models\EmployeeDocumentExpiry::with('user')
+        $this->upcomingDocumentExpiries = EmployeeDocumentExpiry::with('user')
             ->where('alert_enabled', true)
             ->whereYear('expiry_date', $currentYear)
             ->orderBy('expiry_date', 'asc')
@@ -138,7 +141,7 @@ trait OverviewDashboard
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function earningChart($startDate, $endDate)
     {
@@ -148,8 +151,8 @@ trait OverviewDashboard
 
         $payments = $payments->orderBy('paid_on', 'ASC')
             ->get([
-                DB::raw('DATE_FORMAT(paid_on,"%d-%M-%y") as date'),
-                DB::raw('YEAR(paid_on) year, MONTH(paid_on) month'),
+                DB::raw(SqlCompat::dateFormat('paid_on', '%d-%M-%y', 'date')),
+                DB::raw(SqlCompat::year('paid_on').' as year, '.SqlCompat::month('paid_on').' as month'),
                 DB::raw('amount as total'),
                 'currencies.id as currency_id',
                 'currencies.exchange_rate',
@@ -212,7 +215,7 @@ trait OverviewDashboard
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function timelogChart($startDate, $endDate)
     {
@@ -221,7 +224,7 @@ trait OverviewDashboard
         $timelogs = $timelogs->groupBy('date')
             ->orderBy('start_time', 'ASC')
             ->get([
-                DB::raw('DATE_FORMAT(start_time,\'%d-%M-%y\') as date'),
+                DB::raw(SqlCompat::dateFormat('start_time', '%d-%M-%y', 'date')),
                 DB::raw('FLOOR(sum(total_minutes/60)) as total_hours'),
             ]);
         $data['labels'] = $timelogs->pluck('date');

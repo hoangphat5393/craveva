@@ -14,8 +14,10 @@ use App\Models\LeadPipeline;
 use App\Models\LeadSource;
 use App\Models\PipelineStage;
 use App\Models\User;
+use App\Support\SqlCompat;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Excel;
 
@@ -33,7 +35,7 @@ class LeadReportController extends AccountBaseController
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -253,8 +255,24 @@ class LeadReportController extends AccountBaseController
 
         $this->data['datasets'] = $datasets;
 
+        $monthClose = SqlCompat::month('close_date');
+        $monthDeals = SqlCompat::month('deals.close_date');
+        $yearDeals = SqlCompat::year('deals.close_date');
+        $monthWon = SqlCompat::month('wonDeals.close_date');
+        $yearWon = SqlCompat::year('wonDeals.close_date');
+        $monthWonAmt = SqlCompat::month('wonDealsAmount.close_date');
+        $yearWonAmt = SqlCompat::year('wonDealsAmount.close_date');
+        $monthLost = SqlCompat::month('lostDeals.close_date');
+        $yearLost = SqlCompat::year('lostDeals.close_date');
+        $monthLostAmt = SqlCompat::month('lostDeal_amount.close_date');
+        $yearLostAmt = SqlCompat::year('lostDeal_amount.close_date');
+        $monthOther = SqlCompat::month('other_stages.close_date');
+        $yearOther = SqlCompat::year('other_stages.close_date');
+        $monthOtherVal = SqlCompat::month('other_stages_value.close_date');
+        $yearOtherVal = SqlCompat::year('other_stages_value.close_date');
+
         $dealReports = Deal::select(
-            DB::raw('MONTH(close_date) as month'),
+            DB::raw("{$monthClose} as month"),
             DB::raw('COUNT(*) as deals_closed'),
             DB::raw('SUM(value) as total_deal_amount'),
             DB::raw('AVG(value) as average_deal_amount'),
@@ -265,8 +283,8 @@ class LeadReportController extends AccountBaseController
                   AND wonDeals.company_id = $companyId
                   AND pipeline_stages.slug = 'win'
                   AND wonDeals.lead_pipeline_id = $pipelineId
-                  AND MONTH(wonDeals.close_date) = MONTH(deals.close_date)
-                  AND YEAR(wonDeals.close_date) = YEAR(deals.close_date)) as won_deals"),
+                  AND {$monthWon} = {$monthDeals}
+                  AND {$yearWon} = {$yearDeals}) as won_deals"),
             DB::raw("(SELECT SUM(wonDealsAmount.value)
                   FROM deals as wonDealsAmount
                   INNER JOIN pipeline_stages as pipelineStag on wonDealsAmount.pipeline_stage_id = pipelineStag.id
@@ -274,8 +292,8 @@ class LeadReportController extends AccountBaseController
                   AND wonDealsAmount.company_id = $companyId
                   AND pipelineStag.slug = 'win'
                   AND wonDealsAmount.lead_pipeline_id = $pipelineId
-                  AND MONTH(wonDealsAmount.close_date) = MONTH(deals.close_date)
-                  AND YEAR(wonDealsAmount.close_date) = YEAR(deals.close_date)) as deals_won_amount"),
+                  AND {$monthWonAmt} = {$monthDeals}
+                  AND {$yearWonAmt} = {$yearDeals}) as deals_won_amount"),
             DB::raw("(SELECT COUNT(lostDeals.id)
                   FROM deals as lostDeals
                   INNER JOIN pipeline_stages on lostDeals.pipeline_stage_id = pipeline_stages.id
@@ -283,8 +301,8 @@ class LeadReportController extends AccountBaseController
                   AND lostDeals.company_id = $companyId
                   AND pipeline_stages.slug = 'lost'
                   AND lostDeals.lead_pipeline_id = $pipelineId
-                  AND MONTH(lostDeals.close_date) = MONTH(deals.close_date)
-                  AND YEAR(lostDeals.close_date) = YEAR(deals.close_date)) as lost_deals"),
+                  AND {$monthLost} = {$monthDeals}
+                  AND {$yearLost} = {$yearDeals}) as lost_deals"),
             DB::raw("(SELECT SUM(lostDeal_amount.value)
                   FROM deals as lostDeal_amount
                   INNER JOIN pipeline_stages on lostDeal_amount.pipeline_stage_id = pipeline_stages.id
@@ -292,8 +310,8 @@ class LeadReportController extends AccountBaseController
                   AND pipeline_stages.slug = 'lost'
                   AND lostDeal_amount.company_id = $companyId
                   AND lostDeal_amount.lead_pipeline_id = $pipelineId
-                  AND MONTH(lostDeal_amount.close_date) = MONTH(deals.close_date)
-                  AND YEAR(lostDeal_amount.close_date) = YEAR(deals.close_date)) as deals_lost_amount"),
+                  AND {$monthLostAmt} = {$monthDeals}
+                  AND {$yearLostAmt} = {$yearDeals}) as deals_lost_amount"),
             DB::raw("(SELECT COUNT(other_stages.id)
                   FROM deals as other_stages
                   INNER JOIN pipeline_stages on other_stages.pipeline_stage_id = pipeline_stages.id
@@ -302,8 +320,8 @@ class LeadReportController extends AccountBaseController
                   AND pipeline_stages.slug != 'win'
                   AND other_stages.company_id = $companyId
                   AND other_stages.lead_pipeline_id = $pipelineId
-                  AND MONTH(other_stages.close_date) = MONTH(deals.close_date)
-                  AND YEAR(other_stages.close_date) = YEAR(deals.close_date)) as deals_other_stages"),
+                  AND {$monthOther} = {$monthDeals}
+                  AND {$yearOther} = {$yearDeals}) as deals_other_stages"),
             DB::raw("(SELECT SUM(other_stages_value.value)
                 FROM deals as other_stages_value
                 INNER JOIN pipeline_stages on other_stages_value.pipeline_stage_id = pipeline_stages.id
@@ -312,15 +330,15 @@ class LeadReportController extends AccountBaseController
                 AND pipeline_stages.slug != 'win'
                 AND other_stages_value.company_id = $companyId
                 AND other_stages_value.lead_pipeline_id = $pipelineId
-                AND MONTH(other_stages_value.close_date) = MONTH(deals.close_date)
-                AND YEAR(other_stages_value.close_date) = YEAR(deals.close_date)) as deals_other_stages_value"),
-        )->where(DB::raw('YEAR(close_date)'), $selectedYear)
+                AND {$monthOtherVal} = {$monthDeals}
+                AND {$yearOtherVal} = {$yearDeals}) as deals_other_stages_value"),
+        )->whereYear('close_date', $selectedYear)
             ->where('lead_pipeline_id', $pipelineId)
             ->when($categoryId, function ($query) use ($categoryId) {
                 return $query->where('deals.category_id', $categoryId);
             })
             ->whereNotNull('close_date')
-            ->groupBy(DB::raw('MONTH(close_date)'))
+            ->groupBy(DB::raw($monthClose))
             ->get();
 
         $this->dealDatas = collect(range(1, 12))->map(function ($month) use ($dealReports) {

@@ -4,11 +4,14 @@ namespace App\DataTables;
 
 use App\Helper\Common;
 use App\Helper\UserService;
+use App\Models\Award;
 use App\Models\Contract;
 use App\Models\CustomField;
 use App\Models\CustomFieldGroup;
 use App\Models\GlobalSetting;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -35,7 +38,7 @@ class ContractsDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -187,9 +190,9 @@ class ContractsDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      *
-     * @property-read \App\Models\Award $title
+     * @property-read Award $title
      */
     public function query(Contract $model)
     {
@@ -227,9 +230,9 @@ class ContractsDataTable extends BaseDataTable
 
         if ($startDate !== null && $endDate !== null) {
             $model->where(function ($q) use ($startDate, $endDate) {
-                $q->whereBetween(DB::raw('DATE(contracts.`end_date`)'), [$startDate, $endDate]);
+                $q->whereBetween(DB::raw('DATE(contracts.end_date)'), [$startDate, $endDate]);
 
-                $q->orWhereBetween(DB::raw('DATE(contracts.`start_date`)'), [$startDate, $endDate]);
+                $q->orWhereBetween(DB::raw('DATE(contracts.start_date)'), [$startDate, $endDate]);
             });
         }
 
@@ -285,7 +288,7 @@ class ContractsDataTable extends BaseDataTable
      *
      * @return \Yajra\DataTables\Html\Builder
      *
-     * @property-read \App\Models\Award $title
+     * @property-read Award $title
      */
     public function html()
     {

@@ -4,8 +4,10 @@ namespace Modules\Recruit\DataTables;
 
 use App\DataTables\BaseDataTable;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Recruit\Entities\RecruitJob;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Column;
 
 class JobDataTable extends BaseDataTable
@@ -28,7 +30,7 @@ class JobDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -166,7 +168,7 @@ class JobDataTable extends BaseDataTable
      * Get query source of dataTable.
      *
      * @param  $model
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(RecruitJob $jobs)
     {
@@ -205,9 +207,9 @@ class JobDataTable extends BaseDataTable
         if ($startDate !== null && $endDate !== null) {
             $jobs->where(function ($q) use ($startDate, $endDate) {
                 if (request()->date_filter_on == 'due_date') {
-                    $q->whereBetween(DB::raw('DATE(recruit_jobs.`end_date`)'), [$startDate, $endDate]);
+                    $q->whereBetween(DB::raw('DATE(recruit_jobs.end_date)'), [$startDate, $endDate]);
                 } elseif (request()->date_filter_on == 'start_date') {
-                    $q->whereBetween(DB::raw('DATE(recruit_jobs.`start_date`)'), [$startDate, $endDate]);
+                    $q->whereBetween(DB::raw('DATE(recruit_jobs.start_date)'), [$startDate, $endDate]);
                 }
             });
         }

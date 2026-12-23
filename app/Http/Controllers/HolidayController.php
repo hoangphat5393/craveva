@@ -14,6 +14,10 @@ use App\Models\Holiday;
 use App\Models\Team;
 use App\Services\Google;
 use Carbon\Carbon;
+use Google\Service\Exception;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -83,7 +87,7 @@ class HolidayController extends AccountBaseController
     }
 
     /**
-     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|mixed|void
+     * @return Application|Factory|View|mixed|void
      */
     public function create()
     {
@@ -197,7 +201,7 @@ class HolidayController extends AccountBaseController
     }
 
     /**
-     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|mixed|void
+     * @return Application|Factory|View|mixed|void
      */
     public function edit(Holiday $holiday)
     {
@@ -407,7 +411,7 @@ class HolidayController extends AccountBaseController
             $google = new Google;
 
             if ($event->date) {
-                $date = \Carbon\Carbon::parse($event->date)->shiftTimezone($googleAccount->timezone);
+                $date = Carbon::parse($event->date)->shiftTimezone($googleAccount->timezone);
 
                 // Create event
                 $google = $google->connectUsing($googleAccount->token);
@@ -441,7 +445,7 @@ class HolidayController extends AccountBaseController
                     }
 
                     return $results->id;
-                } catch (\Google\Service\Exception $error) {
+                } catch (Exception $error) {
                     if (is_null($error->getErrors())) {
                         // Delete google calendar connection data i.e. token, name, google_id
                         $googleAccount->name = null;
@@ -467,7 +471,7 @@ class HolidayController extends AccountBaseController
 
             $allDays = $this->getDateForSpecificDayBetweenDates($year.'-01-01', $year.'-12-31', $day);
 
-            $holiday = Holiday::where(DB::raw('DATE(`date`)'), $allDays[0])->first();
+            $holiday = Holiday::where(DB::raw('DATE(date)'), $allDays[0])->first();
 
             $startDate = Carbon::parse($allDays[0]);
 
@@ -513,7 +517,7 @@ class HolidayController extends AccountBaseController
                 }
 
                 return;
-            } catch (\Google\Service\Exception $error) {
+            } catch (Exception $error) {
                 if (is_null($error->getErrors())) {
                     // Delete google calendar connection data i.e. token, name, google_id
                     $googleAccount->name = null;

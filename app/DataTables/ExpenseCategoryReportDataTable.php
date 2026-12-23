@@ -3,7 +3,9 @@
 namespace App\DataTables;
 
 use App\Models\ExpensesCategory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 
 class ExpenseCategoryReportDataTable extends BaseDataTable
@@ -12,7 +14,7 @@ class ExpenseCategoryReportDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -32,7 +34,7 @@ class ExpenseCategoryReportDataTable extends BaseDataTable
     /**
      * Get query source of dataTable.
      *
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(ExpensesCategory $model)
     {
@@ -45,12 +47,12 @@ class ExpenseCategoryReportDataTable extends BaseDataTable
         $model = $model->with(['expenses' => function ($query) use ($request) {
             if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
                 $startDate = companyToDateString($request->startDate);
-                $query->where(DB::raw('DATE(`purchase_date`)'), '>=', $startDate);
+                $query->where(DB::raw('DATE(purchase_date)'), '>=', $startDate);
             }
 
             if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
                 $endDate = companyToDateString($request->endDate);
-                $query->where(DB::raw('DATE(`purchase_date`)'), '<=', $endDate);
+                $query->where(DB::raw('DATE(purchase_date)'), '<=', $endDate);
             }
 
             $query->where('status', 'approved');

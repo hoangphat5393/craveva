@@ -31,7 +31,7 @@ trait ProjectDashboard
         $startDate = $this->startDate->toDateString();
         $endDate = $this->endDate->toDateString();
 
-        $this->totalProject = Project::whereBetween(DB::raw('DATE(`start_date`)'), [$startDate, $endDate])->count();
+        $this->totalProject = Project::whereBetween(DB::raw('DATE(start_date)'), [$startDate, $endDate])->count();
 
         $hoursLogged = ProjectTimeLog::whereDate('start_time', '>=', $startDate)
             ->whereDate('end_time', '<=', $endDate)
@@ -62,7 +62,7 @@ trait ProjectDashboard
                 ->whereRaw('Date(projects.deadline) >= ?', [$startDate])
                 ->whereRaw('Date(projects.deadline) < ?', [$todayDate])->count();
         } else {
-            $this->totalOverdueProject = Project::whereNotNull('deadline')->whereBetween(DB::raw('DATE(`deadline`)'), [$startDate, $endDate])->count();
+            $this->totalOverdueProject = Project::whereNotNull('deadline')->whereBetween(DB::raw('DATE(deadline)'), [$startDate, $endDate])->count();
         }
 
         $this->widgets = DashboardWidget::where('dashboard_type', 'admin-project-dashboard')->get();
@@ -70,7 +70,7 @@ trait ProjectDashboard
             return $value->status == '1';
         })->pluck('widget_name')->toArray();
 
-        $this->pendingMilestone = ProjectMilestone::whereBetween(DB::raw('DATE(project_milestones.`created_at`)'), [$startDate, $endDate])
+        $this->pendingMilestone = ProjectMilestone::whereBetween(DB::raw('DATE(project_milestones.created_at)'), [$startDate, $endDate])
             ->with('project', 'currency')
             ->whereHas('project')
             ->where('status', 'incomplete')
@@ -89,7 +89,7 @@ trait ProjectDashboard
         $data['values'] = [];
 
         foreach ($labels as $label) {
-            $data['values'][] = Project::whereBetween(DB::raw('DATE(`created_at`)'), [$startDate, $endDate])->where('status', $label)->count();
+            $data['values'][] = Project::whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])->where('status', $label)->count();
         }
 
         return $data;

@@ -30,6 +30,7 @@ use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use DateTime;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -463,7 +464,7 @@ class TimelogController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function showTimer()
     {
@@ -495,7 +496,7 @@ class TimelogController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function startTimer(StartTimer $request)
     {
@@ -819,7 +820,7 @@ class TimelogController extends AccountBaseController
             $startDate = companyToDateString($request->startDate);
 
             if (! is_null($startDate)) {
-                $query->where(DB::raw('DATE(project_time_logs.`start_time`)'), '>=', $startDate);
+                $query->where(DB::raw('DATE(project_time_logs.start_time)'), '>=', $startDate);
             }
         }
 
@@ -828,7 +829,7 @@ class TimelogController extends AccountBaseController
 
             if (! is_null($endDate)) {
                 $query->where(function ($query) use ($endDate) {
-                    $query->where(DB::raw('DATE(project_time_logs.`end_time`)'), '<=', $endDate);
+                    $query->where(DB::raw('DATE(project_time_logs.end_time)'), '<=', $endDate);
                 });
             }
         }
@@ -1105,7 +1106,7 @@ class TimelogController extends AccountBaseController
      * Check if project time limit is reached
      *
      * @param  int  $projectId
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function checkProjectTimeLimit($projectId)
     {

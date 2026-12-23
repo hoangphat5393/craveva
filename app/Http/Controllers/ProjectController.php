@@ -58,7 +58,9 @@ use App\Scopes\ActiveScope;
 use App\Traits\ImportExcel;
 use App\Traits\ProjectProgress;
 use Carbon\Carbon;
+use Froiden\RestAPI\Exceptions\RelatedResourceNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Mailer\Exception\TransportException;
 
@@ -82,7 +84,7 @@ class ProjectController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(ProjectsDataTable $dataTable)
     {
@@ -235,7 +237,7 @@ class ProjectController extends AccountBaseController
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {
@@ -259,7 +261,7 @@ class ProjectController extends AccountBaseController
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
@@ -642,7 +644,7 @@ class ProjectController extends AccountBaseController
      * @param  int  $id
      * @return array
      *
-     * @throws \Froiden\RestAPI\Exceptions\RelatedResourceNotFoundException
+     * @throws RelatedResourceNotFoundException
      */
     public function update(UpdateProject $request, $id)
     {
@@ -854,7 +856,7 @@ class ProjectController extends AccountBaseController
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -1175,7 +1177,7 @@ class ProjectController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function amountBudgetChartData($project)
     {
@@ -1420,7 +1422,7 @@ class ProjectController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function invoiceList(Request $request, $id)
     {
@@ -1480,7 +1482,7 @@ class ProjectController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function members($id)
     {
@@ -1598,11 +1600,11 @@ class ProjectController extends AccountBaseController
     {
         $this->project = Project::with(['tasks' => function ($query) use ($request) {
             if ($request->startDate !== null && $request->startDate != 'null' && $request->startDate != '') {
-                $query->where(DB::raw('DATE(`start_date`)'), '>=', Carbon::createFromFormat($this->company->date_format, $request->startDate));
+                $query->where(DB::raw('DATE(start_date)'), '>=', Carbon::createFromFormat($this->company->date_format, $request->startDate));
             }
 
             if ($request->endDate !== null && $request->endDate != 'null' && $request->endDate != '') {
-                $query->where(DB::raw('DATE(`due_date`)'), '<=', Carbon::createFromFormat($this->company->date_format, $request->endDate));
+                $query->where(DB::raw('DATE(due_date)'), '<=', Carbon::createFromFormat($this->company->date_format, $request->endDate));
             }
 
             $query->whereNotNull('due_date');
@@ -1747,7 +1749,7 @@ class ProjectController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function archive(ArchiveProjectsDataTable $dataTable)
     {

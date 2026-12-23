@@ -7,7 +7,11 @@ use App\Models\Holiday;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\CollectionDataTable;
+use Yajra\DataTables\DataTableAbstract;
+use Yajra\DataTables\Html\Builder;
 use Yajra\DataTables\Html\Button;
 
 class AttendanceReportDataTable extends BaseDataTable
@@ -36,7 +40,7 @@ class AttendanceReportDataTable extends BaseDataTable
 
     /**
      * @param  mixed  $query
-     * @return \Yajra\DataTables\CollectionDataTable|\Yajra\DataTables\DataTableAbstract
+     * @return CollectionDataTable|DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -58,9 +62,9 @@ class AttendanceReportDataTable extends BaseDataTable
 
         // if this month filter's end date is not equal to now
         if ($endDate->gt(now($this->company->timezone))) {
-            $holidayDate = Holiday::whereBetween(DB::raw('DATE(holidays.`date`)'), [$startDate->toDateString(), now($this->company->timezone)])->get('date');
+            $holidayDate = Holiday::whereBetween(DB::raw('DATE(holidays.date)'), [$startDate->toDateString(), now($this->company->timezone)])->get('date');
         } else {
-            $holidayDate = Holiday::whereBetween(DB::raw('DATE(holidays.`date`)'), [$startDate->toDateString(), $endDate->toDateString()])->get('date');
+            $holidayDate = Holiday::whereBetween(DB::raw('DATE(holidays.date)'), [$startDate->toDateString(), $endDate->toDateString()])->get('date');
         }
 
         $this->holidaysCount = $holidayDate->count();
@@ -101,7 +105,7 @@ class AttendanceReportDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     public function query()
     {
@@ -122,7 +126,7 @@ class AttendanceReportDataTable extends BaseDataTable
     /**
      * Optional method if you want to use html builder.
      *
-     * @return \Yajra\DataTables\Html\Builder
+     * @return Builder
      */
     public function html()
     {
@@ -210,9 +214,9 @@ class AttendanceReportDataTable extends BaseDataTable
 
     public function extraDays($startDate, $endDate, $userId, $holidays)
     {
-        $extraDays = Attendance::whereBetween(DB::raw('DATE(attendances.`clock_in_time`)'), [$startDate->toDateString(), $endDate->toDateString()])
+        $extraDays = Attendance::whereBetween(DB::raw('DATE(attendances.clock_in_time)'), [$startDate->toDateString(), $endDate->toDateString()])
             ->where('user_id', $userId)
-            ->whereIn(DB::raw('DATE(`clock_in_time`)'), $holidays)
+            ->whereIn(DB::raw('DATE(clock_in_time)'), $holidays)
             ->select(DB::raw('count(DISTINCT DATE(attendances.clock_in_time) ) as attendance'))
             ->first();
 

@@ -6,8 +6,10 @@ use App\DataTables\BaseDataTable;
 use App\Models\Designation;
 use App\Models\EmployeeDetails;
 use App\Models\Team;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Policy\Entities\Policy;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 use Yajra\DataTables\Html\Column;
 
@@ -32,7 +34,7 @@ class ArchivePolicyDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     public function dataTable($query)
     {
@@ -148,7 +150,7 @@ class ArchivePolicyDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(Policy $model)
     {
@@ -169,7 +171,7 @@ class ArchivePolicyDataTable extends BaseDataTable
         (select count("packn.id") from policy_employee_acknowledged as packn where packn.policy_id = policies.id AND packn.user_id = '.user()->id.') as is_acknowledged');
 
         if ($startDate !== null && $endDate !== null) {
-            $model->whereBetween(DB::raw('DATE(policies.`publish_date`)'), [$startDate, $endDate]);
+            $model->whereBetween(DB::raw('DATE(policies.publish_date)'), [$startDate, $endDate]);
         }
 
         if ($this->viewPermission == 'added') {

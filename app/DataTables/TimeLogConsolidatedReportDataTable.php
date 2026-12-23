@@ -5,7 +5,9 @@ namespace App\DataTables;
 use App\Helper\Common;
 use App\Models\ProjectTimeLog;
 use Carbon\CarbonInterval;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Button;
 
 class TimeLogConsolidatedReportDataTable extends BaseDataTable
@@ -14,7 +16,7 @@ class TimeLogConsolidatedReportDataTable extends BaseDataTable
      * Build DataTable class.
      *
      * @param  mixed  $query  Results from query() method.
-     * @return \Yajra\DataTables\DataTableAbstract
+     * @return DataTableAbstract
      */
     protected $timeLogFor;
 
@@ -148,7 +150,7 @@ class TimeLogConsolidatedReportDataTable extends BaseDataTable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function query(ProjectTimeLog $model)
     {
@@ -175,7 +177,7 @@ class TimeLogConsolidatedReportDataTable extends BaseDataTable
             $startDate = companyToDateString($request->startDate);
 
             if (! is_null($startDate)) {
-                $model = $model->where(DB::raw('DATE(project_time_logs.`start_time`)'), '>=', $startDate);
+                $model = $model->where(DB::raw('DATE(project_time_logs.start_time)'), '>=', $startDate);
             }
         }
 
@@ -184,7 +186,7 @@ class TimeLogConsolidatedReportDataTable extends BaseDataTable
 
             if (! is_null($endDate)) {
                 $model = $model->where(function ($query) use ($endDate) {
-                    $query->where(DB::raw('DATE(project_time_logs.`end_time`)'), '<=', $endDate);
+                    $query->where(DB::raw('DATE(project_time_logs.end_time)'), '<=', $endDate);
                 });
             }
         }

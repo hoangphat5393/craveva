@@ -10,6 +10,7 @@ use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Events\AfterSheet;
 use Modules\Payroll\Entities\SalarySlip;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
 class SalaryMonthlyReport implements FromCollection, ShouldAutoSize, WithColumnFormatting, WithEvents, WithHeadings
@@ -77,12 +78,12 @@ class SalaryMonthlyReport implements FromCollection, ShouldAutoSize, WithColumnF
             $query->where('employee_details.designation_id', $designation);
         }
 
-        $query->whereRaw('(`salary_slips`.`year` * 100 + `salary_slips`.`month`) >= '.($start->year * 100 + $start->month));
-        $query->whereRaw('(`salary_slips`.`year` * 100 + `salary_slips`.`month`) <= '.($end->year * 100 + $end->month));
+        $query->whereRaw('(salary_slips.year * 100 + salary_slips.month) >= '.($start->year * 100 + $start->month));
+        $query->whereRaw('(salary_slips.year * 100 + salary_slips.month) <= '.($end->year * 100 + $end->month));
         $query->where('salary_slips.status', 'paid');
 
         $query->orderBy('users.name', 'asc');
-        $query->orderByRaw('(`salary_slips`.`year` * 100 + `salary_slips`.`month`) ASC');
+        $query->orderByRaw('(salary_slips.year * 100 + salary_slips.month) ASC');
 
         $results = $query->get();
 
@@ -324,7 +325,7 @@ class SalaryMonthlyReport implements FromCollection, ShouldAutoSize, WithColumnF
 
                 $sheet->getStyle('A5:'.$sheet->getHighestColumn().'5')
                     ->getFill()
-                    ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                    ->setFillType(Fill::FILL_SOLID)
                     ->getStartColor()
                     ->setARGB('00d8ff');
             },

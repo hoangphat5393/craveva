@@ -157,7 +157,7 @@ class TaskController extends AccountBaseController
                 'board_column' => $row->board_column ?? $row->status ?? '--',
             ]);
 
-        return Inertia::render('Tasks/Index', [
+        return Inertia::render('Company/Tasks/Index', [
             'tasks' => $tasks,
             'filters' => [
                 'search' => $search,

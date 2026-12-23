@@ -164,7 +164,7 @@ class ProjectController extends AccountBaseController
                 'status' => $row->status ?? 'not started',
             ]);
 
-        return Inertia::render('Projects/Index', [
+        return Inertia::render('Company/Projects/Index', [
             'projects' => $projects,
             'filters' => [
                 'search' => $search,

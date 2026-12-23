@@ -115,7 +115,7 @@ class PurchaseOrderController extends AccountBaseController
                 'delivery_status' => $row->delivery_status,
             ]);
 
-        return Inertia::render('Purchase/OrdersIndex', [
+        return Inertia::render('Company/Purchase/OrdersIndex', [
             'orders' => $orders,
             'filters' => [
                 'search' => $search,

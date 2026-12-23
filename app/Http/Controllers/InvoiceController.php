@@ -150,7 +150,7 @@ class InvoiceController extends AccountBaseController
                 'status' => $row->status ?? 'unpaid',
             ]);
 
-        return Inertia::render('Invoices/Index', [
+        return Inertia::render('Company/Invoices/Index', [
             'invoices' => $invoices,
             'filters' => [
                 'search' => $search,

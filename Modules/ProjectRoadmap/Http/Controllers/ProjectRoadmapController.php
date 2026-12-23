@@ -160,7 +160,7 @@ class ProjectRoadmapController extends AccountBaseController
         $this->view = 'projectroadmap::ajax.tasks';
 
         if (config('ui.vue_modules.projectroadmap') && ! request()->ajax()) {
-            return Inertia::render('ProjectRoadmap/Show', [
+            return Inertia::render('Company/ProjectRoadmap/Show', [
                 'project' => [
                     'id' => $this->project->id,
                     'project_name' => $this->project->project_name,
@@ -237,7 +237,7 @@ class ProjectRoadmapController extends AccountBaseController
                 'status' => $project->status,
             ]);
 
-        return Inertia::render('ProjectRoadmap/Index', [
+        return Inertia::render('Company/ProjectRoadmap/Index', [
             'projects' => $projects,
             'filters' => [
                 'search' => $search,

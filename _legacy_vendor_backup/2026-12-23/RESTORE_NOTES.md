@@ -18,6 +18,7 @@ Các thư mục trùng lặp cũ trong `public/saas/vendor/` **KHÔNG bị xóa*
 | `public/saas/vendor/bootstrap/` | `_legacy_vendor_backup/2026-12-23/public/saas/vendor/bootstrap/` | `public/vendor/bootstrap/css/bootstrap.min.css` & `js/bootstrap.bundle.min.js` (từ `node_modules/bootstrap`) |
 | `public/saas/css/quill.snow.css` | `_legacy_vendor_backup/2026-12-23/public/saas/css/quill.snow.css` | `public/vendor/quill/quill.snow.css` (từ `node_modules/quill`) |
 | `webpack.mix.js` | `_legacy_vendor_backup/2026-12-23/webpack.mix.js` | `vite.config.mjs` + `scripts/sync-vendor-assets.mjs` + `scripts/build-legacy-js.mjs` |
+| 9 file Blade SaaS cũ (`home`, `feature`, `pricing`, `contact`, `footer-page` + `section/{header,client,feature,testimonial}`) | `_legacy_vendor_backup/2026-12-23/resources/views/super-admin/saas/` | Vue 3 SPA trong `resources/js/vue/Pages/Saas/` |
 
 ## Các file Blade đã đổi đường dẫn trỏ về `public/vendor/`
 1. `resources/views/layouts/saas-vue.blade.php`

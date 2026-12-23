@@ -134,7 +134,7 @@ class EstimateController extends AccountBaseController
                 'status' => $row->status ?? 'waiting',
             ]);
 
-        return Inertia::render('Estimates/Index', [
+        return Inertia::render('Company/Estimates/Index', [
             'estimates' => $estimates,
             'filters' => [
                 'search' => $search,

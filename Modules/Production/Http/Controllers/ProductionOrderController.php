@@ -110,7 +110,7 @@ class ProductionOrderController extends AccountBaseController
                 ];
             });
 
-        return Inertia::render('Production/OrdersIndex', [
+        return Inertia::render('Company/Production/OrdersIndex', [
             'orders' => $orders,
             'filters' => [
                 'search' => $search,

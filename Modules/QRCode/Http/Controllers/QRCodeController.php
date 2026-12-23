@@ -68,7 +68,7 @@ class QRCodeController extends AccountBaseController
                 'created_at' => $row->created_at?->format('Y-m-d'),
             ]);
 
-        return Inertia::render('QRCode/Index', [
+        return Inertia::render('Company/QRCode/Index', [
             'qrCodes' => $qrCodes,
             'filters' => [
                 'search' => $search,

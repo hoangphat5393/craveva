@@ -103,7 +103,7 @@ class WarehouseController extends AccountBaseController
                 'stocks_count' => (int) ($row->stocks_count ?? 0),
             ]);
 
-        return Inertia::render('Warehouse/Index', [
+        return Inertia::render('Company/Warehouse/Index', [
             'warehouses' => $warehouses,
             'filters' => [
                 'search' => $search,

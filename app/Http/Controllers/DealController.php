@@ -136,7 +136,7 @@ class DealController extends AccountBaseController
             ->map(fn (PipelineStage $s) => ['id' => $s->id, 'name' => $s->name])
             ->values();
 
-        return Inertia::render('Deals/Index', [
+        return Inertia::render('Company/Deals/Index', [
             'deals' => $deals,
             'stages' => $stages,
             'filters' => [

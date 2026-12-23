@@ -1,22 +1,13 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import { useAppStore } from '@/Stores/useAppStore';
+import { useAuth } from '@/Composables/useAuth';
 
 const page = usePage();
-const user = computed(() => page.props.auth?.user ?? null);
-const company = computed(() => page.props.company ?? null);
-const flash = computed(() => page.props.flash ?? {});
-const vueModules = computed(() => page.props.vueModules ?? {});
-const userModules = computed(() => page.props.userModules ?? []);
+const appStore = useAppStore();
+const { user, company, flash, vueModules, hasModule } = useAuth();
 const currentUrl = computed(() => page.url ?? '');
-const mobileMenuOpen = ref(false);
-const sidebarCollapsed = ref(false);
-
-function hasModule(moduleSlug) {
-    if (!moduleSlug) return true;
-    if (!userModules.value || userModules.value.length === 0) return true;
-    return userModules.value.includes(moduleSlug);
-}
 
 const navGroups = computed(() => {
     const groups = [
@@ -69,15 +60,15 @@ const navGroups = computed(() => {
 <template>
     <div class="crv-shell">
         <div
-            v-if="mobileMenuOpen"
+            v-if="appStore.mobileMenuOpen"
             class="crv-backdrop"
-            @click="mobileMenuOpen = false"
+            @click="appStore.closeMobileMenu()"
         />
 
         <!-- Persistent 100vh Sidebar (never unmounts on SPA page switches) -->
         <aside
             class="crv-sidebar"
-            :class="{ 'is-open': mobileMenuOpen, 'is-collapsed': sidebarCollapsed }"
+            :class="{ 'is-open': appStore.mobileMenuOpen, 'is-collapsed': appStore.sidebarCollapsed }"
         >
             <div class="crv-sidebar-header">
                 <a href="/account/dashboard" class="crv-brand" :title="company?.name ?? 'Craveva ERP'">
@@ -88,11 +79,11 @@ const navGroups = computed(() => {
                         class="crv-brand-logo"
                     />
                     <span v-else class="crv-brand-fallback">C</span>
-                    <span v-if="!sidebarCollapsed" class="crv-brand-text">
+                    <span v-if="!appStore.sidebarCollapsed" class="crv-brand-text">
                         {{ company?.name ?? 'Craveva ERP' }}
                     </span>
                 </a>
-                <div v-if="user && !sidebarCollapsed" class="crv-user-pill">
+                <div v-if="user && !appStore.sidebarCollapsed" class="crv-user-pill">
                     <span class="crv-dot" />
                     <span class="crv-user-name">{{ user.name }}</span>
                 </div>
@@ -100,7 +91,7 @@ const navGroups = computed(() => {
 
             <nav class="crv-nav">
                 <div v-for="group in navGroups" :key="group.heading" class="crv-nav-group">
-                    <div v-if="!sidebarCollapsed" class="crv-nav-heading">{{ group.heading }}</div>
+                    <div v-if="!appStore.sidebarCollapsed" class="crv-nav-heading">{{ group.heading }}</div>
                     <template v-for="item in group.items" :key="item.href">
                         <Link
                             v-if="item.spa"
@@ -108,9 +99,9 @@ const navGroups = computed(() => {
                             class="crv-nav-link"
                             :class="{ 'is-active': currentUrl.startsWith(item.match) }"
                             :title="item.label"
-                            @click="mobileMenuOpen = false"
+                            @click="appStore.closeMobileMenu()"
                         >
-                            <span v-if="sidebarCollapsed" class="crv-short">{{ item.short }}</span>
+                            <span v-if="appStore.sidebarCollapsed" class="crv-short">{{ item.short }}</span>
                             <template v-else>
                                 <span>{{ item.label }}</span>
                                 <span class="crv-vue-tag">SPA</span>
@@ -123,7 +114,7 @@ const navGroups = computed(() => {
                             :class="{ 'is-active': currentUrl.startsWith(item.match) }"
                             :title="item.label"
                         >
-                            <span v-if="sidebarCollapsed" class="crv-short">{{ item.short }}</span>
+                            <span v-if="appStore.sidebarCollapsed" class="crv-short">{{ item.short }}</span>
                             <span v-else>{{ item.label }}</span>
                         </a>
                     </template>
@@ -134,10 +125,10 @@ const navGroups = computed(() => {
                 <button
                     type="button"
                     class="crv-collapse-btn"
-                    :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-                    @click="sidebarCollapsed = !sidebarCollapsed"
+                    :title="appStore.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+                    @click="appStore.toggleSidebar()"
                 >
-                    {{ sidebarCollapsed ? '›' : '‹ Collapse' }}
+                    {{ appStore.sidebarCollapsed ? '›' : '‹ Collapse' }}
                 </button>
             </div>
         </aside>
@@ -150,7 +141,7 @@ const navGroups = computed(() => {
                         type="button"
                         class="crv-menu-toggle"
                         aria-label="Toggle sidebar"
-                        @click="mobileMenuOpen = !mobileMenuOpen"
+                        @click="appStore.toggleMobileMenu()"
                     >
                         ☰
                     </button>

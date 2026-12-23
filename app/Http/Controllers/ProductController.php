@@ -104,7 +104,7 @@ class ProductController extends AccountBaseController
                 'allow_purchase' => (bool) $product->allow_purchase,
             ]);
 
-        return Inertia::render('Products/Index', [
+        return Inertia::render('Company/Products/Index', [
             'products' => $products,
             'filters' => [
                 'search' => $search,

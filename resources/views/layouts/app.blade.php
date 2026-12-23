@@ -146,7 +146,9 @@
         }
     </style>
 
-    <link href="{{ asset('css/app-custom.css') }}?v={{ file_exists(public_path('css/app-custom.css')) ? filemtime(public_path('css/app-custom.css')) : time() }}" rel="stylesheet">
+    <link
+        href="{{ asset('css/app-custom.css') }}?v={{ file_exists(public_path('css/app-custom.css')) ? filemtime(public_path('css/app-custom.css')) : time() }}"
+        rel="stylesheet">
 
     {{-- @if (file_exists(public_path() . '/css/custom-css/theme-custom.css'))
         <link href="{{ asset('css/custom-css/theme-custom.css') }}" rel="stylesheet">
@@ -164,7 +166,8 @@
         if (typeof window.KTUtil === 'undefined') {
             window.KTUtil = {
                 isMobileDevice: function() {
-                    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator
+                        .userAgent);
                 },
                 isDesktopDevice: function() {
                     return !window.KTUtil.isMobileDevice();
@@ -257,7 +260,8 @@
     <script src="{{ asset('vendor/quill/quill.mention.min.js') }}"></script>
     <script src="{{ asset('vendor/quill/quill-magic-url.js') }}"></script>
 
-    <script src="{{ asset('vendor/helper/helper.js') }}?v={{ filemtime(public_path('vendor/helper/helper.js')) }}"></script>
+    <script src="{{ asset('vendor/helper/helper.js') }}?v={{ filemtime(public_path('vendor/helper/helper.js')) }}">
+    </script>
     <script src="{{ asset('js/main.js') }}?v={{ filemtime(public_path('js/main.js')) }}"></script>
     <script src="{{ asset('js/custom.js') }}?v={{ filemtime(public_path('js/custom.js')) }}"></script>
     <script>
@@ -366,10 +370,12 @@
         const DROPZONE_MAX_FILES = "{{ global_setting()->allow_max_no_of_files }}";
 
         if (typeof Dropzone !== 'undefined' && Dropzone.prototype && Dropzone.prototype.defaultOptions) {
-            Dropzone.prototype.defaultOptions.dictFallbackMessage = "{{ __('modules.projectTemplate.dropFallbackMessage') }}";
+            Dropzone.prototype.defaultOptions.dictFallbackMessage =
+                "{{ __('modules.projectTemplate.dropFallbackMessage') }}";
             Dropzone.prototype.defaultOptions.dictFallbackText = "{{ __('modules.projectTemplate.dropFallbackText') }}";
             Dropzone.prototype.defaultOptions.dictFileTooBig = "{{ __('modules.projectTemplate.dropFileTooBig') }}";
-            Dropzone.prototype.defaultOptions.dictInvalidFileType = "{{ __('modules.projectTemplate.dropInvalidFileType') }}";
+            Dropzone.prototype.defaultOptions.dictInvalidFileType =
+                "{{ __('modules.projectTemplate.dropInvalidFileType') }}";
             Dropzone.prototype.defaultOptions.dictResponseError = "{{ __('modules.projectTemplate.dropResponseError') }}";
             Dropzone.prototype.defaultOptions.dictCancelUpload = "{{ __('modules.projectTemplate.dropCancelUpload') }}";
             Dropzone.prototype.defaultOptions.dictCancelUploadConfirmation =

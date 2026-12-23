@@ -165,7 +165,7 @@ class ClientController extends AccountBaseController
                 ];
             });
 
-        return Inertia::render('Clients/Index', [
+        return Inertia::render('Company/Clients/Index', [
             'clients' => $clients,
             'filters' => [
                 'search' => $search,

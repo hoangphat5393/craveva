@@ -162,7 +162,7 @@ class OrderController extends AccountBaseController
                 'status' => $row->status ?? 'pending',
             ]);
 
-        return Inertia::render('Orders/Index', [
+        return Inertia::render('Company/Orders/Index', [
             'orders' => $orders,
             'filters' => [
                 'search' => $search,

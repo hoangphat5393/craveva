@@ -79,7 +79,7 @@ class PricingTierController extends AccountBaseController
                 ];
             });
 
-        return Inertia::render('Pricing/TiersIndex', [
+        return Inertia::render('Company/Pricing/TiersIndex', [
             'tiers' => $tiers,
             'filters' => [
                 'search' => $search,

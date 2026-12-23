@@ -55,6 +55,7 @@ use App\Models\TaskUser;
 use App\Models\Team;
 use App\Models\User;
 use App\Scopes\ActiveScope;
+use App\Support\SqlCompat;
 use App\Traits\ImportExcel;
 use App\Traits\ProjectProgress;
 use Carbon\Carbon;
@@ -62,6 +63,8 @@ use Froiden\RestAPI\Exceptions\RelatedResourceNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 use Symfony\Component\Mailer\Exception\TransportException;
 
 class ProjectController extends AccountBaseController
@@ -91,6 +94,10 @@ class ProjectController extends AccountBaseController
         $viewPermission = user()->permission('view_projects');
         abort_403((! in_array($viewPermission, ['all', 'added', 'owned', 'both'])));
 
+        if (config('ui.vue_modules.projects') && ! request()->ajax()) {
+            return $this->renderVueIndex($viewPermission);
+        }
+
         if (! request()->ajax()) {
 
             if (in_array('client', user_roles())) {
@@ -108,6 +115,65 @@ class ProjectController extends AccountBaseController
 
         return $dataTable->render('projects.index', $this->data);
 
+    }
+
+    /**
+     * Render Inertia Vue 3 Projects index when feature flag is enabled.
+     */
+    private function renderVueIndex(string $viewPermission): InertiaResponse
+    {
+        $search = trim((string) request('search', ''));
+        $status = trim((string) request('status', ''));
+        $like = SqlCompat::likeOperator();
+        $userId = user()->id;
+
+        $projects = Project::query()
+            ->leftJoin('users', 'users.id', '=', 'projects.client_id')
+            ->select(
+                'projects.id',
+                'projects.project_short_code',
+                'projects.project_name',
+                'projects.start_date',
+                'projects.deadline',
+                'projects.completion_percent',
+                'projects.status',
+                'projects.client_id',
+                'projects.added_by',
+                'users.name as client_name'
+            )
+            ->when($viewPermission === 'added', fn ($q) => $q->where('projects.added_by', $userId))
+            ->when($status !== '', fn ($q) => $q->where('projects.status', $status))
+            ->when($search !== '', function ($q) use ($search, $like) {
+                $q->where(function ($sub) use ($search, $like) {
+                    $sub->where('projects.project_name', $like, "%{$search}%")
+                        ->orWhere('projects.project_short_code', $like, "%{$search}%")
+                        ->orWhere('users.name', $like, "%{$search}%");
+                });
+            })
+            ->orderByDesc('projects.id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (Project $row) => [
+                'id' => $row->id,
+                'project_short_code' => $row->project_short_code ?? '--',
+                'project_name' => $row->project_name,
+                'client_name' => $row->client_name ?? '--',
+                'start_date' => $row->start_date ? Carbon::parse($row->start_date)->format('Y-m-d') : '--',
+                'deadline' => $row->deadline ? Carbon::parse($row->deadline)->format('Y-m-d') : '--',
+                'completion_percent' => (int) ($row->completion_percent ?? 0),
+                'status' => $row->status ?? 'not started',
+            ]);
+
+        return Inertia::render('Projects/Index', [
+            'projects' => $projects,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+            ],
+            'permissions' => [
+                'can_add' => in_array(user()->permission('add_projects'), ['all', 'added'], true),
+            ],
+        ]);
     }
 
     /**

@@ -21,5 +21,12 @@ return [
         'pricing' => (bool) env('VUE_PRICING', false),
         'purchase' => (bool) env('VUE_PURCHASE', false),
         'production' => (bool) env('VUE_PRODUCTION', false),
+        'warehouse' => (bool) env('VUE_WAREHOUSE', false),
+        'orders' => (bool) env('VUE_ORDERS', false),
+        'invoices' => (bool) env('VUE_INVOICES', false),
+        'deals' => (bool) env('VUE_DEALS', false),
+        'estimates' => (bool) env('VUE_ESTIMATES', false),
+        'projects' => (bool) env('VUE_PROJECTS', false),
+        'tasks' => (bool) env('VUE_TASKS', false),
     ],
 ];

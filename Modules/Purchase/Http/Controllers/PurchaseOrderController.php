@@ -781,17 +781,17 @@ class PurchaseOrderController extends AccountBaseController
         $this->activeTab = $tab ?: 'history';
 
         $orderVariable = PurchaseOrderHistory::where('purchase_order_id', $id)
-            ->selectRaw('purchase_vendor_id, purchase_order_id, "null" as purchase_bill_id, "null" as purchase_payment_id, "null" as purchase_credit_id, "null" as purchase_order, "null" as purchase_vendor_notes_id, "null" as bill_date, user_id, "null" as amount, label, details, purchase_order_histories.created_at, "Order" as type');
+            ->selectRaw("purchase_vendor_id, purchase_order_id, NULL as purchase_bill_id, NULL as purchase_payment_id, NULL as purchase_credit_id, NULL as purchase_order, NULL as purchase_vendor_notes_id, NULL as bill_date, user_id, NULL as amount, label, details, purchase_order_histories.created_at, 'Order' as type");
         $billVariable = DB::table('purchase_bill_histories')
             ->where('purchase_orders.id', $id)
             ->join('purchase_orders', 'purchase_orders.id', 'purchase_bill_histories.purchase_order_id')
-            ->selectRaw('purchase_vendor_id, "null" as purchase_order_id, purchase_bill_id, "null" as purchase_payment_id, "null" as purchase_credit_id, purchase_order, "null" as purchase_vendor_notes_id, bill_date, user_id, amount, label, details, purchase_bill_histories.created_at, "bill" as type')
+            ->selectRaw("purchase_vendor_id, NULL as purchase_order_id, purchase_bill_id, NULL as purchase_payment_id, NULL as purchase_credit_id, purchase_order, NULL as purchase_vendor_notes_id, bill_date, user_id, amount, label, details, purchase_bill_histories.created_at, 'bill' as type")
             ->where('purchase_bill_histories.company_id', company()->id);
 
         $paymentVariable = PurchasePaymentHistory::join('purchase_orders', 'purchase_orders.id', 'purchase_payment_histories.purchase_order_id')
             ->where('purchase_orders.id', $id)
             ->with('user')
-            ->selectRaw('purchase_vendor_id, "null" as purchase_order_id, "null" as purchase_bill_id, purchase_payment_id, "null" as purchase_credit_id, purchase_order, "null" as purchase_vendor_notes_id, "null" as bill_date, user_id, amount, label, details, purchase_payment_histories.created_at, "Payment" as type')
+            ->selectRaw("purchase_vendor_id, NULL as purchase_order_id, NULL as purchase_bill_id, purchase_payment_id, NULL as purchase_credit_id, purchase_order, NULL as purchase_vendor_notes_id, NULL as bill_date, user_id, amount, label, details, purchase_payment_histories.created_at, 'Payment' as type")
             ->where('purchase_payment_histories.company_id', company()->id)
             ->union($orderVariable)
             ->union($billVariable)

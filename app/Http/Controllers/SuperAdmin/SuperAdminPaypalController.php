@@ -17,6 +17,7 @@ use App\Notifications\SuperAdmin\CompanyUpdatedPlan;
 use App\Traits\SuperAdmin\StripeSettings;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -27,10 +28,9 @@ use PayPal\Api\AgreementStateDescriptor;
 use PayPal\Api\Amount;
 use PayPal\Api\Currency;
 use PayPal\Api\Item;
-use PayPal\Api\ItemList;
-
 /** All Paypal Details class **/
 
+use PayPal\Api\ItemList;
 use PayPal\Api\MerchantPreferences;
 use PayPal\Api\Patch;
 use PayPal\Api\PatchRequest;
@@ -90,7 +90,7 @@ class SuperAdminPaypalController extends AccountBaseController
     /**
      * Show the application paywith paypalpage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function payWithPaypal()
     {
@@ -100,7 +100,7 @@ class SuperAdminPaypalController extends AccountBaseController
     /**
      * Store a details of payment with paypal.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function paymentWithpaypal(Request $request, $invoiceId, $type)
     {
@@ -127,12 +127,12 @@ class SuperAdminPaypalController extends AccountBaseController
         $this->companyName = company()->company_name;
 
         $plan = new Plan;
-        $plan->setName('#' . $package->name)
-            ->setDescription('Payment for package ' . $package->name)
+        $plan->setName('#'.$package->name)
+            ->setDescription('Payment for package '.$package->name)
             ->setType('INFINITE');
 
         $paymentDefinition = new PaymentDefinition;
-        $paymentDefinition->setName('Payment for package ' . $package->name)
+        $paymentDefinition->setName('Payment for package '.$package->name)
             ->setType('REGULAR')
             ->setFrequency(strtoupper($frequency))
             ->setFrequencyInterval(1)
@@ -140,8 +140,8 @@ class SuperAdminPaypalController extends AccountBaseController
             ->setAmount(new Currency(['value' => $totalAmount, 'currency' => $package->currency->currency_code]));
 
         $merchantPreferences = new MerchantPreferences;
-        $merchantPreferences->setReturnUrl(route('billing.paypal-recurring') . '?success=true&invoice_id=' . $invoiceId)
-            ->setCancelUrl(route('billing.paypal-recurring') . '?success=false&invoice_id=' . $invoiceId)
+        $merchantPreferences->setReturnUrl(route('billing.paypal-recurring').'?success=true&invoice_id='.$invoiceId)
+            ->setCancelUrl(route('billing.paypal-recurring').'?success=false&invoice_id='.$invoiceId)
             ->setAutoBillAmount('yes')
             ->setInitialFailAmountAction('CONTINUE')
             ->setMaxFailAttempts('0');
@@ -159,7 +159,7 @@ class SuperAdminPaypalController extends AccountBaseController
                 return Redirect::route('billing.upgrade_plan');
             } else {
 
-                \Session::put('error', 'An error occurred. We apologize for the inconvenience.: ' . $ex->getMessage());
+                \Session::put('error', 'An error occurred. We apologize for the inconvenience.: '.$ex->getMessage());
 
                 return Redirect::route('billing.upgrade_plan');
             }
@@ -185,7 +185,7 @@ class SuperAdminPaypalController extends AccountBaseController
 
                 return Redirect::route('billing.upgrade_plan');
             } else {
-                \Session::put('error', 'An error occurred. We apologize for the inconvenience.: ' . $ex->getMessage());
+                \Session::put('error', 'An error occurred. We apologize for the inconvenience.: '.$ex->getMessage());
 
                 return Redirect::route('billing.upgrade_plan');
             }
@@ -202,7 +202,7 @@ class SuperAdminPaypalController extends AccountBaseController
 
         $agreement = new Agreement;
         $agreement->setName($package->name)
-            ->setDescription('Payment for package # ' . $package->name)
+            ->setDescription('Payment for package # '.$package->name)
             ->setStartDate($startingDate);
 
         $plan1 = new Plan;
@@ -226,7 +226,7 @@ class SuperAdminPaypalController extends AccountBaseController
                 return Redirect::route('billing.upgrade_plan');
             } else {
 
-                \Session::put('error', 'An error occurred. We apologize for the inconvenience.: ' . $ex->getMessage());
+                \Session::put('error', 'An error occurred. We apologize for the inconvenience.: '.$ex->getMessage());
 
                 return Redirect::route('billing.upgrade_plan');
             }
@@ -386,7 +386,7 @@ class SuperAdminPaypalController extends AccountBaseController
 
                     return Redirect::route('billing.upgrade_plan');
                 } else {
-                    \Session::put('error', 'An error occurred. We apologize for the inconvenience.: ' . $errData->getMessage());
+                    \Session::put('error', 'An error occurred. We apologize for the inconvenience.: '.$errData->getMessage());
 
                     return Redirect::route('billing.upgrade_plan');
                 }
@@ -429,13 +429,13 @@ class SuperAdminPaypalController extends AccountBaseController
         $company = company();
         $stripe = DB::table('stripe_invoices')
             ->join('packages', 'packages.id', 'stripe_invoices.package_id')
-            ->selectRaw('stripe_invoices.id , "Stripe" as method, stripe_invoices.pay_date as paid_on ,stripe_invoices.next_pay_date')
+            ->selectRaw("stripe_invoices.id, 'Stripe' as method, stripe_invoices.pay_date as paid_on, stripe_invoices.next_pay_date")
             ->whereNotNull('stripe_invoices.pay_date')
             ->where('stripe_invoices.company_id', company()->id);
 
         $allInvoices = DB::table('paypal_invoices')
             ->join('packages', 'packages.id', 'paypal_invoices.package_id')
-            ->selectRaw('paypal_invoices.id, "Paypal" as method, paypal_invoices.paid_on,paypal_invoices.next_pay_date')
+            ->selectRaw("paypal_invoices.id, 'Paypal' as method, paypal_invoices.paid_on, paypal_invoices.next_pay_date")
             ->where('paypal_invoices.status', 'paid')
             ->whereNull('paypal_invoices.end_on')
             ->where('paypal_invoices.company_id', company()->id)
@@ -475,7 +475,7 @@ class SuperAdminPaypalController extends AccountBaseController
                     $company->licence_expire_on = $paypalInvoice->end_on;
                     $company->save();
                 } catch (\Exception $ex) {
-                    \Session::put('error', 'An error occurred. We apologize for the inconvenience.: ' . $ex->getMessage());
+                    \Session::put('error', 'An error occurred. We apologize for the inconvenience.: '.$ex->getMessage());
                 }
             }
         } elseif (! is_null($firstInvoice) && $firstInvoice->method == 'Stripe') {
@@ -493,7 +493,7 @@ class SuperAdminPaypalController extends AccountBaseController
                     $company->licence_expire_on = $subscription->ends_at;
                     $company->save();
                 } catch (\Exception $ex) {
-                    \Session::put('error', 'An error occurred. We apologize for the inconvenience.: ' . $ex->getMessage());
+                    \Session::put('error', 'An error occurred. We apologize for the inconvenience.: '.$ex->getMessage());
                 }
             }
         }
@@ -507,7 +507,7 @@ class SuperAdminPaypalController extends AccountBaseController
         $this->setKeys(company()->hash);
         $companyName = company()->company_name;
         $paymentType = 'lifetime';
-        $paymentTitle = 'Payment for package #' . $companyName;
+        $paymentTitle = 'Payment for package #'.$companyName;
         $currencyCode = company()->currency->currency_code;
 
         $payer = new Payer;
@@ -531,7 +531,7 @@ class SuperAdminPaypalController extends AccountBaseController
         $transaction = new Transaction;
         $transaction->setAmount($amount)
             ->setItemList($item_list)
-            ->setDescription($companyName . ' ' . $paymentTitle);
+            ->setDescription($companyName.' '.$paymentTitle);
 
         $redirect_urls = new RedirectUrls;
         $redirect_urls->setReturnUrl(route('get_paypal_status'))
@@ -554,7 +554,7 @@ class SuperAdminPaypalController extends AccountBaseController
 
         try {
             $payment->create($this->api_context);
-        } catch (\PayPal\Exception\PayPalConnectionException $ex) {
+        } catch (PayPalConnectionException $ex) {
 
             if ($type == 'order' && isset($order)) {
                 $this->paymentFailed($ex, $totalAmount, null, $order);

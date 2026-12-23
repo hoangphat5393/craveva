@@ -461,19 +461,19 @@ class BillingController extends AccountBaseController
 
         $stripe = DB::table('stripe_invoices')
             ->join('packages', 'packages.id', 'stripe_invoices.package_id')
-            ->selectRaw('stripe_invoices.id , "Stripe" as method, stripe_invoices.pay_date as paid_on ,stripe_invoices.next_pay_date')
+            ->selectRaw("stripe_invoices.id, 'Stripe' as method, stripe_invoices.pay_date as paid_on, stripe_invoices.next_pay_date")
             ->whereNotNull('stripe_invoices.pay_date')
             ->where('stripe_invoices.company_id', company()->id);
 
         $razorpay = DB::table('razorpay_invoices')
             ->join('packages', 'packages.id', 'razorpay_invoices.package_id')
-            ->selectRaw('razorpay_invoices.id ,"Razorpay" as method, razorpay_invoices.pay_date as paid_on ,razorpay_invoices.next_pay_date')
+            ->selectRaw("razorpay_invoices.id, 'Razorpay' as method, razorpay_invoices.pay_date as paid_on, razorpay_invoices.next_pay_date")
             ->whereNotNull('razorpay_invoices.pay_date')
             ->where('razorpay_invoices.company_id', company()->id);
 
         $allInvoices = DB::table('paypal_invoices')
             ->join('packages', 'packages.id', 'paypal_invoices.package_id')
-            ->selectRaw('paypal_invoices.id, "Paypal" as method, paypal_invoices.paid_on,paypal_invoices.next_pay_date')
+            ->selectRaw("paypal_invoices.id, 'Paypal' as method, paypal_invoices.paid_on, paypal_invoices.next_pay_date")
             ->where('paypal_invoices.status', 'paid')
             ->whereNull('paypal_invoices.end_on')
             ->where('paypal_invoices.company_id', company()->id)

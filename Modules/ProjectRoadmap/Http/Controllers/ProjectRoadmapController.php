@@ -111,8 +111,8 @@ class ProjectRoadmapController extends AccountBaseController
             ->select(
                 'task_users.user_id',
                 DB::raw('COUNT(DISTINCT task_users.id) AS assigned_tasks'),
-                DB::raw('COUNT(DISTINCT CASE WHEN tasks.status = "completed" THEN task_users.id END) AS completed_tasks'),
-                DB::raw('COUNT(DISTINCT CASE WHEN tasks.status = "incomplete" AND (tasks.due_date IS NULL OR tasks.due_date < NOW()) THEN task_users.id END) AS late_tasks')
+                DB::raw("COUNT(DISTINCT CASE WHEN tasks.status = 'completed' THEN task_users.id END) AS completed_tasks"),
+                DB::raw("COUNT(DISTINCT CASE WHEN tasks.status = 'incomplete' AND (tasks.due_date IS NULL OR tasks.due_date < NOW()) THEN task_users.id END) AS late_tasks")
             )
             ->whereIn('task_users.user_id', $memberIds)
             ->where('tasks.project_id', $this->project->id)

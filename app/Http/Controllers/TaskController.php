@@ -32,11 +32,18 @@ use App\Models\TaskLabelList;
 use App\Models\TaskSetting;
 use App\Models\TaskUser;
 use App\Models\User;
+use App\Support\SqlCompat;
 use App\Traits\ProjectProgress;
 use Carbon\Carbon;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class TaskController extends AccountBaseController
 {
@@ -60,6 +67,10 @@ class TaskController extends AccountBaseController
         $viewPermission = user()->permission('view_tasks');
 
         abort_403(! in_array($viewPermission, ['all', 'added', 'owned', 'both']));
+
+        if (config('ui.vue_modules.tasks') && ! request()->ajax()) {
+            return $this->renderVueIndex($viewPermission);
+        }
 
         if (! request()->ajax()) {
             $this->assignedTo = request()->assignedTo;
@@ -97,6 +108,65 @@ class TaskController extends AccountBaseController
         }
 
         return $dataTable->render('tasks.index', $this->data);
+    }
+
+    /**
+     * Render Inertia Vue 3 Tasks index when feature flag is enabled.
+     */
+    private function renderVueIndex(string $viewPermission): InertiaResponse
+    {
+        $search = trim((string) request('search', ''));
+        $priority = trim((string) request('priority', ''));
+        $like = SqlCompat::likeOperator();
+        $userId = user()->id;
+
+        $tasks = Task::query()
+            ->leftJoin('projects', 'projects.id', '=', 'tasks.project_id')
+            ->leftJoin('taskboard_columns', 'taskboard_columns.id', '=', 'tasks.board_column_id')
+            ->select(
+                'tasks.id',
+                'tasks.task_short_code',
+                'tasks.heading',
+                'tasks.start_date',
+                'tasks.due_date',
+                'tasks.priority',
+                'tasks.status',
+                'tasks.added_by',
+                'projects.project_name',
+                'taskboard_columns.column_name as board_column'
+            )
+            ->when($viewPermission === 'added', fn ($q) => $q->where('tasks.added_by', $userId))
+            ->when($priority !== '', fn ($q) => $q->where('tasks.priority', $priority))
+            ->when($search !== '', function ($q) use ($search, $like) {
+                $q->where(function ($sub) use ($search, $like) {
+                    $sub->where('tasks.heading', $like, "%{$search}%")
+                        ->orWhere('tasks.task_short_code', $like, "%{$search}%")
+                        ->orWhere('projects.project_name', $like, "%{$search}%");
+                });
+            })
+            ->orderByDesc('tasks.id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (Task $row) => [
+                'id' => $row->id,
+                'task_short_code' => $row->task_short_code ?? ('#'.$row->id),
+                'heading' => $row->heading,
+                'project_name' => $row->project_name ?? '--',
+                'due_date' => $row->due_date ? Carbon::parse($row->due_date)->format('Y-m-d') : '--',
+                'priority' => $row->priority ?? 'medium',
+                'board_column' => $row->board_column ?? $row->status ?? '--',
+            ]);
+
+        return Inertia::render('Tasks/Index', [
+            'tasks' => $tasks,
+            'filters' => [
+                'search' => $search,
+                'priority' => $priority,
+            ],
+            'permissions' => [
+                'can_add' => in_array(user()->permission('add_tasks'), ['all', 'added'], true),
+            ],
+        ]);
     }
 
     /**
@@ -291,7 +361,7 @@ class TaskController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
@@ -607,7 +677,7 @@ class TaskController extends AccountBaseController
     /**
      * XXXXXXXXXXX
      *
-     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Http\Response
+     * @return Application|Factory|View|Response
      */
     public function edit($id)
     {
@@ -1278,7 +1348,7 @@ class TaskController extends AccountBaseController
         if (request()->start_date && request()->due_date && request()->user_id) {
             $data = $this->leaves(request()->user_id, $startDate, $dueDate);
 
-            return reply::dataOnly(['data' => $data]);
+            return Reply::dataOnly(['data' => $data]);
         }
     }
 

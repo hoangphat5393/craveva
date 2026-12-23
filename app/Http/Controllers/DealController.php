@@ -38,10 +38,14 @@ use App\Models\Proposal;
 use App\Models\PurposeConsent;
 use App\Models\PurposeConsentLead;
 use App\Models\User;
+use App\Support\SqlCompat;
 use App\Traits\ImportExcel;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 use ReflectionClass;
 
 class DealController extends AccountBaseController
@@ -71,12 +75,78 @@ class DealController extends AccountBaseController
         $this->destroySession();
         abort_403(! in_array($this->viewLeadPermission, ['all', 'added', 'both', 'owned']));
 
+        if (config('ui.vue_modules.deals') && ! request()->ajax()) {
+            return $this->renderVueIndex();
+        }
+
         if (! request()->ajax()) {
             $this->loadDataForView();
             $this->products = Product::all();
         }
 
         return $dataTable->render('leads.index', $this->data);
+    }
+
+    /**
+     * Render Inertia Vue 3 Deals index when feature flag is enabled.
+     */
+    private function renderVueIndex(): InertiaResponse
+    {
+        $search = trim((string) request('search', ''));
+        $stageId = trim((string) request('stage_id', ''));
+        $like = SqlCompat::likeOperator();
+
+        $deals = Deal::query()
+            ->leftJoin('leads', 'leads.id', '=', 'deals.lead_id')
+            ->leftJoin('pipeline_stages', 'pipeline_stages.id', '=', 'deals.pipeline_stage_id')
+            ->select(
+                'deals.id',
+                'deals.name',
+                'deals.value',
+                'deals.close_date',
+                'deals.currency_id',
+                'deals.pipeline_stage_id',
+                'leads.client_name as contact_name',
+                'pipeline_stages.name as stage_name'
+            )
+            ->when($this->viewLeadPermission === 'added', fn ($q) => $q->where('deals.added_by', user()->id))
+            ->when($stageId !== '', fn ($q) => $q->where('deals.pipeline_stage_id', (int) $stageId))
+            ->when($search !== '', function ($q) use ($search, $like) {
+                $q->where(function ($sub) use ($search, $like) {
+                    $sub->where('deals.name', $like, "%{$search}%")
+                        ->orWhere('leads.client_name', $like, "%{$search}%");
+                });
+            })
+            ->orderByDesc('deals.id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (Deal $row) => [
+                'id' => $row->id,
+                'name' => $row->name ?? '--',
+                'contact_name' => $row->contact_name ?? '--',
+                'value_formatted' => currency_format((float) ($row->value ?? 0), $row->currency_id ?? ''),
+                'close_date' => $row->close_date ? Carbon::parse($row->close_date)->format('Y-m-d') : '--',
+                'stage_name' => $row->stage_name ?? '--',
+            ]);
+
+        $stages = PipelineStage::query()
+            ->select('id', 'name')
+            ->orderBy('priority')
+            ->get()
+            ->map(fn (PipelineStage $s) => ['id' => $s->id, 'name' => $s->name])
+            ->values();
+
+        return Inertia::render('Deals/Index', [
+            'deals' => $deals,
+            'stages' => $stages,
+            'filters' => [
+                'search' => $search,
+                'stage_id' => $stageId,
+            ],
+            'permissions' => [
+                'can_add' => in_array(user()->permission('add_deals'), ['all', 'added'], true),
+            ],
+        ]);
     }
 
     protected function loadDataForView()
@@ -105,12 +175,12 @@ class DealController extends AccountBaseController
         $this->pendingLeadFollowUps = DealFollowUp::whereDate('next_follow_up_date', '<=', now()->format('Y-m-d'))
             ->join('deals', 'deals.id', 'lead_follow_up.deal_id')
             ->where('deals.next_follow_up', 'yes')
-            ->groupBy('lead_follow_up.deal_id')
-            ->count();
+            ->distinct('lead_follow_up.deal_id')
+            ->count('lead_follow_up.deal_id');
         $this->dealAgents = LeadAgent::with('user')
             ->whereHas('user', function ($q) {
                 $q->where('status', 'active');
-            })->where('status', 'enabled')->groupBy('user_id')->get();
+            })->where('status', 'enabled')->get()->unique('user_id')->values();
     }
 
     protected function loadLeadAgents()
@@ -118,7 +188,7 @@ class DealController extends AccountBaseController
         $this->leadAgents = LeadAgent::with('user')
             ->whereHas('user', function ($q) {
                 $q->where('status', 'active');
-            })->groupBy('user_id')->get();
+            })->get()->unique('user_id')->values();
     }
 
     protected function loadDealWatcher()
@@ -250,7 +320,7 @@ class DealController extends AccountBaseController
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
@@ -382,7 +452,7 @@ class DealController extends AccountBaseController
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -506,7 +576,7 @@ class DealController extends AccountBaseController
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {
@@ -668,8 +738,8 @@ class DealController extends AccountBaseController
         }
 
         $next_follow_up_date = Carbon::createFromFormat(
-            $this->company->date_format . ' ' . $this->company->time_format,
-            $request->next_follow_up_date . ' ' . $request->start_time
+            $this->company->date_format.' '.$this->company->time_format,
+            $request->next_follow_up_date.' '.$request->start_time
         );
 
         $followUp = new DealFollowUp;
@@ -712,7 +782,7 @@ class DealController extends AccountBaseController
 
         $followUp->deal_id = $request->deal_id;
 
-        $followUp->next_follow_up_date = Carbon::createFromFormat($this->company->date_format . ' ' . $this->company->time_format, $request->next_follow_up_date . ' ' . $request->start_time)->format('Y-m-d H:i:s');
+        $followUp->next_follow_up_date = Carbon::createFromFormat($this->company->date_format.' '.$this->company->time_format, $request->next_follow_up_date.' '.$request->start_time)->format('Y-m-d H:i:s');
 
         $followUp->remark = $request->remark;
         $followUp->send_reminder = $request->send_reminder;
@@ -800,7 +870,7 @@ class DealController extends AccountBaseController
 
     public function importLead()
     {
-        $this->pageTitle = __('app.importExcel') . ' ' . __('app.menu.deal');
+        $this->pageTitle = __('app.importExcel').' '.__('app.menu.deal');
 
         $this->addPermission = user()->permission('add_deals');
         abort_403(! in_array($this->addPermission, ['all', 'added']));

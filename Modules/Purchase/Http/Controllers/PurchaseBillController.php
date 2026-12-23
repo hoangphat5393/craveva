@@ -120,7 +120,7 @@ class PurchaseBillController extends AccountBaseController
         $bill->note = $request->note;
         $bill->save();
 
-        return reply::success(__('messages.recordSaved'));
+        return Reply::success(__('messages.recordSaved'));
     }
 
     /**
@@ -247,7 +247,7 @@ class PurchaseBillController extends AccountBaseController
 
         $purchaseBill->save();
 
-        return reply::success(__('messages.updateSuccess'));
+        return Reply::success(__('messages.updateSuccess'));
     }
 
     public function vendorPurchaseOrders()
@@ -264,7 +264,7 @@ class PurchaseBillController extends AccountBaseController
         $this->purchaseItems = PurchaseItem::with('unit', 'taxes', 'purchaseOrder', 'purchaseItemImage')->where('purchase_order_id', request()->purchase_order_id)->get();
         $view = view('purchase::bills.ajax.add_item', $this->data)->render();
 
-        return reply::dataOnly(['view' => $view]);
+        return Reply::dataOnly(['view' => $view]);
     }
 
     public function sendBill($billId)
@@ -440,11 +440,11 @@ class PurchaseBillController extends AccountBaseController
         $this->activeTab = $tab ?: 'history';
 
         $billVariable = PurchaseBillHistory::where('purchase_bill_id', $id)
-            ->selectRaw('purchase_order_id, purchase_bill_id, "null" as purchase_payment_id, "null" as purchase_credit_id, purchase_order, "null" as purchase_vendor_notes_id, bill_date, user_id, amount, label, details, purchase_bill_histories.created_at, "bill" as type');
+            ->selectRaw("purchase_order_id, purchase_bill_id, NULL as purchase_payment_id, NULL as purchase_credit_id, purchase_order, NULL as purchase_vendor_notes_id, bill_date, user_id, amount, label, details, purchase_bill_histories.created_at, 'bill' as type");
         $paymentVariable = PurchasePaymentHistory::join('purchase_bills', 'purchase_bills.id', 'purchase_payment_histories.purchase_bill_id')
             ->where('purchase_bills.id', $id)
             ->with('user')
-            ->selectRaw('"null" as purchase_order_id, purchase_bill_id, purchase_payment_id, "null" as purchase_credit_id, purchase_order, "null" as purchase_vendor_notes_id, "null" as bill_date, user_id, amount, label, details, purchase_payment_histories.created_at, "Payment" as type')
+            ->selectRaw("NULL as purchase_order_id, purchase_bill_id, purchase_payment_id, NULL as purchase_credit_id, purchase_order, NULL as purchase_vendor_notes_id, NULL as bill_date, user_id, amount, label, details, purchase_payment_histories.created_at, 'Payment' as type")
             ->where('purchase_payment_histories.company_id', $this->company ? $this->company->id : null)
             ->union($billVariable)
             ->orderByDesc('created_at')->get();

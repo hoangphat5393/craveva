@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Scopes\ActiveScope;
 use App\Traits\HasCompany;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property int $paid
  * @property-read mixed $icon
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Leave[] $leaves
+ * @property-read Collection|Leave[] $leaves
  * @property-read int|null $leaves_count
  *
  * @method static \Illuminate\Database\Eloquent\Builder|LeaveType newModelQuery()
@@ -36,8 +37,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *
  * @property int|null $company_id
  * @property int $monthly_limit
- * @property-read \App\Models\Company|null $company
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Leave[] $leavesCount
+ * @property-read Company|null $company
+ * @property-read Collection|Leave[] $leavesCount
  * @property-read int|null $leaves_count_count
  *
  * @method static \Illuminate\Database\Eloquent\Builder|LeaveType whereCompanyId($value)
@@ -85,7 +86,7 @@ class LeaveType extends BaseModel
     public function leavesCount(): HasOne
     {
         return $this->hasOne(Leave::class, 'leave_type_id')
-            ->selectRaw('leave_type_id, count(*) as count, SUM(if(duration="half day", 1, 0)) AS halfday')
+            ->selectRaw("leave_type_id, count(*) as count, SUM(CASE WHEN duration = 'half day' THEN 1 ELSE 0 END) AS halfday")
             ->groupBy('leave_type_id');
     }
 

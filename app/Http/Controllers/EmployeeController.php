@@ -723,7 +723,7 @@ class EmployeeController extends AccountBaseController
                 $this->lateAttendance = Attendance::whereBetween(DB::raw('DATE(clock_in_time)'), [$this->fromDate, $this->toDate])
                     ->where('late', 'yes')->where('user_id', $id)->count();
 
-                $this->leavesTaken = Leave::selectRaw('count(*) as count, SUM(if(duration="half day", 1, 0)) AS halfday')
+                $this->leavesTaken = Leave::selectRaw("count(*) as count, SUM(CASE WHEN duration = 'half day' THEN 1 ELSE 0 END) AS halfday")
                     ->where('user_id', $id)
                     ->where('status', 'approved')
                     ->whereBetween(DB::raw('DATE(leave_date)'), [$this->fromDate, $this->toDate])

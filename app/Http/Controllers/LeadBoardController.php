@@ -74,13 +74,13 @@ class LeadBoardController extends AccountBaseController
         $this->endDate = now()->addDays(15)->format($this->company->date_format);
         $this->leadAgents = LeadAgent::with('user')->whereHas('user', function ($q) {
             $q->where('status', 'active');
-        })->groupBy('user_id');
+        });
 
         if ($this->viewLeadAgentPermission != 'all') {
             $this->leadAgents = $this->leadAgents->where('user_id', user()->id);
         }
 
-        $this->leadAgents = $this->leadAgents->get();
+        $this->leadAgents = $this->leadAgents->get()->unique('user_id')->values();
         $this->myAgentId = LeadAgent::where('user_id', user()->id)->pluck('id')->toArray();
 
         $this->viewStageFilter = false;

@@ -30,6 +30,8 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+        $activeCompany = function_exists('company') ? company() : null;
+        $modules = ($user && function_exists('user_modules')) ? array_values((array) user_modules()) : [];
 
         return [
             ...parent::share($request),
@@ -41,6 +43,11 @@ class HandleInertiaRequests extends Middleware
                     'company_id' => $user->company_id ?? null,
                 ] : null,
             ],
+            'company' => $activeCompany ? [
+                'name' => $activeCompany->company_name ?? 'Craveva ERP',
+                'logo_url' => $activeCompany->logo_url ?? null,
+            ] : null,
+            'userModules' => $modules,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

@@ -7,6 +7,7 @@ use App\Http\Controllers\AccountBaseController;
 use App\Http\Requests\Admin\Employee\ImportProcessRequest;
 use App\Http\Requests\Admin\Employee\ImportRequest;
 use App\Models\StockMovement;
+use App\Support\SqlCompat;
 use App\Traits\ImportExcel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 use Modules\Warehouse\DataTables\WarehouseDataTable;
 use Modules\Warehouse\Entities\Warehouse;
 use Modules\Warehouse\Http\Controllers\Concerns\HandlesWarehouseErrors;
@@ -59,7 +62,58 @@ class WarehouseController extends AccountBaseController
         $this->outboundMode = $flowConfig->salesOutboundMode($companyId);
         $this->hasOutboundModeConflict = ! in_array($this->outboundMode, ['shipment', 'invoice'], true);
 
+        if (config('ui.vue_modules.warehouse') && ! request()->ajax()) {
+            return $this->renderVueIndex($viewPermission);
+        }
+
         return $dataTable->render('warehouse::index', $this->data);
+    }
+
+    /**
+     * Render Inertia Vue 3 Warehouses index when feature flag is enabled.
+     */
+    private function renderVueIndex(string $viewPermission): InertiaResponse
+    {
+        $search = trim((string) request('search', ''));
+        $status = trim((string) request('status', ''));
+        $like = SqlCompat::likeOperator();
+
+        $warehouses = Warehouse::query()
+            ->withCount('stocks')
+            ->when($status !== '', fn ($q) => $q->where('status', $status))
+            ->when($search !== '', function ($q) use ($search, $like) {
+                $q->where(function ($sub) use ($search, $like) {
+                    $sub->where('name', $like, "%{$search}%")
+                        ->orWhere('code', $like, "%{$search}%")
+                        ->orWhere('address', $like, "%{$search}%");
+                });
+            })
+            ->when($this->hasSortOrderColumn(), fn ($q) => $q->orderBy('sort_order'))
+            ->orderBy('id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (Warehouse $row) => [
+                'id' => $row->id,
+                'name' => $row->name,
+                'code' => $row->code ?? '--',
+                'warehouse_type' => $row->warehouse_type ?? 'standard',
+                'address' => $row->address ?? '--',
+                'is_default' => (bool) $row->is_default,
+                'status' => $row->status ?? 'active',
+                'stocks_count' => (int) ($row->stocks_count ?? 0),
+            ]);
+
+        return Inertia::render('Warehouse/Index', [
+            'warehouses' => $warehouses,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+            ],
+            'permissions' => [
+                'can_add' => in_array(user()->permission('add_warehouses'), ['all', 'added'], true),
+                'can_edit' => in_array(user()->permission('edit_warehouses'), ['all', 'added'], true),
+            ],
+        ]);
     }
 
     /**
@@ -195,7 +249,7 @@ class WarehouseController extends AccountBaseController
         $batch = $this->importJobProcessChunked($request, WarehouseImport::class, ImportWarehouseChunkJob::class, $chunkSize);
         $batchId = data_get($batch, 'id');
         if ($batchId) {
-            Cache::put('import_metrics_' . $batchId, [
+            Cache::put('import_metrics_'.$batchId, [
                 'created' => 0,
                 'updated' => 0,
                 'skipped' => 0,
@@ -336,7 +390,7 @@ class WarehouseController extends AccountBaseController
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'nullable|string|max:50|unique:warehouses,code,' . $id,
+            'code' => 'nullable|string|max:50|unique:warehouses,code,'.$id,
             'warehouse_type' => 'nullable|in:normal,locked,scrap,transit',
             'address' => 'nullable|string|max:255',
             'status' => 'required|in:active,inactive',
@@ -463,7 +517,7 @@ class WarehouseController extends AccountBaseController
         foreach ($warehouses as $warehouse) {
             $blockMessage = $this->deleteBlockedMessage($warehouse);
             if ($blockMessage !== null) {
-                return response()->json(Reply::error($warehouse->name . ': ' . $blockMessage), 422);
+                return response()->json(Reply::error($warehouse->name.': '.$blockMessage), 422);
             }
         }
 

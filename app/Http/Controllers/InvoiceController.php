@@ -44,11 +44,14 @@ use App\Models\User;
 use App\Scopes\ActiveScope;
 use App\Support\DocumentLineUnitPricing;
 use App\Support\OrderProductUnitPrice;
+use App\Support\SqlCompat;
 use App\Traits\EmployeeActivityTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 use Stripe\Customer;
 use Stripe\PaymentIntent;
 use Stripe\Stripe;
@@ -85,7 +88,78 @@ class InvoiceController extends AccountBaseController
             }
         }
 
+        if (config('ui.vue_modules.invoices') && ! request()->ajax()) {
+            return $this->renderVueIndex($viewPermission);
+        }
+
         return $dataTable->render('invoices.index', $this->data);
+    }
+
+    /**
+     * Render Inertia Vue 3 Invoices index when feature flag is enabled.
+     */
+    private function renderVueIndex(string $viewPermission): InertiaResponse
+    {
+        $search = trim((string) request('search', ''));
+        $status = trim((string) request('status', ''));
+        $like = SqlCompat::likeOperator();
+        $userId = UserService::getUserId();
+
+        $invoices = Invoice::query()
+            ->leftJoin('users', 'users.id', '=', 'invoices.client_id')
+            ->select(
+                'invoices.id',
+                'invoices.invoice_number',
+                'invoices.custom_invoice_number',
+                'invoices.issue_date',
+                'invoices.due_date',
+                'invoices.total',
+                'invoices.due_amount',
+                'invoices.status',
+                'invoices.currency_id',
+                'invoices.client_id',
+                'invoices.added_by',
+                'users.name as client_name'
+            )
+            ->when($viewPermission === 'added', fn ($q) => $q->where('invoices.added_by', $userId))
+            ->when($viewPermission === 'owned', fn ($q) => $q->where('invoices.client_id', $userId))
+            ->when($viewPermission === 'both', function ($q) use ($userId) {
+                $q->where(function ($sub) use ($userId) {
+                    $sub->where('invoices.added_by', $userId)
+                        ->orWhere('invoices.client_id', $userId);
+                });
+            })
+            ->when($status !== '', fn ($q) => $q->where('invoices.status', $status))
+            ->when($search !== '', function ($q) use ($search, $like) {
+                $q->where(function ($sub) use ($search, $like) {
+                    $sub->where('invoices.custom_invoice_number', $like, "%{$search}%")
+                        ->orWhere('invoices.invoice_number', $like, "%{$search}%")
+                        ->orWhere('users.name', $like, "%{$search}%");
+                });
+            })
+            ->orderByDesc('invoices.id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (Invoice $row) => [
+                'id' => $row->id,
+                'invoice_number' => $row->custom_invoice_number ?: $row->invoice_number,
+                'client_name' => $row->client_name ?? '--',
+                'issue_date' => $row->issue_date ? Carbon::parse($row->issue_date)->format('Y-m-d') : '--',
+                'due_date' => $row->due_date ? Carbon::parse($row->due_date)->format('Y-m-d') : '--',
+                'total_formatted' => currency_format($row->total, $row->currency_id ?? ''),
+                'status' => $row->status ?? 'unpaid',
+            ]);
+
+        return Inertia::render('Invoices/Index', [
+            'invoices' => $invoices,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+            ],
+            'permissions' => [
+                'can_add' => in_array(user()->permission('add_invoices'), ['all', 'added'], true),
+            ],
+        ]);
     }
 
     public function create()

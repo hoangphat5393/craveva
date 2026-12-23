@@ -42,6 +42,7 @@ use App\Services\Estimates\EstimateVpMarginPolicy;
 use App\Support\DocumentLineUnitPricing;
 use App\Support\EstimateReviewAuthorization;
 use App\Support\OrderProductUnitPrice;
+use App\Support\SqlCompat;
 use App\Traits\ImportExcel;
 use Carbon\Carbon;
 use Exception;
@@ -52,6 +53,8 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class EstimateController extends AccountBaseController
 {
@@ -71,9 +74,76 @@ class EstimateController extends AccountBaseController
 
     public function index(EstimatesDataTable $dataTable)
     {
-        abort_403(! in_array(user()->permission('view_estimates'), ['all', 'added', 'owned', 'both']));
+        $viewPermission = user()->permission('view_estimates');
+        abort_403(! in_array($viewPermission, ['all', 'added', 'owned', 'both']));
+
+        if (config('ui.vue_modules.estimates') && ! request()->ajax()) {
+            return $this->renderVueIndex($viewPermission);
+        }
 
         return $dataTable->render('estimates.index', $this->data);
+    }
+
+    /**
+     * Render Inertia Vue 3 Estimates index when feature flag is enabled.
+     */
+    private function renderVueIndex(string $viewPermission): InertiaResponse
+    {
+        $search = trim((string) request('search', ''));
+        $status = trim((string) request('status', ''));
+        $like = SqlCompat::likeOperator();
+        $userId = UserService::getUserId();
+
+        $estimates = Estimate::query()
+            ->leftJoin('users', 'users.id', '=', 'estimates.client_id')
+            ->select(
+                'estimates.id',
+                'estimates.estimate_number',
+                'estimates.valid_till',
+                'estimates.total',
+                'estimates.status',
+                'estimates.currency_id',
+                'estimates.client_id',
+                'estimates.added_by',
+                'users.name as client_name'
+            )
+            ->when($viewPermission === 'added', fn ($q) => $q->where('estimates.added_by', $userId))
+            ->when($viewPermission === 'owned', fn ($q) => $q->where('estimates.client_id', $userId))
+            ->when($viewPermission === 'both', function ($q) use ($userId) {
+                $q->where(function ($sub) use ($userId) {
+                    $sub->where('estimates.added_by', $userId)
+                        ->orWhere('estimates.client_id', $userId);
+                });
+            })
+            ->when($status !== '', fn ($q) => $q->where('estimates.status', $status))
+            ->when($search !== '', function ($q) use ($search, $like) {
+                $q->where(function ($sub) use ($search, $like) {
+                    $sub->where('estimates.estimate_number', $like, "%{$search}%")
+                        ->orWhere('users.name', $like, "%{$search}%");
+                });
+            })
+            ->orderByDesc('estimates.id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (Estimate $row) => [
+                'id' => $row->id,
+                'estimate_number' => $row->estimate_number,
+                'client_name' => $row->client_name ?? '--',
+                'valid_till' => $row->valid_till ? Carbon::parse($row->valid_till)->format('Y-m-d') : '--',
+                'total_formatted' => currency_format((float) ($row->total ?? 0), $row->currency_id ?? ''),
+                'status' => $row->status ?? 'waiting',
+            ]);
+
+        return Inertia::render('Estimates/Index', [
+            'estimates' => $estimates,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+            ],
+            'permissions' => [
+                'can_add' => in_array(user()->permission('add_estimates'), ['all', 'added'], true),
+            ],
+        ]);
     }
 
     public function create()

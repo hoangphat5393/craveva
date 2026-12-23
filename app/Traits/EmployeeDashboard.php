@@ -364,8 +364,9 @@ trait EmployeeDashboard
             ->select('id', 'user_id')
             ->where('work_from_type', 'home')
             ->where(DB::raw('DATE(attendances.clock_in_time)'), now()->toDateString())
-            ->groupBy('user_id')
-            ->get();
+            ->get()
+            ->unique('user_id')
+            ->values();
 
         $this->leadAgent = LeadAgent::where('user_id', $this->user->id)->where('status', 'enabled')->first();
 

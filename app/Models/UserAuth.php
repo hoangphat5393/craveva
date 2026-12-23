@@ -158,14 +158,25 @@ class UserAuth extends BaseModel implements AuthenticatableContract, Authorizabl
         self::restrictUserLoginFromOtherSubdomain($userAuth);
 
         $globalSetting = GlobalSetting::first();
-        $userCompanies = DB::select('Select count(companies.id) as company_count from companies left join users on users.company_id = companies.id where users.email = "'.$userAuth->email.'"');
-        $userInactiveCompanies = DB::select('Select count(companies.id) as company_count from companies left join users on users.company_id = companies.id where users.email = "'.$userAuth->email.'" and companies.status = "inactive"');
+        $userCompaniesCount = DB::table('companies')
+            ->leftJoin('users', 'users.company_id', '=', 'companies.id')
+            ->where('users.email', $userAuth->email)
+            ->count('companies.id');
+        $userInactiveCompaniesCount = DB::table('companies')
+            ->leftJoin('users', 'users.company_id', '=', 'companies.id')
+            ->where('users.email', $userAuth->email)
+            ->where('companies.status', 'inactive')
+            ->count('companies.id');
 
         if ($globalSetting->company_need_approval) {
-            $userUnapprovedCompanies = DB::select('Select count(companies.id) as company_count from companies left join users on users.company_id = companies.id where users.email = "'.$userAuth->email.'" and companies.approved = 0');
+            $userUnapprovedCompaniesCount = DB::table('companies')
+                ->leftJoin('users', 'users.company_id', '=', 'companies.id')
+                ->where('users.email', $userAuth->email)
+                ->where('companies.approved', 0)
+                ->count('companies.id');
 
             // Check count of all user companies and match with total unapproved companies
-            if ($userCompanies[0]->company_count > 0 && $userCompanies[0]->company_count == $userUnapprovedCompanies[0]->company_count) {
+            if ($userCompaniesCount > 0 && $userCompaniesCount == $userUnapprovedCompaniesCount) {
                 throw ValidationException::withMessages([
                     'email' => __('auth.failedCompanyUnapproved'),
                 ]);
@@ -173,7 +184,7 @@ class UserAuth extends BaseModel implements AuthenticatableContract, Authorizabl
         }
 
         // Check count of all user companies and match with total inactive companies
-        if ($userCompanies[0]->company_count > 0 && $userCompanies[0]->company_count == $userInactiveCompanies[0]->company_count) {
+        if ($userCompaniesCount > 0 && $userCompaniesCount == $userInactiveCompaniesCount) {
             throw ValidationException::withMessages([
                 'email' => __('auth.companyAccountDisabled'),
             ]);

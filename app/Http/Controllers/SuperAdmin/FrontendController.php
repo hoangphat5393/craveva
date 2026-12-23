@@ -64,13 +64,16 @@ class FrontendController extends FrontBaseController
             ->get();
 
         $localeLanguageId = optional($this->localeLanguage)->id;
-        $counts = Feature::select(DB::raw('count(case when type = "image" then 1 end) as imageFeaturesCount'), DB::raw('count(case when type = "icon" then 1 end) as iconFeaturesCount'))
+        $counts = Feature::select(
+            DB::raw("count(case when type = 'image' then 1 end) as image_features_count"),
+            DB::raw("count(case when type = 'icon' then 1 end) as icon_features_count")
+        )
             ->where('language_setting_id', $localeLanguageId)
             ->groupBy('language_setting_id')
             ->first();
 
-        $imageFeaturesCount = $counts->imageFeaturesCount ?? 0;
-        $iconFeaturesCount = $counts->iconFeaturesCount ?? 0;
+        $imageFeaturesCount = $counts->image_features_count ?? 0;
+        $iconFeaturesCount = $counts->icon_features_count ?? 0;
 
         $frontClientsCount = FrontClients::select('id', 'language_setting_id')->where('language_setting_id', $localeLanguageId)->count();
         $testimonialsCount = Testimonials::select('id', 'language_setting_id')->where('language_setting_id', $localeLanguageId)->count();
@@ -132,7 +135,7 @@ class FrontendController extends FrontBaseController
 
         foreach ($types as $type) {
             $featureCount = Feature::select('id', 'language_setting_id', 'type')->where(['language_setting_id' => $this->localeLanguage ? $this->localeLanguage->id : null, 'type' => $type])->count();
-            $this->data['feature' . ucfirst(str_plural($type))] = Feature::where([
+            $this->data['feature'.ucfirst(str_plural($type))] = Feature::where([
                 'language_setting_id' => $featureCount > 0 ? ($this->localeLanguage ? $this->localeLanguage->id : null) : null,
                 'type' => $type,
             ])->get();
@@ -316,15 +319,15 @@ class FrontendController extends FrontBaseController
         $this->table = '<table><tbody style="color:#0000009c;">
         <tr>
             <td><p>Name : </p></td>
-            <td><p>' . $request->name . '</p></td>
+            <td><p>'.$request->name.'</p></td>
         </tr>
         <tr>
             <td><p>Email : </p></td>
-            <td><p>' . $request->email . '</p></td>
+            <td><p>'.$request->email.'</p></td>
         </tr>
         <tr>
-            <td style="font-family: Avenir, Helvetica, sans-serif;box-sizing: border-box;min-width: 98px;vertical-align: super;"><p style="font-family: Avenir, Helvetica, sans-serif; box-sizing: border-box; color: #74787E; font-size: 16px; line-height: 1.5em; margin-top: 0; text-align: left;">' . __('app.message') . ' : </p></td>
-            <td><p>' . $request->message . '</p></td>
+            <td style="font-family: Avenir, Helvetica, sans-serif;box-sizing: border-box;min-width: 98px;vertical-align: super;"><p style="font-family: Avenir, Helvetica, sans-serif; box-sizing: border-box; color: #74787E; font-size: 16px; line-height: 1.5em; margin-top: 0; text-align: left;">'.__('app.message').' : </p></td>
+            <td><p>'.$request->message.'</p></td>
         </tr>
 </tbody>
 

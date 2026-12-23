@@ -40,6 +40,7 @@ use App\Models\User;
 use App\Scopes\ActiveScope;
 use App\Support\DocumentLineUnitPricing;
 use App\Support\OrderProductUnitPrice;
+use App\Support\SqlCompat;
 use App\Traits\ImportExcel;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -48,6 +49,8 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 use Stripe\Customer;
 use Stripe\PaymentIntent;
 use Stripe\Stripe;
@@ -101,7 +104,74 @@ class OrderController extends AccountBaseController
             }
         }
 
+        if (config('ui.vue_modules.orders') && ! request()->ajax()) {
+            return $this->renderVueIndex($viewPermission, $id);
+        }
+
         return $dataTable->render('orders.index', $this->data);
+    }
+
+    /**
+     * Render Inertia Vue 3 Sales Orders index when feature flag is enabled.
+     */
+    private function renderVueIndex(string $viewPermission, int $userId): InertiaResponse
+    {
+        $search = trim((string) request('search', ''));
+        $status = trim((string) request('status', ''));
+        $like = SqlCompat::likeOperator();
+
+        $orders = Order::query()
+            ->leftJoin('users', 'users.id', '=', 'orders.client_id')
+            ->select(
+                'orders.id',
+                'orders.order_number',
+                'orders.custom_order_number',
+                'orders.order_date',
+                'orders.total',
+                'orders.status',
+                'orders.currency_id',
+                'orders.client_id',
+                'orders.added_by',
+                'users.name as client_name'
+            )
+            ->when($viewPermission === 'added', fn ($q) => $q->where('orders.added_by', $userId))
+            ->when($viewPermission === 'owned', fn ($q) => $q->where('orders.client_id', $userId))
+            ->when($viewPermission === 'both', function ($q) use ($userId) {
+                $q->where(function ($sub) use ($userId) {
+                    $sub->where('orders.added_by', $userId)
+                        ->orWhere('orders.client_id', $userId);
+                });
+            })
+            ->when($status !== '', fn ($q) => $q->where('orders.status', $status))
+            ->when($search !== '', function ($q) use ($search, $like) {
+                $q->where(function ($sub) use ($search, $like) {
+                    $sub->where('orders.custom_order_number', $like, "%{$search}%")
+                        ->orWhere('orders.order_number', $like, "%{$search}%")
+                        ->orWhere('users.name', $like, "%{$search}%");
+                });
+            })
+            ->orderByDesc('orders.id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (Order $row) => [
+                'id' => $row->id,
+                'order_number' => $row->custom_order_number ?: $row->order_number,
+                'client_name' => $row->client_name ?? '--',
+                'order_date' => $row->order_date ? Carbon::parse($row->order_date)->format('Y-m-d') : '--',
+                'total_formatted' => currency_format($row->total, $row->currency_id ?? ''),
+                'status' => $row->status ?? 'pending',
+            ]);
+
+        return Inertia::render('Orders/Index', [
+            'orders' => $orders,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+            ],
+            'permissions' => [
+                'can_add' => in_array(user()->permission('add_order'), ['all', 'added', 'both'], true),
+            ],
+        ]);
     }
 
     public function create()

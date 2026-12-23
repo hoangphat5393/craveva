@@ -57,6 +57,49 @@ class CustomFieldGroup extends BaseModel
         ['name' => 'Contract', 'model' => Contract::CUSTOM_FIELD_MODEL],
     ];
 
+    /**
+     * Map each CustomFieldGroup model FQCN to the user_modules() slug required to use it.
+     *
+     * @var array<string, string>
+     */
+    public const MODEL_TO_MODULE = [
+        ClientDetails::CUSTOM_FIELD_MODEL => 'clients',
+        EmployeeDetails::CUSTOM_FIELD_MODEL => 'employees',
+        Project::CUSTOM_FIELD_MODEL => 'projects',
+        Invoice::CUSTOM_FIELD_MODEL => 'invoices',
+        Estimate::CUSTOM_FIELD_MODEL => 'estimates',
+        Task::CUSTOM_FIELD_MODEL => 'tasks',
+        Expense::CUSTOM_FIELD_MODEL => 'expenses',
+        Lead::CUSTOM_FIELD_MODEL => 'leads',
+        Deal::CUSTOM_FIELD_MODEL => 'leads',
+        Product::CUSTOM_FIELD_MODEL => 'products',
+        Order::CUSTOM_FIELD_MODEL => 'orders',
+        'Modules\\Purchase\\Entities\\PurchaseOrder' => 'purchase',
+        DeliveryOrder::CUSTOM_FIELD_MODEL => 'purchase',
+        'Modules\\Purchase\\Entities\\PurchaseInventory' => 'purchase',
+        Event::CUSTOM_FIELD_MODEL => 'events',
+        Ticket::CUSTOM_FIELD_MODEL => 'tickets',
+        ProjectTimeLog::CUSTOM_FIELD_MODEL => 'timelogs',
+        Contract::CUSTOM_FIELD_MODEL => 'contracts',
+    ];
+
+    /**
+     * Determine whether a custom field group's model is allowed for the given enabled module slugs.
+     *
+     * @param  array<int, string>  $enabledModules
+     */
+    public static function isEnabledForModules(?string $modelFqcn, array $enabledModules): bool
+    {
+        if ($modelFqcn === null || $modelFqcn === '' || ! isset(self::MODEL_TO_MODULE[$modelFqcn])) {
+            return true;
+        }
+
+        $requiredModule = self::MODEL_TO_MODULE[$modelFqcn];
+        $normalized = array_map('strtolower', $enabledModules);
+
+        return in_array(strtolower($requiredModule), $normalized, true);
+    }
+
     public $timestamps = false;
 
     public function customField(): HasMany

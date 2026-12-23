@@ -9,6 +9,7 @@ use App\Models\CustomField;
 use App\Models\CustomFieldGroup;
 use App\Models\GlobalSetting;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Yajra\DataTables\Facades\DataTables;
 
 class CustomFieldController extends AccountBaseController
@@ -28,7 +29,7 @@ class CustomFieldController extends AccountBaseController
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -42,7 +43,7 @@ class CustomFieldController extends AccountBaseController
             $data = DataTables::of($permissions)
                 ->editColumn(
                     'module',
-                    fn($row) => CustomFieldGroup::settingsModuleLabel($row->module, $row->module_model)
+                    fn ($row) => CustomFieldGroup::settingsModuleLabel($row->module, $row->module_model)
                 )
                 ->editColumn(
                     'values',
@@ -53,7 +54,7 @@ class CustomFieldController extends AccountBaseController
                             $ul = '<ul class="value-list">';
 
                             foreach (json_decode($row->values) as $key => $value) {
-                                $ul .= '<li>' . $value . '</li>';
+                                $ul .= '<li>'.$value.'</li>';
                             }
 
                             $ul .= '</ul>';
@@ -70,12 +71,12 @@ class CustomFieldController extends AccountBaseController
                         $class = 'badge badge-danger disabled color-palette';
 
                         if ($row->required === 'yes') {
-                            $string = '<span class="' . $class . '">' . __('app.' . $row->required) . '</span>';
+                            $string = '<span class="'.$class.'">'.__('app.'.$row->required).'</span>';
                         }
 
                         if ($row->required === 'no') {
                             $class = 'badge badge-secondary disabled color-palette';
-                            $string = '<span class="' . $class . '">' . __('app.' . $row->required) . '</span>';
+                            $string = '<span class="'.$class.'">'.__('app.'.$row->required).'</span>';
                         }
 
                         return $string;
@@ -85,9 +86,9 @@ class CustomFieldController extends AccountBaseController
                     'action',
                     function ($row) {
 
-                        return '<div class="task_view"> <a data-user-id="' . $row->id . '" class="task_view_more d-flex align-items-center justify-content-center edit-custom-field" href="javascript:;" data-id="{{ $permission->id }}" > <i class="fa fa-edit icons mr-2"></i>' . __('app.edit') . '</a> </div>
-                    <div class="task_view"> <a data-user-id="' . $row->id . '" class="task_view_more d-flex align-items-center justify-content-center sa-params" href="javascript:;" data-id="{{ $permission->id }}"  >
-                            <i class="fa fa-trash icons mr-2"></i> ' . __('app.delete') . ' </a> </div>';
+                        return '<div class="task_view"> <a data-user-id="'.$row->id.'" class="task_view_more d-flex align-items-center justify-content-center edit-custom-field" href="javascript:;" data-id="'.$row->id.'" > <i class="fa fa-edit icons mr-2"></i>'.__('app.edit').'</a> </div>
+                    <div class="task_view"> <a data-user-id="'.$row->id.'" class="task_view_more d-flex align-items-center justify-content-center sa-params" href="javascript:;" data-id="'.$row->id.'"  >
+                            <i class="fa fa-trash icons mr-2"></i> '.__('app.delete').' </a> </div>';
                     }
                 )
                 ->rawColumns(['values', 'action', 'required'])
@@ -102,7 +103,7 @@ class CustomFieldController extends AccountBaseController
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
@@ -142,7 +143,7 @@ class CustomFieldController extends AccountBaseController
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -156,12 +157,12 @@ class CustomFieldController extends AccountBaseController
      * Update the specified resource in storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
         $field = CustomField::findOrFail($id);
-        $name = CustomField::generateUniqueSlug($request->label, $field->custom_field_group_id);
+        $name = CustomField::generateUniqueSlug($request->label, $field->custom_field_group_id, (int) $field->id);
         $field->label = $request->label;
         $field->name = $name;
         $field->values = json_encode($request->value);
@@ -176,7 +177,7 @@ class CustomFieldController extends AccountBaseController
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {
@@ -206,7 +207,7 @@ class CustomFieldController extends AccountBaseController
             // Single value should be stored as text (multi value JSON encoded)
             if (isset($field['values'])) {
                 if (is_array($field['values'])) {
-                    $insertData['values'] = \GuzzleHttp\json_encode($field['values']);
+                    $insertData['values'] = json_encode($field['values']);
                 } else {
                     $insertData['values'] = $field['values'];
                 }

@@ -30,6 +30,10 @@ trait CustomFieldsTrait
         $model = new ReflectionClass($this);
         $this->model = $model;
 
+        if (defined(static::class.'::CUSTOM_FIELD_MODEL')) {
+            return (string) static::CUSTOM_FIELD_MODEL;
+        }
+
         return $this->model->getName();
     }
 
@@ -99,7 +103,7 @@ trait CustomFieldsTrait
                 $query->where('custom_fields_data.model_id', '=', $modelId);
             })
             ->rightJoin('custom_field_groups', 'custom_fields.custom_field_group_id', '=', 'custom_field_groups.id')
-            ->select('custom_fields.id', DB::raw('CONCAT("field_", custom_fields.id) as field_id'), 'custom_fields.type', 'custom_fields_data.value')
+            ->select('custom_fields.id', DB::raw("CONCAT('field_', custom_fields.id) as field_id"), 'custom_fields.type', 'custom_fields_data.value')
             ->where('custom_field_groups.model', $this->getModelName());
 
         if (method_exists($this, 'company')) {

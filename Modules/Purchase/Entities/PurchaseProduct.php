@@ -5,6 +5,7 @@ namespace Modules\Purchase\Entities;
 use App\Models\BaseModel;
 use App\Models\InvoiceItems;
 use App\Models\Lead;
+use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductFiles;
 use App\Models\ProductSubCategory;
@@ -69,7 +70,7 @@ class PurchaseProduct extends BaseModel
 
     protected $with = [];
 
-    const CUSTOM_FIELD_MODEL = 'Modules\Purchase\Entities\PurchaseProduct';
+    const CUSTOM_FIELD_MODEL = Product::CUSTOM_FIELD_MODEL;
 
     public function getImageUrlAttribute()
     {
@@ -77,12 +78,12 @@ class PurchaseProduct extends BaseModel
             return $this->default_image;
         }
 
-        return ($this->default_image) ? asset_url_local_s3(PurchaseProduct::FILE_PATH . '/' . $this->default_image) : '';
+        return ($this->default_image) ? asset_url_local_s3(PurchaseProduct::FILE_PATH.'/'.$this->default_image) : '';
     }
 
     public function getDownloadFileUrlAttribute()
     {
-        return ($this->downloadable_file) ? asset_url_local_s3(PurchaseProduct::FILE_PATH . '/' . $this->downloadable_file) : null;
+        return ($this->downloadable_file) ? asset_url_local_s3(PurchaseProduct::FILE_PATH.'/'.$this->downloadable_file) : null;
     }
 
     public function tax(): BelongsTo
@@ -141,9 +142,9 @@ class PurchaseProduct extends BaseModel
             if (! is_null($productItem->taxes)) {
                 foreach (json_decode($productItem->taxes) as $index => $tax) {
                     $tax = $this->taxbyid($tax)->first();
-                    $taxes .= $tax->tax_name . ': ' . $tax->rate_percent . '%';
+                    $taxes .= $tax->tax_name.': '.$tax->rate_percent.'%';
 
-                    $taxes = ($index + 1 != $numItems) ? $taxes . ', ' : $taxes;
+                    $taxes = ($index + 1 != $numItems) ? $taxes.', ' : $taxes;
                 }
             }
         }

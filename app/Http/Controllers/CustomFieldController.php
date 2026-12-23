@@ -52,10 +52,14 @@ class CustomFieldController extends AccountBaseController
             ->groupBy('name', 'model')
             ->pluck('id');
 
+        $enabledModules = (array) (user_modules() ?? []);
+
         $this->customFieldGroups = CustomFieldGroup::query()
             ->whereIn('id', $canonicalGroupIds)
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->filter(static fn (CustomFieldGroup $group): bool => CustomFieldGroup::isEnabledForModules($group->model, $enabledModules))
+            ->values();
         $this->types = ['text', 'number', 'password', 'textarea', 'select', 'radio', 'date', 'checkbox', 'file'];
 
         return view('custom-fields.create-custom-field-modal', $this->data);
@@ -119,7 +123,7 @@ class CustomFieldController extends AccountBaseController
     {
         $field = CustomField::findOrFail($id);
 
-        $name = CustomField::generateUniqueSlug($request->label, $field->custom_field_group_id);
+        $name = CustomField::generateUniqueSlug($request->label, $field->custom_field_group_id, (int) $field->id);
         $field->label = $request->label;
         $field->name = $name;
         $field->values = json_encode($request->value);
@@ -185,7 +189,7 @@ class CustomFieldController extends AccountBaseController
             return Reply::error('The label already exists in this module.');
         }
 
-        $name = CustomField::generateUniqueSlug($request->label, $field->custom_field_group_id);
+        $name = CustomField::generateUniqueSlug($request->label, $field->custom_field_group_id, (int) $field->id);
         $field->label = $request->label;
         $field->name = $name;
         $field->save();
@@ -215,7 +219,7 @@ class CustomFieldController extends AccountBaseController
             // Single value should be stored as text (multi value JSON encoded)
             if (isset($field['values'])) {
                 if (is_array($field['values'])) {
-                    $insertData['values'] = \GuzzleHttp\json_encode($field['values']);
+                    $insertData['values'] = json_encode($field['values']);
                 } else {
                     $insertData['values'] = $field['values'];
                 }

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Contracts\PricingResolverContract;
 use App\DataTables\ProductsDataTable;
-use App\Helper\Files;
 use App\Helper\Reply;
 use App\Http\Requests\Admin\Employee\ImportProcessRequest;
 use App\Http\Requests\Admin\Employee\ImportRequest;
@@ -16,15 +15,16 @@ use App\Models\Order;
 use App\Models\OrderCart;
 use App\Models\Product;
 use App\Models\ProductCategory;
-use App\Models\ProductFiles;
 use App\Models\ProductSubCategory;
 use App\Models\Tax;
 use App\Models\UnitType;
+use App\Services\ProductCatalogService;
 use App\Traits\ImportExcel;
 use Froiden\RestAPI\Exceptions\RelatedResourceNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 class ProductController extends AccountBaseController
@@ -54,6 +54,10 @@ class ProductController extends AccountBaseController
 
         if (config('ui.vue_modules.product') && ! request()->ajax()) {
             return $this->renderVueIndex($viewPermission);
+        }
+
+        if (app(ProductCatalogService::class)->shouldRedirectStaffToPurchaseProducts(request())) {
+            return redirect()->route('purchase-products.index');
         }
 
         $productDetails = [];
@@ -124,6 +128,10 @@ class ProductController extends AccountBaseController
 
         $this->addPermission = user()->permission('add_product');
         abort_403(! in_array($this->addPermission, ['all', 'added']));
+
+        if (app(ProductCatalogService::class)->shouldRedirectStaffToPurchaseProducts(request()) && Route::has('purchase-products.create')) {
+            return redirect()->route('purchase-products.create');
+        }
         $this->taxes = Tax::all();
         $this->categories = ProductCategory::all();
 
@@ -153,39 +161,17 @@ class ProductController extends AccountBaseController
         $this->addPermission = user()->permission('add_product');
         abort_403(! in_array($this->addPermission, ['all', 'added']));
 
+        $catalog = app(ProductCatalogService::class);
         $product = new Product;
-        $product->name = $request->name;
+        $catalog->fillSharedAttributes($product, $request);
         $product->price = $request->price;
-        $product->wholesale_price = $request->wholesale_price;
-        $product->price_per_box = $request->price_per_box;
-        $product->employee_price = $request->employee_price;
-        $product->shelf_life_days = $request->filled('shelf_life_days') ? (int) $request->shelf_life_days : null;
-        $product->expiry_date = Product::parseExpiryDateInput($request->input('expiry_date'));
-        $product->taxes = $request->tax ? json_encode($request->tax) : null;
-        $product->description = trim_editor($request->description);
-        $product->specification = $request->specification;
-        $product->product_source = $request->product_source;
-        $product->brand = $request->brand;
-        $product->product_grade = $request->product_grade;
-        $product->hsn_sac_code = $request->hsn_sac_code;
-        $product->sku = $request->sku;
         $product->unit_id = $request->unit_type;
-        $product->allow_purchase = $request->purchase_allow == 'no';
-        $product->downloadable = $request->downloadable == 'true';
-        $product->category_id = ($request->category_id) ?: null;
-        $product->sub_category_id = ($request->sub_category_id) ?: null;
-
-        if (request()->hasFile('downloadable_file') && request()->downloadable == 'true') {
-            Files::deleteFile($product->downloadable_file, ProductFiles::FILE_PATH);
-            $product->downloadable_file = Files::uploadLocalOrS3(request()->downloadable_file, ProductFiles::FILE_PATH);
-        }
+        $catalog->handleDownloadableFile($product, $request);
 
         $product->save();
 
         // To add custom fields data
-        if ($request->custom_fields_data) {
-            $product->updateCustomFieldData($request->custom_fields_data);
-        }
+        $catalog->syncCustomFields($product, $request);
 
         $redirectUrl = urldecode($request->redirect_url);
 
@@ -256,6 +242,10 @@ class ProductController extends AccountBaseController
         $this->editPermission = user()->permission('edit_product');
         abort_403(! ($this->editPermission == 'all' || ($this->editPermission == 'added' && $this->product->added_by == user()->id)));
 
+        if (app(ProductCatalogService::class)->shouldRedirectStaffToPurchaseProducts(request()) && Route::has('purchase-products.edit')) {
+            return redirect()->route('purchase-products.edit', [$this->product->id]);
+        }
+
         $this->taxes = Tax::all();
         $this->categories = ProductCategory::all();
         $this->unit_types = UnitType::all();
@@ -305,33 +295,11 @@ class ProductController extends AccountBaseController
 
         abort_403(! ($this->editPermission == 'all' || ($this->editPermission == 'added' && $product->added_by == user()->id)));
 
-        $product->name = $request->name;
+        $catalog = app(ProductCatalogService::class);
+        $catalog->fillSharedAttributes($product, $request);
         $product->price = $request->price;
-        $product->wholesale_price = $request->wholesale_price;
-        $product->price_per_box = $request->price_per_box;
-        $product->employee_price = $request->employee_price;
-        $product->shelf_life_days = $request->filled('shelf_life_days') ? (int) $request->shelf_life_days : null;
-        $product->expiry_date = Product::parseExpiryDateInput($request->input('expiry_date'));
-        $product->taxes = $request->tax ? json_encode($request->tax) : null;
-        $product->hsn_sac_code = $request->hsn_sac_code;
-        $product->sku = $request->sku;
         $product->unit_id = $request->unit_type;
-        $product->description = trim_editor($request->description);
-        $product->specification = $request->specification;
-        $product->product_source = $request->product_source;
-        $product->brand = $request->brand;
-        $product->product_grade = $request->product_grade;
-        $product->allow_purchase = ($request->purchase_allow == 'no') ? true : false;
-        $product->downloadable = ($request->downloadable == 'true') ? true : false;
-        $product->category_id = ($request->category_id) ? $request->category_id : null;
-        $product->sub_category_id = ($request->sub_category_id) ? $request->sub_category_id : null;
-
-        if (request()->hasFile('downloadable_file') && request()->downloadable == 'true') {
-            Files::deleteFile($product->downloadable_file, ProductFiles::FILE_PATH);
-            $product->downloadable_file = Files::uploadLocalOrS3(request()->downloadable_file, ProductFiles::FILE_PATH);
-        } elseif (request()->downloadable == 'true' && $product->downloadable_file == null) {
-            $product->downloadable = false;
-        }
+        $catalog->handleDownloadableFile($product, $request, isUpdate: true);
 
         // change default image
         if (! request()->hasFile('file')) {
@@ -341,9 +309,7 @@ class ProductController extends AccountBaseController
         $product->save();
 
         // To add custom fields data
-        if ($request->custom_fields_data) {
-            $product->updateCustomFieldData($request->custom_fields_data);
-        }
+        $catalog->syncCustomFields($product, $request);
 
         return Reply::successWithData(__('messages.updateSuccess'), ['redirectUrl' => route('products.index'), 'defaultImage' => $request->default_image ?? 0]);
     }

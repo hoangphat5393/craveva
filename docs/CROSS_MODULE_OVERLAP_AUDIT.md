@@ -37,6 +37,8 @@ tags: [docs, architecture, overlap-audit, modules, coupling, refactor]
 | **Vòng lặp `Production ↔ Purchase`** | 3 file `Purchase → Production` | **0 file** | ✅ **Đã cắt đứt** | Chuyển `sidebar.blade.php`, `SalesDoService`, `ProductionFgInventoryLedgerSync` sang dùng `App\Contracts\ProductionIntegrationContract`. |
 | **`Warehouse → Purchase`** | 7 file | **6 file** | 🔄 **Đang gỡ** | Đã gỡ `ProductUnitConversionSyncService.php`; còn 6 file (4 service tồn kho + 2 console command). |
 | **Logic bán gói (`Packages`)** | Lộn xộn / 3 bug | **Đã chuẩn hóa** | ✅ **Đã sửa xong** | Ẩn `developertools`, `languagepack`, `cybersecurity`, `lineintegration`; tự động bật module phụ thuộc; sửa bug `is_recommended => 0` và xóa cache `user_modules_*`. |
+| **Custom Fields (`CustomField*`)** | 7 lỗi logic | **Đã vá sạch** | ✅ **Đã sửa xong** | Lọc module theo `user_modules()` khi tạo mới, bỏ `\GuzzleHttp\json_encode`, sửa `generateUniqueSlug` bỏ qua `$ignoreId`, thống nhất `PurchaseProduct::CUSTOM_FIELD_MODEL`, sửa `belongsTo`, sửa HTML SuperAdmin, chuẩn hóa `CONCAT('field_', ...)`. |
+| **Trùng ghi `Product` (`ProductController` vs `PurchaseProductController`)** | Copy-paste 2 nơi | **Gom qua `ProductCatalogService`** | ✅ **Đã chuẩn hóa (v1)** | Tạo `App\Services\ProductCatalogService` thống nhất ~20 trường chung + file upload + Custom Fields; tự chuyển hướng nhân viên vào `/account/products` sang `purchase-products` khi bật gói `purchase`. |
 | **`Core → Modules/Gitlab`** | 1 file | **1 file** | ⏸️ **Giữ nguyên** | Giữ theo yêu cầu để dự phòng tích hợp GitLab sau này (đã bọc `module_enabled('Gitlab')`, không gây lỗi). |
 
 ---

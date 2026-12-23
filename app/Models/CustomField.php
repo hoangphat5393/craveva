@@ -65,9 +65,9 @@ class CustomField extends BaseModel
         return $this->hasOne(TicketCustomForm::class, 'custom_fields_id');
     }
 
-    public function customFieldGroup(): HasOne
+    public function customFieldGroup(): BelongsTo
     {
-        return $this->hasOne(CustomFieldGroup::class, 'custom_field_group_id');
+        return $this->belongsTo(CustomFieldGroup::class, 'custom_field_group_id');
     }
 
     public function fieldGroup(): BelongsTo
@@ -159,7 +159,7 @@ class CustomField extends BaseModel
                 $orderCol = $orderColumnMap[$orderIndex] ?? $defaultOrderCol;
             }
             $idsQueryClone = (clone $idsQuery)
-                ->select(DB::raw($modelIdColumn . ' as _model_id'))
+                ->select(DB::raw($modelIdColumn.' as _model_id'))
                 ->skip($start)
                 ->take($length);
             $idsQueryClone->orderBy($orderCol, $orderDir);
@@ -204,7 +204,7 @@ class CustomField extends BaseModel
 
                             return $formattedDate;
                         } catch (\Exception $e) {
-                            return '<span class="text-danger">' . __('Invalid Date') . '</span>';
+                            return '<span class="text-danger">'.__('Invalid Date').'</span>';
                         }
                     }
 
@@ -212,7 +212,7 @@ class CustomField extends BaseModel
                 }
 
                 if ($customField->type == 'file') {
-                    return $finalData ? '<a href="' . asset_url_local_s3('custom_fields/' . $finalData->value) . '" target="__blank" class="text-dark-grey">' . __('app.storageSetting.viewFile') . '</a>' : '--';
+                    return $finalData ? '<a href="'.asset_url_local_s3('custom_fields/'.$finalData->value).'" target="__blank" class="text-dark-grey">'.__('app.storageSetting.viewFile').'</a>' : '--';
                 }
 
                 return $finalData ? $finalData->value : '--';
@@ -227,19 +227,25 @@ class CustomField extends BaseModel
         return $customFieldNames;
     }
 
-    public static function generateUniqueSlug($label, $moduleId)
+    public static function generateUniqueSlug($label, $moduleId, ?int $ignoreId = null)
     {
         $slug = str_slug($label);
-        $count = CustomField::where('name', $slug)->where('custom_field_group_id', $moduleId)->count();
+        $baseQuery = CustomField::where('custom_field_group_id', $moduleId);
+
+        if ($ignoreId !== null) {
+            $baseQuery->where('id', '!=', $ignoreId);
+        }
+
+        $count = (clone $baseQuery)->where('name', $slug)->count();
 
         if ($count > 0) {
             $i = 1;
 
-            while (CustomField::where('name', $slug . '-' . $i)->where('custom_field_group_id', $moduleId)->count() > 0) {
+            while ((clone $baseQuery)->where('name', $slug.'-'.$i)->count() > 0) {
                 $i++;
             }
 
-            $slug .= '-' . $i;
+            $slug .= '-'.$i;
         }
 
         return $slug;

@@ -18,6 +18,7 @@ use App\Models\SuperAdmin\FrontWidget;
 use App\Models\User;
 use App\Models\UserAuth;
 use App\Scopes\CompanyScope;
+use App\Support\SaasLayoutProps;
 use Carbon\Carbon;
 use Froiden\Envato\Traits\AppBoot;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
+use Inertia\Inertia;
 use Laravel\Fortify\Actions\EnsureLoginIsNotThrottled;
 use Laravel\Fortify\Actions\PrepareAuthenticatedSession;
 use Laravel\Fortify\Contracts\LoginResponse;
@@ -295,21 +297,51 @@ class FortifyServiceProvider extends ServiceProvider
                 $footerMenuCount = FooterMenu::select('id', 'language_setting_id')->where('language_setting_id', $localeLanguage?->id)->count();
                 $footerSettings = FooterMenu::whereNotNull('slug')->where('language_setting_id', $footerMenuCount > 0 ? ($localeLanguage?->id) : null)->get();
 
-                return view(
-                    'super-admin.saas.login',
-                    [
-                        'setting' => $globalSetting,
-                        'socialAuthSettings' => $socialAuthSettings,
-                        'company' => $company,
-                        'global' => $globalSetting,
-                        'frontMenu' => $frontMenu,
-                        'footerSettings' => $footerSettings,
-                        'locale' => $locale,
-                        'frontDetail' => $frontDetail,
-                        'languages' => $languages,
-                        'frontWidgets' => $frontWidgets,
-                    ]
-                );
+                $socialButtons = [];
+                if ($socialAuthSettings->social_auth_enable) {
+                    foreach (['google' => 'Google', 'facebook' => 'Facebook', 'twitter' => 'Twitter', 'linkedin' => 'LinkedIn'] as $prov => $label) {
+                        $statusField = $prov.'_status';
+                        if (($socialAuthSettings->{$statusField} ?? '') === 'enable') {
+                            $socialButtons[] = [
+                                'provider' => $prov,
+                                'label' => $label,
+                                'url' => route('social_login', $prov),
+                            ];
+                        }
+                    }
+                }
+
+                Inertia::setRootView('layouts.saas-vue');
+
+                return Inertia::render('Saas/Login', [
+                    'pageTitle' => (string) __('app.login'),
+                    'saas' => SaasLayoutProps::build(
+                        $globalSetting,
+                        $frontDetail,
+                        null,
+                        $frontMenu,
+                        $footerSettings,
+                        $languages,
+                        $locale
+                    ),
+                    'loginPage' => [
+                        'loginAction' => route('login'),
+                        'defaultRedirect' => RouteServiceProvider::HOME,
+                        'forgotPasswordUrl' => route('password.request'),
+                        'oldEmail' => (string) old('email', ''),
+                        'sessionMessage' => session('message'),
+                        'socialButtons' => $socialButtons,
+                        'labels' => [
+                            'login' => __('app.login'),
+                            'email' => __('app.email'),
+                            'password' => __('modules.client.password'),
+                            'rememberMe' => __('app.rememberMe'),
+                            'forgotPassword' => __('app.forgotPassword'),
+                            'dontHaveAccount' => __('superadmin.dontHaveAccount'),
+                            'signUp' => __('app.signUp'),
+                        ],
+                    ],
+                ]);
             }
 
             return view('auth.login', [

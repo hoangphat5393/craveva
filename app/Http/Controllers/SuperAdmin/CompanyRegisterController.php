@@ -17,9 +17,11 @@ use App\Models\UserAuth;
 use App\Notifications\NewUser;
 use App\Scopes\ActiveScope;
 use App\Scopes\CompanyScope;
+use App\Support\SaasLayoutProps;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 use Symfony\Component\Mailer\Exception\TransportException;
 
 class CompanyRegisterController extends FrontBaseController
@@ -55,6 +57,54 @@ class CompanyRegisterController extends FrontBaseController
         $this->signUpMessage = SignUpSetting::where('language_setting_id', $signUpCount > 0 ? ($this->localeLanguage ? $this->localeLanguage->id : null) : null)->first();
 
         $this->registrationStatus = $this->global;
+
+        if ($view === 'super-admin.saas.register') {
+            Inertia::setRootView('layouts.saas-vue');
+
+            $closedMsg = $this->signUpMessage?->message
+                ? (string) preg_replace('~^<p>(.*?)</p>$~', '$1', $this->signUpMessage->message)
+                : '';
+
+            return Inertia::render('Saas/Register', [
+                'pageTitle' => (string) __('app.signup'),
+                'saas' => SaasLayoutProps::build(
+                    $this->setting,
+                    $this->frontDetail,
+                    $this->trFrontDetail,
+                    $this->frontMenu,
+                    $this->footerSettings ?? [],
+                    $this->languages ?? [],
+                    $this->locale
+                ),
+                'registerPage' => [
+                    'submitUrl' => route('front.signup.store'),
+                    'registrationOpen' => (int) ($this->global->registration_open ?? 0) === 1 && (bool) ($this->global->enable_register ?? false),
+                    'approvalPendingMessage' => session('company_approval_pending') ? __('superadmin.signUpApprovalPending') : '',
+                    'closedMessage' => $closedMsg,
+                    'subdomainEnabled' => module_enabled('Subdomain'),
+                    'domain' => function_exists('getDomain') ? getDomain() : request()->getHost(),
+                    'showPhone' => ($this->global->sign_up_phone_field ?? 'no') === 'yes',
+                    'phoneRequired' => ($this->global->sign_up_phone_required ?? 'no') === 'yes',
+                    'showTerms' => ($this->global->sign_up_terms ?? 'no') === 'yes',
+                    'termsLink' => $this->global->terms_link ?? '',
+                    'labels' => [
+                        'signUp' => __('app.signUp'),
+                        'companyName' => __('modules.client.companyName'),
+                        'subdomain' => __('subdomain::app.core.subdomain'),
+                        'yourName' => __('modules.profile.yourName'),
+                        'namePlaceholder' => __('placeholders.name'),
+                        'yourEmail' => __('modules.profile.yourEmail'),
+                        'emailPlaceholder' => __('placeholders.email'),
+                        'phone' => __('app.phone'),
+                        'phonePlaceholder' => __('placeholders.phone'),
+                        'password' => __('modules.client.password'),
+                        'confirmPassword' => __('app.confirmPassword'),
+                        'acceptTerms' => __('superadmin.superadmin.acceptTerms'),
+                        'termsAndCondition' => __('superadmin.superadmin.termsAndCondition'),
+                    ],
+                ],
+            ]);
+        }
 
         return view($view, $this->data);
     }

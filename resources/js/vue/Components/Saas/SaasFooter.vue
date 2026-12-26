@@ -30,9 +30,9 @@ function changeLanguage(event) {
                         v-if="saas.enableRegister"
                         class="col-lg-3 offset-lg-1 text-lg-right col-12 mb-30"
                     >
-                        <a :href="saas.auth.signupUrl" class="btn btn-custom btn-lg">
+                        <Link href="/signup" class="btn btn-custom btn-lg">
                             {{ saas.menu.getStart }}
-                        </a>
+                        </Link>
                     </div>
                 </div>
             </div>
@@ -68,9 +68,9 @@ function changeLanguage(event) {
                                 <ul class="list-no-dividers">
                                     <ul class="navbar-nav">
                                         <li v-if="saas.enableRegister" class="nav-item">
-                                            <a class="nav-link" :href="saas.auth.signupUrl">
+                                            <Link class="nav-link" href="/signup">
                                                 {{ saas.menu.getStart }}
-                                            </a>
+                                            </Link>
                                         </li>
                                         <li class="nav-item">
                                             <Link class="nav-link" href="/features">
@@ -83,7 +83,14 @@ function changeLanguage(event) {
                                             </Link>
                                         </li>
                                         <li class="nav-item">
-                                            <a :href="saas.auth.loginUrl" class="nav-link">
+                                            <Link
+                                                v-if="saas.auth.spaLogin"
+                                                href="/login"
+                                                class="nav-link"
+                                            >
+                                                {{ saas.menu.login }}
+                                            </Link>
+                                            <a v-else :href="saas.auth.loginUrl" class="nav-link">
                                                 {{ saas.menu.login }}
                                             </a>
                                         </li>

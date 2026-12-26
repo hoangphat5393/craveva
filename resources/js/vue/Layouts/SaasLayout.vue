@@ -8,8 +8,8 @@ const page = usePage();
 const saas = computed(() => page.props.saas ?? null);
 const pageTitle = computed(() => page.props.pageTitle ?? 'Home');
 const showBreadcrumb = computed(() => {
-    const url = page.url ?? '/';
-    return url !== '/' && url !== '';
+    const url = (page.url ?? '/').split('?')[0];
+    return !['/', '', '/login', '/signup'].includes(url);
 });
 </script>
 

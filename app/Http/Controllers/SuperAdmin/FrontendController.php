@@ -28,7 +28,7 @@ use App\Models\User;
 use App\Models\UserAuth;
 use App\Notifications\NewCustomer;
 use App\Notifications\SuperAdmin\ContactUsMail;
-use App\Providers\RouteServiceProvider;
+use App\Support\SaasLayoutProps;
 use GuzzleHttp\Client;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\App;
@@ -298,99 +298,15 @@ class FrontendController extends FrontBaseController
      */
     private function saasLayoutProps(): array
     {
-        $loggedInUser = user();
-        $loginUrl = module_enabled('Subdomain') ? route('front.workspace') : route('login');
-        $accountUrl = $loggedInUser
-            ? (module_enabled('Subdomain')
-                ? ($loggedInUser->is_superadmin ? RouteServiceProvider::SUPER_ADMIN_HOME : RouteServiceProvider::HOME)
-                : route('login'))
-            : $loginUrl;
-
-        $socialLinks = [];
-        if (! empty($this->frontDetail->social_links)) {
-            foreach ((array) json_decode($this->frontDetail->social_links, true) as $link) {
-                if (! empty($link['link'])) {
-                    $socialLinks[] = [
-                        'name' => $link['name'] ?? '',
-                        'link' => $link['link'],
-                    ];
-                }
-            }
-        }
-
-        $headerPages = [];
-        $footerPages = [];
-        foreach ($this->footerSettings ?? [] as $footerSetting) {
-            $item = [
-                'slug' => $footerSetting->slug,
-                'name' => $footerSetting->name,
-                'external' => ! is_null($footerSetting->external_link),
-                'href' => ! is_null($footerSetting->external_link)
-                    ? $footerSetting->external_link
-                    : route('front.page', $footerSetting->slug),
-            ];
-            if ($footerSetting->type !== 'footer') {
-                $headerPages[] = $item;
-            }
-            if ($footerSetting->type !== 'header') {
-                $footerPages[] = $item;
-            }
-        }
-
-        $languages = [];
-        $currentLanguageUrl = '';
-        foreach ($this->languages ?? [] as $language) {
-            $url = route('front.language.lang', $language->language_code);
-            $languages[] = [
-                'code' => $language->language_code,
-                'name' => $language->language_name,
-                'url' => $url,
-            ];
-            if ($this->locale === $language->language_code) {
-                $currentLanguageUrl = $url;
-            }
-        }
-
-        return [
-            'appName' => (string) ($this->setting->global_app_name ?? 'Craveva'),
-            'logoUrl' => (string) global_setting()->logo_front_url,
-            'enableRegister' => (bool) ($this->setting->enable_register ?? false),
-            'menu' => [
-                'home' => (string) ($this->frontMenu->home ?? __('app.menu.home')),
-                'feature' => (string) ($this->frontMenu->feature ?? __('superadmin.menu.features')),
-                'price' => (string) ($this->frontMenu->price ?? __('app.menu.pricing')),
-                'contact' => (string) ($this->frontMenu->contact ?? __('app.menu.contact')),
-                'login' => (string) ($this->frontMenu->login ?? __('app.login')),
-                'getStart' => (string) ($this->frontMenu->get_start ?? __('app.signup')),
-            ],
-            'labels' => [
-                'main' => __('superadmin.main'),
-                'others' => __('app.others'),
-            ],
-            'auth' => [
-                'loggedIn' => (bool) $loggedInUser,
-                'loginUrl' => $loginUrl,
-                'signupUrl' => route('front.signup.index'),
-                'accountUrl' => $accountUrl,
-                'avatarUrl' => $loggedInUser?->image_url ?? null,
-                'myAccountLabel' => __('superadmin.myAccount'),
-            ],
-            'headerPages' => $headerPages,
-            'footerPages' => $footerPages,
-            'socialLinks' => $socialLinks,
-            'contact' => [
-                'email' => $this->frontDetail->email ?? '',
-                'phone' => $this->frontDetail->phone ?? '',
-                'address' => $this->frontDetail->address ?? '',
-            ],
-            'cta' => [
-                'title' => $this->trFrontDetail->cta_title ?? '',
-                'detail' => $this->trFrontDetail->cta_detail ?? '',
-            ],
-            'copyright' => (string) ($this->trFrontDetail->footer_copyright_text ?? ''),
-            'languages' => $languages,
-            'currentLanguageUrl' => $currentLanguageUrl,
-        ];
+        return SaasLayoutProps::build(
+            $this->setting,
+            $this->frontDetail,
+            $this->trFrontDetail,
+            $this->frontMenu,
+            $this->footerSettings ?? [],
+            $this->languages ?? [],
+            $this->locale
+        );
     }
 
     private function renderSaasHome(): InertiaResponse

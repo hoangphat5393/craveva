@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
 
 const props = defineProps({
     pageTitle: { type: String, default: 'Home' },
@@ -61,14 +62,14 @@ onBeforeUnmount(() => {
                                     {{ header.title }}
                                 </h3>
                                 <div class="ql-editor" v-html="header.description" />
-                                <a
+                                <Link
                                     v-if="header.enableRegister && header.ctaUrl"
-                                    :href="header.ctaUrl"
+                                    href="/signup"
                                     :style="header.isTrial ? undefined : { marginBottom: '46px' }"
                                     class="btn btn-lg btn-custom mt-4 btn-outline"
                                 >
                                     {{ header.ctaLabel }}
-                                </a>
+                                </Link>
                             </div>
                         </div>
                         <div class="col-lg-6 col-12 d-lg-block">

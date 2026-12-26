@@ -133,16 +133,25 @@ function isActive(path) {
 
                         <div class="my-3 my-lg-0">
                             <template v-if="!saas.auth.loggedIn">
-                                <a :href="saas.auth.loginUrl" class="btn btn-border shadow-none">
+                                <Link
+                                    v-if="saas.auth.spaLogin"
+                                    href="/login"
+                                    class="btn btn-border shadow-none"
+                                    @click="mobileNavOpen = false"
+                                >
+                                    {{ saas.menu.login }}
+                                </Link>
+                                <a v-else :href="saas.auth.loginUrl" class="btn btn-border shadow-none">
                                     {{ saas.menu.login }}
                                 </a>
-                                <a
+                                <Link
                                     v-if="saas.enableRegister"
-                                    :href="saas.auth.signupUrl"
+                                    href="/signup"
                                     class="btn btn-menu-signup shadow-none ml-2"
+                                    @click="mobileNavOpen = false"
                                 >
                                     {{ saas.menu.getStart }}
-                                </a>
+                                </Link>
                             </template>
                             <template v-else>
                                 <a
